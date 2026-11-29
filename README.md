@@ -2,12 +2,13 @@
 
 Monorepo for all my Java Edition mods!
 
-## Development
+## Projects
 
-| Command                                                     | What it does                                     |
-|-------------------------------------------------------------|--------------------------------------------------|
-| `./gradlew buildAll`                                        | Build all projects for all loaders               |
-| `./gradlew buildFabric`                                     | Build all projects for Fabric                    |
-| `./gradlew buildNeoForge`                                   | Build all projects for NeoForge                  |
-| `./gradlew collectArtifacts`                                | Build all and collect the files in `build/artifacts` |
-| `./gradlew :<mod>:<game-version>-<loader>:runClient`        | Launch a mod                                     |
+| Icon | Name | Description | Links |
+|------|------|-------------|----------|
+| <img src="fog/src/main/resources/assets/fog/icon.png" width="48" alt="Fog icon"> | [Fog](fog) | An expansive and dynamic overhaul to Minecraft's fog rendering system. | <img src="https://modrinth.com/favicon.ico" width="16" alt=""> [Modrinth](https://modrinth.com/mod/WuGVWUF2)<br><img src="https://cdn.simpleicons.org/curseforge" width="16" alt=""> [CurseForge](https://www.curseforge.com/projects/815438) |
+| <img src="glass/src/main/resources/assets/glass/icon.png" width="48" alt="GLASS Remastered icon"> | [GLASS Remastered](glass) | General Laymans' Aesthetic Spying Screen, remastered for modern Minecraft. | <img src="https://modrinth.com/favicon.ico" width="16" alt=""> [Modrinth](https://modrinth.com/mod/5TABPEIf)<br><img src="https://cdn.simpleicons.org/curseforge" width="16" alt=""> [CurseForge](https://www.curseforge.com/projects/1090535) |
+| <img src="mru/src/main/resources/icon.png" width="48" alt="MRU icon"> | [MRU](mru) | A library mod which provides various utilities for Cassian and IMB11's mods. | <img src="https://modrinth.com/favicon.ico" width="16" alt=""> [Modrinth](https://modrinth.com/mod/SNVQ2c0g)<br><img src="https://cdn.simpleicons.org/curseforge" width="16" alt=""> [CurseForge](https://www.curseforge.com/projects/669659) |
+| <img src="shields/src/main/resources/assets/shields/icon.png" width="48" alt="Shields icon"> | [Shields](shields) | A vanilla+ expansion to shields. Adds various new shields inline with the vanilla armor system and shield plating upgrades. Includes new and improved enchantment support. | <img src="https://modrinth.com/favicon.ico" width="16" alt=""> [Modrinth](https://modrinth.com/mod/GPVR65Ju)<br><img src="https://cdn.simpleicons.org/curseforge" width="16" alt=""> [CurseForge](https://www.curseforge.com/projects/1169734) |
+| <img src="snow/src/main/resources/assets/snow/icon.png" width="48" alt="Snow icon"> | [Snow](snow) | Brings Bedrock Edition's snow mechanics to Java Edition. | <img src="https://modrinth.com/favicon.ico" width="16" alt=""> [Modrinth](https://modrinth.com/mod/XVnUIUAQ)<br><img src="https://cdn.simpleicons.org/curseforge" width="16" alt=""> [CurseForge](https://www.curseforge.com/projects/693715) |
+| <img src="sounds/src/main/resources/assets/sounds/icon.png" width="48" alt="Sounds icon"> | [Sounds](sounds) | A highly configurable sound overhaul mod that adds new sound effects while improving vanilla sounds too. | <img src="https://modrinth.com/favicon.ico" width="16" alt=""> [Modrinth](https://modrinth.com/mod/ZouiUX7t)<br><img src="https://cdn.simpleicons.org/curseforge" width="16" alt=""> [CurseForge](https://www.curseforge.com/projects/925889) |
