@@ -212,6 +212,14 @@ repositories {
         url = uri("https://maven.gegy.dev/releases/")
         content {
             includeGroupAndSubgroups("dev.lambdaurora")
+            includeGroupAndSubgroups("dev.yumi")
+        }
+    }
+    maven {
+        name = "DevAuth"
+        url = uri("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
+        content {
+            includeGroupAndSubgroups("me.djtheredstoner")
         }
     }
     maven {

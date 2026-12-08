@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "All-Rights-Reserved"
+issueTrackerURL = "https://github.com/IMB11-Mods/JavaEditionMods/issues"
+
+[[mods]]
+modId = "skinshuffle"
+displayName="${mod_name}"
+version = "${version}"
+iconFile = "assets/skinshuffle/icon.png"
+displayURL = "https://modrinth.com/mod/skinshuffle"
+authors = "IMB11, cassiancc, enjarai"
+description="${mod_description}"
+
+[[mixins]]
+config = "SkinShuffle.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.skinshuffle]]
+modId = "neoforge"
+type = "required"
+versionRange="${target_loader}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skinshuffle]]
+modId = "minecraft"
+type = "required"
+versionRange="${target_minecraft}"
+
+[[dependencies.skinshuffle]]
+modId="yet_another_config_lib_v3"
+type="required"
+versionRange="[${target_yacl},)"
+ordering="NONE"
+side="CLIENT"
+
+[modproperties.skinshuffle."yumi:entrypoints"."yumi:init"]
+    value = "dev.imb11.skinshuffle.SkinShuffle"
+
+[[modproperties.skinshuffle."yumi:entrypoints"."yumi:client_init"]]
+    value = "dev.imb11.skinshuffle.client.SkinShuffleClient"

@@ -1,15 +1,26 @@
 [versions]
+commons-validator = "1.7"
+devauth = "1.2.1"
 jsonlang = "2.1-beta.4"
 jspecify = "1.0.0"
+jsoup = "1.16.1"
 kaleido = "0.3.3+1.3.2"
 loom = "1.18.2"
+metadata-extractor = "2.19.0"
 mod-publish = "2.2.1"
 moddev = "2.0.147"
+unirest = "3.11.09"
 
 [libraries]
+commons-validator = { module = "commons-validator:commons-validator", version.ref = "commons-validator" }
+devauth-fabric = { module = "me.djtheredstoner:DevAuth-fabric", version.ref = "devauth" }
+devauth-neoforge = { module = "me.djtheredstoner:DevAuth-neoforge", version.ref = "devauth" }
 jsonlang-plugin = { module = "dev.kikugie.postprocess.jsonlang:dev.kikugie.postprocess.jsonlang.gradle.plugin", version.ref = "jsonlang" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 kaleido = { module = "folk.sisby:kaleido-config", version.ref = "kaleido" }
 loom-plugin = { module = "net.fabricmc:fabric-loom", version.ref = "loom" }
+metadata-extractor = { module = "com.drewnoakes:metadata-extractor", version.ref = "metadata-extractor" }
 mod-publish-plugin = { module = "me.modmuss50.mod-publish-plugin:me.modmuss50.mod-publish-plugin.gradle.plugin", version.ref = "mod-publish" }
 moddev-plugin = { module = "net.neoforged.moddev:net.neoforged.moddev.gradle.plugin", version.ref = "moddev" }
+unirest = { module = "com.konghq:unirest-java", version.ref = "unirest" }

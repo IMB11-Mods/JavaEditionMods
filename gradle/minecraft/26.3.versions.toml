@@ -36,6 +36,12 @@ serene-seasons-neoforge = "QnvW5HPm"
 glitchcore-fabric = "kfFeDnrp"
 nightconfig = "3.6.7"
 glitchcore-neoforge = "pQgy3bfh"
+spruceui = "12.0.0+26.3"
+yumi-mc-foundation = "1.1.3+26.2"
+minecraftcapes-fabric = "M2GDVNFR"
+minecraftcapes-neoforge = "EiwoEWr3"
+capes = "MQtEHzYO"
+entity-texture-features = "VlvTT6sA"
 
 [libraries]
 iris-fabric = { module = "maven.modrinth:iris", version.ref = "iris-fabric" }
@@ -47,6 +53,12 @@ serene-seasons-neoforge = { module = "maven.modrinth:serene-seasons", version.re
 glitchcore-fabric = { module = "maven.modrinth:glitchcore", version.ref = "glitchcore-fabric" }
 glitchcore-neoforge = { module = "maven.modrinth:glitchcore", version.ref = "glitchcore-neoforge" }
 nightconfig-core = { module = "com.electronwill.night-config:core", version.ref = "nightconfig" }
+spruceui = { module = "dev.lambdaurora:spruceui", version.ref = "spruceui" }
+yumi-mc-foundation = { module = "dev.yumi.mc.core:yumi-mc-foundation", version.ref = "yumi-mc-foundation" }
+minecraftcapes-fabric = { module = "maven.modrinth:minecraftcapes", version.ref = "minecraftcapes-fabric" }
+minecraftcapes-neoforge = { module = "maven.modrinth:minecraftcapes", version.ref = "minecraftcapes-neoforge" }
+capes = { module = "maven.modrinth:capes", version.ref = "capes" }
+entity-texture-features = { module = "maven.modrinth:entitytexturefeatures", version.ref = "entity-texture-features" }
 accessories-fabric = { module = "io.wispforest:accessories-neoforge", version.ref = "accessories-fabric" }
 accessories-neoforge = { module = "io.wispforest:accessories-neoforge", version.ref = "accessories-neoforge" }
 cca-base = { module = "org.ladysnake.cardinal-components-api:cardinal-components-base", version.ref = "cca" }
