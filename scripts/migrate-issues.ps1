@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory)][string]$Source,
     [Parameter(Mandatory)][string]$Project,
     [string]$Destination = 'IMB11-Mods/JavaEditionMods',
+    [hashtable]$LabelMap = @{},
     [int]$Concurrency = 4,
     [switch]$Apply
 )
@@ -15,38 +16,37 @@ $types = [ordered]@{
 }
 $dropped = @($types.Values | ForEach-Object { $_ }) + 'duplicate'
 
-$query = '.[] | select(.pull_request == null) | {number, locked, reason: .active_lock_reason, labels: [.labels[] | {name, color, description}]}'
+$query = '.[] | select(.pull_request == null) | {number, locked, reason: .active_lock_reason, labels: [.labels[].name]}'
 $issues = @(gh api --paginate "repos/$Source/issues?state=all&per_page=100" --jq $query | ForEach-Object { $_ | ConvertFrom-Json })
 if ($LASTEXITCODE) { throw "Could not list issues in $Source." }
 $existing = @(gh label list --repo $Destination --limit 1000 --json name --jq '.[].name')
 if ($LASTEXITCODE) { throw "Could not list labels in $Destination." }
 
 $plan = foreach ($issue in $issues) {
-    $names = @($issue.labels | ForEach-Object name)
+    $names = @($issue.labels)
+    $mapped = @($names | Where-Object { $_ -notin $dropped } | ForEach-Object { $LabelMap[$_] ?? $_ })
     [pscustomobject]@{
         Number = $issue.number
         Locked = $issue.locked
         LockReason = $issue.reason
         Type = $types.Keys | Where-Object { $types[$_] | Where-Object { $_ -in $names } } | Select-Object -First 1
-        Labels = @($names | Where-Object { $_ -notin $dropped }) + $projectLabel
+        Labels = @($mapped | Where-Object { $_ -in $existing } | Sort-Object -Unique) + $projectLabel
+        Unmapped = @($mapped | Where-Object { $_ -notin $existing })
     }
 }
-$missing = @($issues.labels | Where-Object { $_.name -notin $dropped -and $_.name -notin $existing } | Sort-Object name -Unique)
-if ($projectLabel -notin $existing) {
-    $missing += [pscustomobject]@{ name = $projectLabel; color = '1D76DB'; description = "Issues for $Project" }
-}
+$unmapped = @($plan.Unmapped | Sort-Object -Unique)
 
 Write-Host "$Source -> ${Destination}: $($plan.Count) issues"
 foreach ($item in $plan) { Write-Host "#$($item.Number) type=$($item.Type) labels=$($item.Labels -join ', ')" }
-foreach ($label in $missing) { Write-Host "Create label: $($label.name)" }
+foreach ($name in $unmapped) { Write-Host "Not in ${Destination}, will be removed unless mapped with -LabelMap: $name" }
 if (-not $Apply) {
     Write-Host 'Preview only. Add -Apply to migrate.'
     return
 }
 
-foreach ($label in $missing) {
-    gh label create $label.name --repo $Destination --color $label.color --description "$($label.description)"
-    if ($LASTEXITCODE) { throw "Could not create label $($label.name)." }
+if ($projectLabel -notin $existing) {
+    gh label create $projectLabel --repo $Destination --description "Issues for $Project"
+    if ($LASTEXITCODE) { throw "Could not create label $projectLabel." }
 }
 
 $plan | ForEach-Object -ThrottleLimit $Concurrency -Parallel {
