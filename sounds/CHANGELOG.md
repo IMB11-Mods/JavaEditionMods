@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.7.0] - 2026-12-09
+
+### Changed
+
+- Ported to 26.4 ([#568](https://github.com/IMB11-Mods/JavaEditionMods/pull/568))
+
 ## [2.6.0] - 2026-10-04
 
 ### Fixed
