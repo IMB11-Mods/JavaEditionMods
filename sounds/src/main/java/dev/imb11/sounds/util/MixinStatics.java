@@ -1,8 +1,18 @@
 package dev.imb11.sounds.util;
 
+import dev.imb11.sounds.config.SoundsConfig;
+import dev.imb11.sounds.config.UISoundsConfig;
+import dev.imb11.sounds.dynamic.DynamicSoundHelper;
+import dev.imb11.sounds.sound.context.ItemStackSoundContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+//? if >=26.4 {
+/*import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+*///?}
 //? if <26.3 {
 import org.lwjgl.glfw.GLFW;
 //?} else {
@@ -18,6 +28,33 @@ public class MixinStatics {
     public static boolean hasOpenedInventorioScreen = false;
     public static final HashSet<Identifier> FOUND_SOUND_EVENTS = new HashSet<>();
     public static ContainerInput previousAction;
+    private static long dropSoundCooldownTime = 0L;
+    //? if >=26.4 {
+    /*public static final ThreadLocal<BlockSoundSet> PENDING_BLOCK_SOUNDS = new ThreadLocal<>();
+
+    public static Optional<Holder<BlockSoundSet>> applyPendingBlockSounds(Optional<Holder<BlockSoundSet>> sounds) {
+        BlockSoundSet pending = PENDING_BLOCK_SOUNDS.get();
+        PENDING_BLOCK_SOUNDS.remove();
+        return pending == null ? sounds : Optional.of(Holder.direct(pending));
+    }
+    *///?}
+
+    public static void playItemDropSound(ItemStack stack) {
+        if (hasOpenedInventorioScreen) {
+            dropSoundCooldownTime = System.currentTimeMillis() + ((long) SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown);
+            hasOpenedInventorioScreen = false;
+            return;
+        }
+        if (dropSoundCooldownTime > System.currentTimeMillis()) return;
+        dropSoundCooldownTime = System.currentTimeMillis() + ((long) SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown);
+
+        if (previousAction == ContainerInput.QUICK_MOVE) {
+            previousAction = null;
+            return;
+        }
+
+        SoundsConfig.get(UISoundsConfig.class).itemDropSoundEffect.playDynamicSound(stack, ItemStackSoundContext.of(DynamicSoundHelper.BlockSoundType.FALL));
+    }
 
     public static boolean isNotSpecialKey(int keycode) {
         return switch (keycode) {

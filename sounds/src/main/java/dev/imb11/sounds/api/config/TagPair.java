@@ -27,9 +27,32 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+//? if >=26.4 {
+/*import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+*///?} else {
 import net.minecraft.world.level.block.SoundType;
+//?}
 
 public class TagPair {
+    //? if >=26.4 {
+    /*private static final Codec<BlockSoundSet> BLOCK_GROUP_CODEC = RecordCodecBuilder.create(instance ->
+            instance.group(
+                    Codec.FLOAT.fieldOf("pitch").forGetter(BlockSoundSet::pitch),
+                    Codec.FLOAT.fieldOf("volume").forGetter(BlockSoundSet::volume),
+                    SoundEvent.DIRECT_CODEC.fieldOf("break").forGetter(group -> group.breakSound().orElseThrow().value()),
+                    SoundEvent.DIRECT_CODEC.fieldOf("step").forGetter(group -> group.stepSound().orElseThrow().value()),
+                    SoundEvent.DIRECT_CODEC.fieldOf("place").forGetter(group -> group.placeSound().orElseThrow().value()),
+                    SoundEvent.DIRECT_CODEC.fieldOf("hit").forGetter(group -> group.hitSound().orElseThrow().value()),
+                    SoundEvent.DIRECT_CODEC.fieldOf("fall").forGetter(group -> group.fallSound().orElseThrow().value())
+            ).apply(instance, (pitch, volume, breakSound, stepSound, placeSound, hitSound, fallSound) -> createGroup(volume, pitch, breakSound, stepSound, placeSound, hitSound, fallSound)));
+
+    private static BlockSoundSet createGroup(float volume, float pitch, SoundEvent breakSound, SoundEvent stepSound, SoundEvent placeSound, SoundEvent hitSound, SoundEvent fallSound) {
+        return new BlockSoundSet(volume, pitch, Optional.of(Holder.direct(breakSound)), Optional.of(Holder.direct(stepSound)), Optional.of(Holder.direct(placeSound)), Optional.of(Holder.direct(hitSound)), Optional.of(Holder.direct(fallSound)));
+    }
+    *///?} else {
     private static final Codec<SoundType> BLOCK_GROUP_CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.FLOAT.fieldOf("pitch").forGetter(SoundType::getPitch),
@@ -39,7 +62,8 @@ public class TagPair {
                     SoundEvent.DIRECT_CODEC.fieldOf("place").forGetter(SoundType::getPlaceSound),
                     SoundEvent.DIRECT_CODEC.fieldOf("hit").forGetter(SoundType::getHitSound),
                     SoundEvent.DIRECT_CODEC.fieldOf("fall").forGetter(SoundType::getFallSound)
-            ).apply(instance, SoundType::new));
+            ).apply(instance, (pitch, volume, breakSound, stepSound, placeSound, hitSound, fallSound) -> new SoundType(volume, pitch, breakSound, stepSound, placeSound, hitSound, fallSound)));
+    //?}
     public static final Codec<TagPair> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     TagList.getCodec(BuiltInRegistries.BLOCK.key()).fieldOf("keys").forGetter(TagPair::getKeys),
@@ -47,6 +71,7 @@ public class TagPair {
                     Codec.BOOL.fieldOf("enabled").forGetter(TagPair::isEnabled)
             ).apply(instance, TagPair::new));
     private final TagList<Block> keys;
+    //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
     private final SoundType group;
     private boolean enabled;
 
@@ -54,6 +79,7 @@ public class TagPair {
         return keys;
     }
 
+    //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
     public SoundType getGroup() {
         return group;
     }
@@ -62,12 +88,14 @@ public class TagPair {
         return enabled;
     }
 
+    //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
     public TagPair(TagList<Block> keys, SoundType group) {
         this.keys = keys;
         this.group = group;
         this.enabled = true;
     }
 
+    //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
     public TagPair(TagList<Block> keys, SoundType group, boolean enabled) {
         this(keys, group);
         this.enabled = enabled;
@@ -75,10 +103,12 @@ public class TagPair {
 
     public static class Builder {
         private final TagList<Block> keys = new TagList<>(new ArrayList<>());;
+        //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
         private SoundType group;
         private boolean enabled;
 
         private Builder() {
+            //~ if >=26.4 'SoundType.STONE' -> 'new BlockSoundSet(SoundEvents.STONE)'
             this.group = SoundType.STONE;
             this.enabled = true;
         }
@@ -87,8 +117,9 @@ public class TagPair {
             return new Builder();
         }
 
-        public Builder group(float pitch, float volume, SoundEvent breakSound, SoundEvent stepSound, SoundEvent placeSound, SoundEvent hitSound, SoundEvent fallSound) {
-            this.group = new SoundType(pitch, volume, breakSound, stepSound, placeSound, hitSound, fallSound);
+        public Builder group(float volume, float pitch, SoundEvent breakSound, SoundEvent stepSound, SoundEvent placeSound, SoundEvent hitSound, SoundEvent fallSound) {
+            //~ if >=26.4 'new SoundType' -> 'createGroup'
+            this.group = new SoundType(volume, pitch, breakSound, stepSound, placeSound, hitSound, fallSound);
             return this;
         }
 

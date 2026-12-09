@@ -8,6 +8,8 @@
   "client": [
     "ActionControllerElementMixin",
     "BlockSoundMixin",
+    "BlockStateSoundMixin",
+    "NeoForgeBlockStateSoundMixin",
     "SoundManagerMixin",
     "SoundsOptionsScreenMixin",
     "TitleScreenWidget",
@@ -23,6 +25,7 @@
     "ui.EditBoxSoundEffects",
     "ui.HotbarSoundEffects",
     "ui.ItemDragSoundEffect",
+    "ui.ItemDropKeySoundEffect",
     "ui.ItemDropSoundEffect",
     "ui.ItemTransferSoundEffects",
     "ui.MentionSoundEffect",

@@ -28,8 +28,15 @@ public abstract class ActionControllerElementMixin extends ControllerWidget<Acti
         }
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    *///?} else {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    //?}
         if(this.control.option().name().getString().contains(Component.translatable("sounds.config.preview.name").getString().split(" ")[0])) {
             hovered = isMouseOver(mouseX, mouseY);
 
@@ -42,10 +49,18 @@ public abstract class ActionControllerElementMixin extends ControllerWidget<Acti
             String valueText = "LISTEN";
             graphics.text(textRenderer, valueText, getDimension().xLimit() - textRenderer.width(valueText) - getXPadding(), getTextY(), getValueColor(), true);
             if (isHovered()) {
+                //? if >=26.4 {
+                /*extractHoveredControl(graphics);
+                *///?} else {
                 extractHoveredControl(graphics, mouseX, mouseY, delta);
+                //?}
             }
         } else {
+            //? if >=26.4 {
+            /*super.extractRenderState(graphics);
+            *///?} else {
             super.extractRenderState(graphics, mouseX, mouseY, delta);
+            //?}
         }
     }
 }

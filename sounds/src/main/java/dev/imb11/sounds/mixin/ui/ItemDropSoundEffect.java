@@ -12,13 +12,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import dev.imb11.sounds.config.SoundsConfig;
-import dev.imb11.sounds.config.UISoundsConfig;
-import dev.imb11.sounds.dynamic.DynamicSoundHelper;
-import dev.imb11.sounds.sound.context.ItemStackSoundContext;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
@@ -59,32 +54,10 @@ public abstract class ItemDropSoundEffect extends Entity {
         super(entityType, world);
     }
 
-    @Unique
-    private static long sounds$dropSoundCooldownTime = 0L;
-
-    @Unique
-    private void sounds$playSound(ItemStack stack) {
-        if(MixinStatics.hasOpenedInventorioScreen) {
-            sounds$dropSoundCooldownTime = System.currentTimeMillis() + ((long) SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown);
-            MixinStatics.hasOpenedInventorioScreen = false;
-            return;
-        }
-        if(sounds$dropSoundCooldownTime > System.currentTimeMillis()) return;
-        sounds$dropSoundCooldownTime = System.currentTimeMillis() + ((long) SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown);
-
-        if (MixinStatics.previousAction == ContainerInput.QUICK_MOVE) {
-            MixinStatics.previousAction = null;
-            return;
-        }
-
-        SoundsConfig.get(UISoundsConfig.class).itemDropSoundEffect.playDynamicSound(stack, ItemStackSoundContext.of(DynamicSoundHelper.BlockSoundType.FALL));
-    }
-
     //? if <26.3 {
     @Inject(method = "drop", at = @At("HEAD"))
     private void $drop_selected_item_sound_effect(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
-        ItemStack stack = this.getMainHandItem();
-        sounds$playSound(stack);
+        MixinStatics.playItemDropSound(this.getMainHandItem());
     }
 
     @Override
@@ -93,14 +66,14 @@ public abstract class ItemDropSoundEffect extends Entity {
             boolean throwRandomly,
             CallbackInfoReturnable<ItemEntity> cir) {
         if (!this.level().isClientSide()) return;
-        sounds$playSound(stack);
+        MixinStatics.playItemDropSound(stack);
     }
     //?} else {
     /*@Inject(method = "drop", at = @At("HEAD"))
     private void $drop_selected_item_sound_effect(ItemStack itemStack, boolean thrownFromHand, Prediction prediction, CallbackInfoReturnable<ItemEntity> cir) {
         if (!this.level().isClientSide()) return;
         if ((Object) this instanceof LocalPlayer) {
-            sounds$playSound(itemStack);
+            MixinStatics.playItemDropSound(itemStack);
         }
     }
     *///?}
