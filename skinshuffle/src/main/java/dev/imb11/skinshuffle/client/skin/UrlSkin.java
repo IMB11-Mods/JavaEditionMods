@@ -80,9 +80,12 @@ public class UrlSkin extends FileBackedSkin {
             var textureName = String.valueOf(Math.abs(getTextureUniqueness().hashCode()));
             var configSkin = new ConfigSkin(textureName, getModel());
 
-            var bytes = Unirest.get(this.url).asBytes().getBody();
+            var response = Unirest.get(this.url).asBytes();
+            if (!response.isSuccess()) {
+                throw new RuntimeException("HTTP " + response.getStatus() + " from " + this.url);
+            }
 
-            Files.write(configSkin.getFile(), bytes);
+            Files.write(configSkin.getFile(), response.getBody());
 
             return configSkin;
         } catch (Exception e) {

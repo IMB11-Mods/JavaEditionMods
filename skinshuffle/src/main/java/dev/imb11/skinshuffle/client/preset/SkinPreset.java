@@ -2,6 +2,7 @@ package dev.imb11.skinshuffle.client.preset;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.imb11.skinshuffle.SkinShuffle;
 import dev.imb11.skinshuffle.api.MojangSkinAPI;
 import dev.imb11.skinshuffle.client.skin.ResourceSkin;
 import dev.imb11.skinshuffle.client.skin.Skin;
@@ -64,6 +65,9 @@ public class SkinPreset {
 
             try (var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType())) {
                 return new SkinPreset(urlSkin.saveToConfig(), name, -1);
+            } catch (Exception e) {
+                SkinShuffle.LOGGER.warn("Failed to fetch account skin for default preset", e);
+                return new SkinPreset(new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default"), name, -1);
             }
         }
     }

@@ -158,7 +158,7 @@ public class SkinSourceTabComponent extends TabComponent {
         CompletableFuture<Void> future = SkinLoader.loadSkin(
                 currentSourceType, skinSource, model, preset);
 
-        future.thenRun(() -> loading = false);
+        future.whenComplete((v, e) -> loading = false);
     }
 
     /**
