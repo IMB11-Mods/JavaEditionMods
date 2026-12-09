@@ -2,6 +2,7 @@ package dev.imb11.skinshuffle.client.gui;
 
 import dev.imb11.skinshuffle.client.config.SkinShuffleConfig;
 import dev.imb11.skinshuffle.client.gui.widgets.OpenCarouselButton;
+import dev.imb11.skinshuffle.client.gui.widgets.SkinPreviewWidget;
 import dev.imb11.skinshuffle.client.gui.widgets.buttons.WarningIndicatorButton;
 import dev.imb11.skinshuffle.mixin.accessor.GameMenuScreenAccessor;
 import dev.imb11.skinshuffle.networking.ClientSkinHandling;
@@ -38,6 +39,7 @@ public class GeneratedScreens {
             widgets.add(new WarningIndicatorButton(x + 72, y, gameMenuScreen));
         }
 
+        widgets.add(new SkinPreviewWidget(x + 72 / 2 - 30, y - 125, 60, 120));
         widgets.add(new OpenCarouselButton(x, y, 72, 20));
 
         return widgets;

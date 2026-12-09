@@ -6,9 +6,7 @@ import dev.imb11.skinshuffle.client.config.SkinShuffleConfig;
 import dev.imb11.skinshuffle.client.gui.GeneratedScreens;
 import dev.imb11.skinshuffle.util.NetworkingUtil;
 import dev.imb11.skinshuffle.util.ToastHelper;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,9 +20,6 @@ import net.minecraft.network.chat.Component;
 
 @Mixin(TitleScreen.class)
 public class TitleScreenMixin extends Screen {
-    @Shadow
-    @Final
-    private boolean fading;
     @Unique
     private ArrayList<AbstractWidget> openCarouselWidgets;
 
@@ -34,7 +29,7 @@ public class TitleScreenMixin extends Screen {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     public void refreshConfig(CallbackInfo ci) {
-        if (!MixinStatics.APPLIED_SKIN_MANAGER_CONFIGURATION && this.fading) {
+        if (!MixinStatics.APPLIED_SKIN_MANAGER_CONFIGURATION) {
             MixinStatics.APPLIED_SKIN_MANAGER_CONFIGURATION = true;
             SkinPresetManager.apply();
 
