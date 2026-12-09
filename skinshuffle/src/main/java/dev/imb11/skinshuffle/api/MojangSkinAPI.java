@@ -222,6 +222,12 @@ public class MojangSkinAPI {
                         .field("variant", model)
                         .field("file", skinFile)
                         .asString();
+
+                if (!response.isSuccess()) {
+                    SkinShuffle.LOGGER.error("Could not upload skin file {} - Mojang API responded with {}: {}", skinFile, response.getStatus(), response.getBody());
+                    return false;
+                }
+
                 JsonObject responseObject = GSON.fromJson(response.getBody(), JsonObject.class);
 
                 String skinURL = responseObject

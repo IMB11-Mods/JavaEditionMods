@@ -23,9 +23,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeoutException;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 
 public class SkinPresetManager {
@@ -38,7 +39,7 @@ public class SkinPresetManager {
     private static SkinPreset apiPreset = null;
     private static boolean chosenPresetFromAccount = false;
     private static SkinShuffleAPI SKIN_SHUFFLE_API;
-    private static CompletableFuture<Void> skinWork = CompletableFuture.completedFuture(null);
+    private static final ExecutorService SKIN_WORK = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("SkinShuffle Worker").daemon().factory());
 
     public static List<SkinPreset> getLoadedPresets() {
         return Collections.unmodifiableList(loadedPresets);
@@ -262,10 +263,13 @@ public class SkinPresetManager {
         savePresets();
     }
 
-    public static synchronized void enqueue(Runnable task) {
-        skinWork = skinWork.thenRunAsync(task, Util.ioPool()).exceptionally(e -> {
-            SkinShuffle.LOGGER.error("Skin task failed.", e);
-            return null;
+    public static void enqueue(Runnable task) {
+        SKIN_WORK.execute(() -> {
+            try {
+                task.run();
+            } catch (Exception e) {
+                SkinShuffle.LOGGER.error("Skin task failed.", e);
+            }
         });
     }
 
@@ -330,12 +334,12 @@ public class SkinPresetManager {
         boolean successful = skin instanceof UrlSkin urlSkin
                 ? MojangSkinAPI.setSkinTexture(urlSkin.getUrl(), urlSkin.getModel())
                 : MojangSkinAPI.setSkinTexture(configSkin.getFile().toFile(), configSkin.getModel());
-        if (successful) {
-            client.execute(() -> {
-                setApiPreset(preset);
-                savePresets();
-            });
-        }
+        if (!successful) return;
+
+        client.execute(() -> {
+            setApiPreset(preset);
+            savePresets();
+        });
 
         try {
             String cachedURL = SkinCacheRegistry.getCachedUploadedSkin(configSkin.getFile().toFile());
@@ -353,8 +357,12 @@ public class SkinPresetManager {
                     ClientSkinHandling.sendRefresh(result, Optional.ofNullable(cape));
                 }
             });
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (TimeoutException e) {
+            SkinShuffle.LOGGER.warn("Timed out waiting for the MineSkin proxy.");
         } catch (Exception e) {
-            SkinShuffle.LOGGER.error("Failed to apply skin preset due to {}", e.getMessage());
+            SkinShuffle.LOGGER.error("Failed to apply skin preset due to {}", e.toString());
         }
     }
 }
