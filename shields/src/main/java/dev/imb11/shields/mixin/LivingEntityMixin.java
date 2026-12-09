@@ -27,11 +27,20 @@ public class LivingEntityMixin {
 			at = @At(
 					value = "INVOKE",
 					shift = At.Shift.AFTER,
+					//? if >=26.4 {
+					/*target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)Ljava/util/Optional;",
+					ordinal = 1
+					*///?} else {
 					target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)F"
+					//?}
 			),
+			//? if >=26.4 {
+			/*method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"
+			*///?} else {
 			method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"
+			//?}
 	)
-	private void triggerBlockEvent(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+	private void triggerBlockEvent(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<?> cir) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		ShieldsEnchantmentEffects.eventShieldBlock(level, self, source, self.getItemBlockingWith());
 	}

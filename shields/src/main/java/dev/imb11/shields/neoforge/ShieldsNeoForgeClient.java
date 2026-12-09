@@ -10,15 +10,27 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+//? if >=26.4 {
+/^import net.minecraft.client.core.registries.ClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+^///?} else {
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+//?}
 
 @EventBusSubscriber(modid = Shields.MOD_ID, value = Dist.CLIENT)
 public class ShieldsNeoForgeClient {
 
+    //? if >=26.4 {
+    /^@SubscribeEvent
+    public static void registerSpecialModels(RegisterEvent event) {
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, Shields.of("shields"), () -> ExtraShieldSpecialRenderer.Unbaked.MAP_CODEC);
+    }
+    ^///?} else {
     @SubscribeEvent
     public static void registerSpecialModels(RegisterSpecialModelRendererEvent event) {
         event.register(Shields.of("shields"), ExtraShieldSpecialRenderer.Unbaked.MAP_CODEC);
     }
+    //?}
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

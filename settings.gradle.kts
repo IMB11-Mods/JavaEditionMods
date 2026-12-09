@@ -21,7 +21,7 @@ val modTargets = mapOf(
     "fog" to listOf("26.2", "26.4"),
     "mru" to listOf("26.2", "26.4"),
     "sounds" to listOf("26.3"),
-    "shields" to listOf("26.2", "26.3"),
+    "shields" to listOf("26.2", "26.4"),
     "glass" to listOf("26.2"),
     "snow" to listOf("26.2", "26.3"),
     "skinshuffle" to listOf("26.2", "26.3")
