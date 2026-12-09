@@ -90,7 +90,7 @@ public class KeybindManager {
             SkinShuffle.LOGGER.info("Applied skin preset with keybind ID: " + presetId);
 
             // If the mod is not installed on server, prompt for reconnect
-            if (client.level != null && !SkinShuffleConfig.get().disableAPIUpload && !ClientSkinHandling.isInstalledOnServer()) {
+            if (ClientSkinHandling.consumeReconnectPrompt()) {
                 client.gui.setScreen(GeneratedScreens.getReconnectScreen(client.gui.screen()));
             } else {
                 if (SkinShuffleConfig.get().playKeybindSoundEffect) {

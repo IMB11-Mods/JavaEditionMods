@@ -1,21 +1,19 @@
 package dev.imb11.skinshuffle.client.skin;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.skinshuffle.SkinShuffle;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import kong.unirest.Unirest;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import dev.imb11.skinshuffle.api.MojangSkinAPI;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.InputStream;
-import java.net.URI;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -80,12 +78,7 @@ public class UrlSkin extends FileBackedSkin {
             var textureName = String.valueOf(Math.abs(getTextureUniqueness().hashCode()));
             var configSkin = new ConfigSkin(textureName, getModel());
 
-            var response = Unirest.get(this.url).asBytes();
-            if (!response.isSuccess()) {
-                throw new RuntimeException("HTTP " + response.getStatus() + " from " + this.url);
-            }
-
-            Files.write(configSkin.getFile(), response.getBody());
+            download(configSkin.getFile());
 
             return configSkin;
         } catch (Exception e) {
@@ -93,22 +86,26 @@ public class UrlSkin extends FileBackedSkin {
         }
     }
 
+    private void download(Path target) throws IOException {
+        var response = MojangSkinAPI.HTTP.get(this.url).asBytes();
+        if (!response.isSuccess()) {
+            throw new IOException("HTTP " + response.getStatus() + " from " + this.url);
+        }
+
+        Files.write(target, response.getBody());
+    }
+
     @Override
-    protected @Nullable AbstractTexture loadTexture(Runnable completionCallback) {
+    protected @Nullable NativeImage loadImage() {
         try {
             Path cacheFolder = SkinShuffle.DATA_DIR.resolve("skins/downloaded");
             if (!cacheFolder.toFile().exists()) {
                 Files.createDirectories(cacheFolder);
             }
 
-            Path temporaryFilePath = getFile();
-            // Download texture from URL into temporaryFilePath
-            String url = getUrl();
-            InputStream in = new URI(url).toURL().openStream();
-            Files.copy(in, temporaryFilePath, StandardCopyOption.REPLACE_EXISTING);
-            in.close();
+            download(getFile());
 
-            return super.loadTexture(completionCallback);
+            return super.loadImage();
         } catch (Exception e) {
             SkinShuffle.LOGGER.warn("Failed to load skin from URL: {}", url, e);
             return null;

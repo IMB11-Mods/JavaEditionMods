@@ -115,7 +115,7 @@ class AuthenticatedSkinTests {
     }
 
     private static String assertUploaded(ClientGameTestContext context, String token, SkinPreset preset, String variant) {
-        check(context.computeOnClient(client -> SkinPresetManager.getApiPreset() == preset), "'" + preset.getName() + "' not marked as uploaded");
+        context.waitFor(client -> SkinPresetManager.getApiPreset() == preset, PROPAGATION_TIMEOUT);
 
         String uploaded = context.computeOnClient(client -> {
             try {

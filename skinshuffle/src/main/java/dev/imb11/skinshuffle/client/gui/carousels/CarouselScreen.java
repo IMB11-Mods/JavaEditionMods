@@ -122,7 +122,7 @@ public abstract class CarouselScreen extends Screen {
     }
 
     public void handleCloseBehaviour() {
-        if (this.minecraft.level != null && !SkinShuffleConfig.get().disableAPIUpload && !ClientSkinHandling.isInstalledOnServer()) {
+        if (ClientSkinHandling.consumeReconnectPrompt()) {
             this.minecraft.gui.setScreen(GeneratedScreens.getReconnectScreen(this.parent));
         } else {
             this.onClose();
@@ -133,15 +133,7 @@ public abstract class CarouselScreen extends Screen {
     public void onClose() {
         this.minecraft.gui.setScreen(parent);
 
-        // Save all presets to config when closing the screen, skipping any we can't
-        for (var preset : SkinPresetManager.getLoadedPresets()) {
-            try {
-                var configSkin = preset.getSkin().saveToConfig();
-                preset.setSkin(configSkin);
-            } catch (Exception ignored) {
-            }
-        }
-
+        SkinPresetManager.getLoadedPresets().forEach(SkinPresetManager::saveSkinToConfig);
         SkinPresetManager.savePresets();
     }
 

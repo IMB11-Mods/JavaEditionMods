@@ -20,14 +20,30 @@ import java.util.Optional;
 public class ClientSkinHandling {
     private static boolean handshakeTakenPlace = false;
 
-    private static boolean reconnectRequired = false;
+    private static ClientPacketListener reconnectRequiredOn = null;
+    private static boolean reconnectPromptPending = false;
 
     public static boolean isReconnectRequired() {
-        return reconnectRequired;
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection != null && connection == reconnectRequiredOn && !handshakeTakenPlace;
     }
 
     public static void setReconnectRequired(boolean reconnectRequired) {
-        ClientSkinHandling.reconnectRequired = reconnectRequired;
+        reconnectRequiredOn = reconnectRequired ? Minecraft.getInstance().getConnection() : null;
+        reconnectPromptPending = false;
+    }
+
+    public static void onSkinChanged() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || handshakeTakenPlace) return;
+        reconnectRequiredOn = client.getConnection();
+        reconnectPromptPending = true;
+    }
+
+    public static boolean consumeReconnectPrompt() {
+        boolean prompt = reconnectPromptPending && isReconnectRequired();
+        reconnectPromptPending = false;
+        return prompt;
     }
 
     public static boolean isInstalledOnServer() {

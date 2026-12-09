@@ -10,6 +10,7 @@ import dev.imb11.skinshuffle.api.SkinShuffleAPI;
 import dev.imb11.skinshuffle.api.data.SkinQueryResult;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
 import dev.imb11.skinshuffle.client.skin.ConfigSkin;
+import dev.imb11.skinshuffle.client.skin.Skin;
 import dev.imb11.skinshuffle.client.skin.UrlSkin;
 import dev.imb11.skinshuffle.networking.ClientSkinHandling;
 import dev.imb11.skinshuffle.util.NetworkingUtil;
@@ -33,10 +34,11 @@ public class SkinPresetManager {
     private static final List<SkinPreset> loadedPresets = new ArrayList<>();
     public static boolean LOADING_LOCK = false;
     private static Path PRESETS = SkinShuffle.DATA_DIR.resolve("presets.json");
-    private static SkinPreset chosenPreset = null;
+    private static volatile SkinPreset chosenPreset = null;
     private static SkinPreset apiPreset = null;
     private static boolean chosenPresetFromAccount = false;
     private static SkinShuffleAPI SKIN_SHUFFLE_API;
+    private static CompletableFuture<Void> skinWork = CompletableFuture.completedFuture(null);
 
     public static List<SkinPreset> getLoadedPresets() {
         return Collections.unmodifiableList(loadedPresets);
@@ -163,6 +165,8 @@ public class SkinPresetManager {
                 loadedPresets.add(chosenPreset);
             }
             savePresets();
+            LOADING_LOCK = false;
+            return;
         }
 
         loadedPresets.clear();
@@ -258,6 +262,34 @@ public class SkinPresetManager {
         savePresets();
     }
 
+    public static synchronized void enqueue(Runnable task) {
+        skinWork = skinWork.thenRunAsync(task, Util.ioPool()).exceptionally(e -> {
+            SkinShuffle.LOGGER.error("Skin task failed.", e);
+            return null;
+        });
+    }
+
+    public static void saveSkinToConfig(SkinPreset preset) {
+        Skin skin = preset.getSkin();
+        if (skin instanceof ConfigSkin) return;
+
+        Minecraft client = Minecraft.getInstance();
+        enqueue(() -> {
+            ConfigSkin configSkin;
+            try {
+                configSkin = skin.saveToConfig();
+            } catch (Exception e) {
+                return;
+            }
+
+            client.execute(() -> {
+                if (preset.getSkin() != skin) return;
+                preset.setSkin(configSkin);
+                savePresets();
+            });
+        });
+    }
+
     public static void apply() {
         Minecraft client = Minecraft.getInstance();
         SkinPreset preset = getChosenPreset();
@@ -277,47 +309,52 @@ public class SkinPresetManager {
             return;
         }
 
+        ClientSkinHandling.onSkinChanged();
+        SkinShuffleAPI api = SKIN_SHUFFLE_API;
+        savePresets();
+        enqueue(() -> upload(client, preset, api));
+    }
+
+    private static void upload(Minecraft client, SkinPreset preset, SkinShuffleAPI api) {
+        if (preset != chosenPreset) return;
+
+        Skin skin = preset.getSkin();
+        ConfigSkin configSkin;
         try {
-            ConfigSkin configSkin = preset.getSkin().saveToConfig();
-
-            try {
-                boolean successful;
-                if (preset.getSkin() instanceof UrlSkin urlSkin) {
-                    successful = MojangSkinAPI.setSkinTexture(urlSkin.getUrl(), urlSkin.getModel());
-                } else {
-                    successful = MojangSkinAPI.setSkinTexture(configSkin.getFile().toFile(), configSkin.getModel());
-                }
-                if (successful) setApiPreset(preset);
-                CompletableFuture.runAsync(() -> client.doRunTask(() -> {
-                    try {
-                        String cachedURL = SkinCacheRegistry.getCachedUploadedSkin(configSkin.getFile().toFile());
-
-                        SkinQueryResult result;
-                        if (cachedURL != null) {
-                            result = SKIN_SHUFFLE_API.uploadUrlSkin(cachedURL, preset.getSkin().getModel());
-                        } else {
-                            result = SKIN_SHUFFLE_API.uploadFileSkin(configSkin.getFile(), preset.getSkin().getModel());
-                        }
-
-                        if (result == null) {
-                            throw new Exception("Failed to upload skin to MineSkin proxy.");
-                        }
-
-                        if (client.level != null && ClientSkinHandling.isInstalledOnServer()) {
-                            ClientAsset.DownloadedTexture cape = configSkin.getSkinTextures().cape() instanceof ClientAsset.DownloadedTexture downloaded ? downloaded : null;
-                            ClientSkinHandling.sendRefresh(result, Optional.ofNullable(cape));
-                        }
-                    } catch (Exception e) {
-                        SkinShuffle.LOGGER.error("Failed to apply skin preset due to {}",  e.getMessage());
-                    }
-                }), Util.backgroundExecutor());
-            } catch (Exception e) {
-                SkinShuffle.LOGGER.error("Failed to apply skin preset.", e);
-            }
-        } catch (Exception ignored) {
+            configSkin = skin.saveToConfig();
+        } catch (Exception e) {
             SkinShuffle.LOGGER.info("Skipping skin preset application due to skin not being fully loaded. If this is first startup, please ignore this message.");
+            return;
         }
 
-        savePresets();
+        boolean successful = skin instanceof UrlSkin urlSkin
+                ? MojangSkinAPI.setSkinTexture(urlSkin.getUrl(), urlSkin.getModel())
+                : MojangSkinAPI.setSkinTexture(configSkin.getFile().toFile(), configSkin.getModel());
+        if (successful) {
+            client.execute(() -> {
+                setApiPreset(preset);
+                savePresets();
+            });
+        }
+
+        try {
+            String cachedURL = SkinCacheRegistry.getCachedUploadedSkin(configSkin.getFile().toFile());
+            SkinQueryResult result = cachedURL != null
+                    ? api.uploadUrlSkin(cachedURL, skin.getModel())
+                    : api.uploadFileSkin(configSkin.getFile(), skin.getModel());
+
+            if (result == null) {
+                throw new Exception("Failed to upload skin to MineSkin proxy.");
+            }
+
+            client.execute(() -> {
+                if (client.level != null && ClientSkinHandling.isInstalledOnServer()) {
+                    ClientAsset.DownloadedTexture cape = configSkin.getSkinTextures().cape() instanceof ClientAsset.DownloadedTexture downloaded ? downloaded : null;
+                    ClientSkinHandling.sendRefresh(result, Optional.ofNullable(cape));
+                }
+            });
+        } catch (Exception e) {
+            SkinShuffle.LOGGER.error("Failed to apply skin preset due to {}", e.getMessage());
+        }
     }
 }

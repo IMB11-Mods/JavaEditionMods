@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.skinshuffle.SkinShuffle;
 import dev.imb11.skinshuffle.api.MojangSkinAPI;
+import dev.imb11.skinshuffle.client.config.SkinPresetManager;
 import dev.imb11.skinshuffle.client.skin.ResourceSkin;
 import dev.imb11.skinshuffle.client.skin.Skin;
 import dev.imb11.skinshuffle.client.skin.UrlSkin;
@@ -25,7 +26,7 @@ public class SkinPreset {
             ).apply(instance, SkinPreset::new));
 
     private String name;
-    private Skin skin;
+    private volatile Skin skin;
     private int keybindId;
 
     public SkinPreset(Skin skin) {
@@ -46,24 +47,27 @@ public class SkinPreset {
         Minecraft client = Minecraft.getInstance();
         User session = client.getUser();
         String name = session.getName();
+        SkinPreset preset = new SkinPreset(defaultSkinFor(session.getProfileId()), name, -1);
 
         if (!NetworkingUtil.isLoggedIn()) {
-            return new SkinPreset(defaultSkinFor(session.getProfileId()), name, -1);
+            return preset;
         }
 
-        var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(session.getProfileId()));
+        SkinPresetManager.enqueue(() -> {
+            var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(session.getProfileId()));
+            if (skinQueryResult.usesDefaultSkin()) return;
 
-        if (skinQueryResult.usesDefaultSkin()) {
-            return new SkinPreset(defaultSkinFor(session.getProfileId()), name, -1);
-        }
+            var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType());
+            try {
+                preset.setSkin(urlSkin.saveToConfig());
+            } catch (Exception e) {
+                SkinShuffle.LOGGER.warn("Failed to download account skin for default preset, falling back to its URL", e);
+                preset.setSkin(urlSkin);
+            }
+            client.execute(SkinPresetManager::savePresets);
+        });
 
-        var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType());
-        try {
-            return new SkinPreset(urlSkin.saveToConfig(), name, -1);
-        } catch (Exception e) {
-            SkinShuffle.LOGGER.warn("Failed to download account skin for default preset, falling back to its URL", e);
-            return new SkinPreset(urlSkin, name, -1);
-        }
+        return preset;
     }
 
     private static Skin defaultSkinFor(UUID profileId) {

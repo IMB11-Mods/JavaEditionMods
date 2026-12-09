@@ -9,8 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 public abstract class FileBackedSkin extends BackedSkin {
     @Nullable
@@ -34,7 +32,7 @@ public abstract class FileBackedSkin extends BackedSkin {
     }
 
     @Override
-    protected @Nullable AbstractTexture loadTexture(Runnable completionCallback) {
+    protected @Nullable NativeImage loadImage() {
         try (var inputStream = Files.newInputStream(getFile())) {
             //? if >=26.3 {
             /*var image = SkinTextureSafetyUtil.processTexture(NativeImage.read(inputStream));
@@ -44,10 +42,7 @@ public abstract class FileBackedSkin extends BackedSkin {
 
             if (image == null) throw new RuntimeException("Texture is null!");
 
-            var texture = new DynamicTexture(() -> String.valueOf(Math.abs(getTextureUniqueness().hashCode())), image);
-
-            completionCallback.run();
-            return texture;
+            return image;
         } catch (Exception e) {
             SkinShuffle.LOGGER.warn("Failed to load skin from file: " + getFile(), e);
             return null;
