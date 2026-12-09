@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Pseudo
+//~ if >=26.4 'com.mojang.renderpearl.api.pipeline'->'com.mojang.blaze3d.pipeline'
 @Mixin(targets = "com.mojang.renderpearl.api.pipeline.ShaderSource$CachedIncludeSource")
 public class ShaderIncludeMixin {
     @ModifyVariable(method = "create", at = @At("HEAD"), argsOnly = true)

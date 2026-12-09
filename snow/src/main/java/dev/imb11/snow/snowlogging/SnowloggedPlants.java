@@ -21,6 +21,7 @@ public record SnowloggedPlants(Map<BlockPos, BlockState> plants) {
     public static final SnowloggedPlants EMPTY = new SnowloggedPlants(Map.of());
     public static final MapCodec<SnowloggedPlants> MAP_CODEC = Entry.CODEC.listOf().fieldOf("plants").xmap(SnowloggedPlants::fromEntries, SnowloggedPlants::entries);
     public static final Codec<SnowloggedPlants> CODEC = MAP_CODEC.codec();
+    //~ if >=26.4 'ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY)'->'Block.BLOCK_STATE_REGISTRY_STREAM_CODEC'
     public static final StreamCodec<RegistryFriendlyByteBuf, SnowloggedPlants> STREAM_CODEC = ByteBufCodecs.<RegistryFriendlyByteBuf, BlockPos, BlockState, Map<BlockPos, BlockState>>map(HashMap::new, BlockPos.STREAM_CODEC, ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY))
             .map(SnowloggedPlants::new, SnowloggedPlants::plants);
 

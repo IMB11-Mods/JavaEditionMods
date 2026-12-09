@@ -44,3 +44,11 @@ neoForge {
         }
     }
 }
+
+val sectionBufferAlphaMixin = stonecutter.eval(stonecutter.current.version, ">=26.4")
+tasks.processResources {
+    inputs.property("sectionBufferAlphaMixin", sectionBufferAlphaMixin)
+    filesMatching("snow.mixins.json") {
+        filter { line -> if (!sectionBufferAlphaMixin && line.trim() == "\"frost.client.SectionBufferBuilderMixin\",") "" else line }
+    }
+}

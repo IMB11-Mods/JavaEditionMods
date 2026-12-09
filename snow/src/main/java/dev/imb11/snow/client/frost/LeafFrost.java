@@ -3,7 +3,6 @@ package dev.imb11.snow.client.frost;
 import dev.imb11.snow.frost.FrostableLeaves;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class LeafFrost {
@@ -15,6 +14,6 @@ public final class LeafFrost {
         }
 
         float temperature = BiomeTemperatureResolver.temperatureAt(level, pos, FrostWeather.INSTANCE.seaLevel());
-        return Mth.clamp((SNOW_TEMPERATURE - temperature) / (SNOW_TEMPERATURE - 0.05F), 0.0F, 1.0F);
+        return Math.clamp((SNOW_TEMPERATURE - temperature) / (SNOW_TEMPERATURE - 0.05F), 0.0F, 1.0F);
     }
 }
