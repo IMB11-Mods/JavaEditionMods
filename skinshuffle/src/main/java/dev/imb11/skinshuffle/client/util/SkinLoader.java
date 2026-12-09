@@ -1,8 +1,11 @@
 package dev.imb11.skinshuffle.client.util;
 
+import dev.imb11.skinshuffle.SkinShuffle;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
 import dev.imb11.skinshuffle.client.skin.*;
+import dev.imb11.skinshuffle.util.ToastHelper;
 import java.nio.file.Path;
+import net.minecraft.client.Minecraft;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.util.Util;
@@ -41,7 +44,15 @@ public class SkinLoader {
 
         // Apply the skin to the preset
         return CompletableFuture.runAsync(() -> {
-            preset.setSkin(skin.saveToConfig());
+            ConfigSkin configSkin;
+            try {
+                configSkin = skin.saveToConfig();
+            } catch (Exception e) {
+                SkinShuffle.LOGGER.warn("Failed to load skin", e);
+                Minecraft.getInstance().execute(ToastHelper::showEditorFailToast);
+                return;
+            }
+            preset.setSkin(configSkin);
             skin.getTexture();
             // Wait for the skin to finish loading
             while (preset.getSkin().isLoading()) {

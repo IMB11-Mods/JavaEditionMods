@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -80,15 +81,16 @@ public abstract class BackedSkin implements Skin, AutoCloseable {
             fetchSkin();
         }
 
+        var resolved = textureId != null ? textureId : DefaultPlayerSkin.getDefaultTexture();
         return new ClientAsset.Texture() {
             @Override
             public Identifier texturePath() {
-                return textureId;
+                return resolved;
             }
 
             @Override
             public Identifier id() {
-                return textureId;
+                return resolved;
             }
         };
     }
