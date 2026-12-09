@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.skinshuffle.SkinShuffle;
 import dev.imb11.skinshuffle.api.MojangSkinAPI;
+import dev.imb11.skinshuffle.client.config.SkinPresetManager;
 import dev.imb11.skinshuffle.client.skin.ResourceSkin;
 import dev.imb11.skinshuffle.client.skin.Skin;
 import dev.imb11.skinshuffle.client.skin.UrlSkin;
@@ -22,7 +23,7 @@ public class SkinPreset {
             ).apply(instance, SkinPreset::new));
 
     private String name;
-    private Skin skin;
+    private volatile Skin skin;
     private int keybindId;
 
     public SkinPreset(Skin skin) {
@@ -43,33 +44,32 @@ public class SkinPreset {
         Minecraft client = Minecraft.getInstance();
         User session = client.getUser();
         String name = session.getName();
+        Skin steve = new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default");
 
         if (!NetworkingUtil.isLoggedIn()) {
-            Skin skin = new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default");
-            return new SkinPreset(skin, name, -1);
-        } else {
+            return new SkinPreset(steve, name, -1);
+        }
+
+        var provider = client.getSkinManager();
+        SkinPreset preset = new SkinPreset(steve, name, -1);
+        if (provider != null) {
+            PlayerSkin skinTexture = provider.createLookup(client.getGameProfile(), false).get();
+            preset.setSkin(new ResourceSkin(skinTexture.body().texturePath(), skinTexture.model().name()));
+        }
+
+        SkinPresetManager.enqueue(() -> {
             var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(client.getGameProfile().id()));
-
-            if (skinQueryResult.usesDefaultSkin()) {
-                var provider = client.getSkinManager();
-
-                if (provider == null) {
-                    return new SkinPreset(new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default"));
-                }
-
-                PlayerSkin skinTexture = provider.createLookup(client.getGameProfile(), false).get();
-                Skin skin = new ResourceSkin(skinTexture.body().texturePath(), skinTexture.model().name());
-
-                return new SkinPreset(skin, name, -1);
-            }
+            if (skinQueryResult.usesDefaultSkin()) return;
 
             try (var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType())) {
-                return new SkinPreset(urlSkin.saveToConfig(), name, -1);
+                preset.setSkin(urlSkin.saveToConfig());
+                client.execute(SkinPresetManager::savePresets);
             } catch (Exception e) {
                 SkinShuffle.LOGGER.warn("Failed to fetch account skin for default preset", e);
-                return new SkinPreset(new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default"), name, -1);
             }
-        }
+        });
+
+        return preset;
     }
 
     public Skin getSkin() {

@@ -13,7 +13,8 @@ import dev.imb11.skinshuffle.mixin.accessor.YggdrasilUserApiServiceAccessor;
 import dev.imb11.skinshuffle.util.NetworkingUtil;
 import dev.imb11.skinshuffle.util.SkinCacheRegistry;
 import kong.unirest.HttpResponse;
-import kong.unirest.Unirest;
+import kong.unirest.Config;
+import kong.unirest.UnirestInstance;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class MojangSkinAPI {
+    public static final UnirestInstance HTTP = new UnirestInstance(new Config().connectTimeout(10_000).socketTimeout(20_000));
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     /**
@@ -48,7 +50,7 @@ public class MojangSkinAPI {
                 JsonObject obj = new JsonObject();
                 obj.addProperty("variant", model);
                 obj.addProperty("url", skinURL);
-                HttpResponse<String> response = Unirest.post("https://api.minecraftservices.com/minecraft/profile/skins")
+                HttpResponse<String> response = HTTP.post("https://api.minecraftservices.com/minecraft/profile/skins")
                         .body(GSON.toJson(obj))
                         .contentType("application/json")
                         .header("Authorization", "Bearer " + token).asString();
@@ -79,7 +81,7 @@ public class MojangSkinAPI {
      */
     public static SkinQueryResult getPlayerSkinTexture(String uuid) {
         try {
-            String jsonResponse = Unirest.get("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false")
+            String jsonResponse = HTTP.get("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false")
                     .asString().getBody();
 
             if (jsonResponse.isBlank()) {
@@ -166,7 +168,7 @@ public class MojangSkinAPI {
      */
     public static Optional<UUID> getUUIDFromUsername(String username) {
         try {
-            String jsonResponse = Unirest.get("https://api.mojang.com/users/profiles/minecraft/" + username)
+            String jsonResponse = HTTP.get("https://api.mojang.com/users/profiles/minecraft/" + username)
                     .asString().getBody();
 
             Gson gson = new Gson();
@@ -215,7 +217,7 @@ public class MojangSkinAPI {
                 com.mojang.authlib.minecraft.client.MinecraftClient client = ((YggdrasilUserApiServiceAccessor) service).getMinecraftClient();
                 String token = ((MinecraftClientAuthAccessor) client).getAccessToken();
 
-                HttpResponse<String> response = Unirest.post("https://api.minecraftservices.com/minecraft/profile/skins")
+                HttpResponse<String> response = HTTP.post("https://api.minecraftservices.com/minecraft/profile/skins")
                         .header("Authorization", "Bearer " + token)
                         .field("variant", model)
                         .field("file", skinFile)

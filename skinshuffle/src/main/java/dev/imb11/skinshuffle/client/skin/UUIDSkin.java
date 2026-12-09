@@ -1,5 +1,6 @@
 package dev.imb11.skinshuffle.client.skin;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 
 public class UUIDSkin extends UrlSkin {
@@ -38,7 +38,7 @@ public class UUIDSkin extends UrlSkin {
     }
 
     @Override
-    protected @Nullable AbstractTexture loadTexture(Runnable completionCallback) {
+    protected @Nullable NativeImage loadImage() {
         var profile = MojangSkinAPI.getPlayerSkinTexture(uuid.toString());
 
         if (profile.skinURL() == null) {
@@ -51,7 +51,7 @@ public class UUIDSkin extends UrlSkin {
             cacheModel();
         }
 
-        return super.loadTexture(completionCallback);
+        return super.loadImage();
     }
 
     @Override

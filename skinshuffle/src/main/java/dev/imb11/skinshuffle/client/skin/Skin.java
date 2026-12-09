@@ -42,18 +42,13 @@ public interface Skin {
 
     default PlayerSkin getSkinTextures() {
         Minecraft client = Minecraft.getInstance();
-        CompletableFuture<Optional<PlayerSkin>> textureSupplier =
-                client.getSkinManager().get(client.getGameProfile());
+        var initial = MixinStatics.INITIAL_SKIN_TEXTURES;
+        CompletableFuture<Optional<PlayerSkin>> clientTexture = initial != null && initial.isDone()
+                ? initial.join()
+                : client.getSkinManager().get(client.getGameProfile());
 
-        CompletableFuture<Optional<PlayerSkin>> clientTexture;
-        if (MixinStatics.INITIAL_SKIN_TEXTURES.isDone()) clientTexture = MixinStatics.INITIAL_SKIN_TEXTURES.join();
-        else clientTexture = textureSupplier;
-
-        try {
-            return new PlayerSkin(this.getTextureAsset(), clientTexture.get().get().cape(), clientTexture.get().get().elytra(), getModelEnum(), false);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        Optional<PlayerSkin> resolved = clientTexture.getNow(Optional.empty());
+        return new PlayerSkin(this.getTextureAsset(), resolved.map(PlayerSkin::cape).orElse(null), resolved.map(PlayerSkin::elytra).orElse(null), getModelEnum(), false);
     }
 
     default PlayerModelType getModelEnum() {

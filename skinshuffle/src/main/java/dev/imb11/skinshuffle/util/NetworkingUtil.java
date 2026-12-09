@@ -10,6 +10,10 @@ import net.minecraft.client.quickplay.QuickPlay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelResource;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+
 public class NetworkingUtil {
     public static boolean isLoggedIn() {
         Minecraft client = Minecraft.getInstance();
@@ -40,24 +44,11 @@ public class NetworkingUtil {
         }
 
 
-        if (client.isLocalServer()) {
-            client.doRunTask(() -> {
-                try {
-                    Thread.sleep(250);
-                    client.execute(() -> QuickPlay.joinSingleplayerWorld(client, folderName));
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-            });
+        Executor rejoin = CompletableFuture.delayedExecutor(250, TimeUnit.MILLISECONDS, client);
+        if (isSingleplayer) {
+            rejoin.execute(() -> QuickPlay.joinSingleplayerWorld(client, folderName));
         } else {
-            client.doRunTask(() -> {
-                try {
-                    Thread.sleep(250);
-                    client.execute(() -> QuickPlay.joinMultiplayerWorld(client, serverAddress));
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-            });
+            rejoin.execute(() -> QuickPlay.joinMultiplayerWorld(client, serverAddress));
         }
     }
 }

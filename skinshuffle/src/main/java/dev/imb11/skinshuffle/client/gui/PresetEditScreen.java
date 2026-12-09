@@ -154,13 +154,7 @@ public class PresetEditScreen extends Screen {
      */
     private void saveChanges() {
         this.originalPreset.copyFrom(this.preset);
-
-        // Try to save the skin to config, but if it fails, it's safe to ignore
-        try {
-            this.originalPreset.setSkin(this.preset.getSkin().saveToConfig());
-        } catch (Exception ignored) {
-        }
-
+        SkinPresetManager.saveSkinToConfig(this.originalPreset);
         SkinPresetManager.savePresets();
     }
 
