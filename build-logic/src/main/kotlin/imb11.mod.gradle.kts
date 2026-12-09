@@ -158,7 +158,11 @@ repositories {
             includeGroupAndSubgroups("fuzs")
         }
     }
-    maven("https://maven.ladysnake.org/releases")
+    maven("https://maven.ladysnake.org/releases") {
+        content {
+            includeGroupAndSubgroups("org.ladysnake")
+        }
+    }
     maven {
         name = "Fabricators of Create (Snapshots)"
         url = uri("https://mvn.devos.one/snapshots")
