@@ -1,5 +1,17 @@
 #version 330
+//? if >=26.4 {
+/*#extension GL_ARB_separate_shader_objects : require
 
+#include <minecraft:globals.glsl>
+
+uniform sampler2D Sampler0;
+
+layout(location = 0) in vec2 lensUv;
+layout(location = 1) in vec2 shimmerUv;
+layout(location = 2) in float vertexDistance;
+
+layout(location = 0) out vec4 fragColor;
+*///?} else {
 #moj_import <minecraft:globals.glsl>
 
 uniform sampler2D Sampler0;
@@ -9,6 +21,7 @@ in vec2 shimmerUv;
 in float vertexDistance;
 
 out vec4 fragColor;
+//?}
 
 void main() {
     vec2 edge = min(lensUv, 1.0 - lensUv);

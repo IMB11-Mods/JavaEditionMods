@@ -35,10 +35,12 @@ public class TerminalBlock extends BaseEntityBlock {
         registerDefaultState(defaultBlockState().setValue(PROJECTING, false));
     }
 
+    //? if <26.4 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(TerminalBlock::new);
     }
+    //?}
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty PROJECTING = BooleanProperty.create("projecting");

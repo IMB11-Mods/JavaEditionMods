@@ -1,6 +1,12 @@
 package dev.imb11.client.renderer.projection;
 
 import net.minecraft.client.Camera;
+//? if >=26.4 {
+/*import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.FogType;
+*///?}
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -21,6 +27,27 @@ public final class ProjectionCamera extends Camera {
     public void setProjection(Matrix4f projection) {
         this.projection.set(projection);
     }
+
+    //? if >=26.4 {
+    /*private ClientLevel fogLevel;
+
+    @Override
+    public void setLevel(ClientLevel level) {
+        super.setLevel(level);
+        fogLevel = level;
+    }
+
+    @Override
+    public FogType getFogType() {
+        if (fogLevel == null) {
+            return FogType.NONE;
+        }
+        BlockPos pos = blockPosition();
+        FluidState fluid = fogLevel.getFluidState(pos);
+        return !fluid.isEmpty() && position().y < pos.getY() + fluid.getHeightForCamera(fogLevel, pos)
+                ? fluid.getType().getFogType() : FogType.NONE;
+    }
+    *///?}
 
     @Override
     public boolean isInitialized() {

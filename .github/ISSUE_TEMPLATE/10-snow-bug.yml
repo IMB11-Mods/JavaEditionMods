@@ -53,7 +53,7 @@ body:
       description: Which Minecraft version were you using when the problem happened?
       options:
         - "26.2"
-        - "26.3"
+        - "26.4"
     validations:
       required: true
 

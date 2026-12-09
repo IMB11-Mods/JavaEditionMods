@@ -207,7 +207,7 @@ public class FogManager {
 		float clientCameraYPosition = (float) clientCamera.getY();
 		float seaLevel = clientWorld.getSeaLevel();
 		// Map the client camera's Y position to a factor between 0 and 1 based on the sea level (+/- 32)
-		float yFactor = Mth.clamp(
+		float yFactor = Math.clamp(
 				MathUtil.mapRange(seaLevel - 32.0F, seaLevel + 32.0F, 1.0F, 0.0F, clientCameraYPosition), 0.0F, 1.0F);
 		float undergroundnessValue = this.undergroundness.get(tickDelta);
 		float skyLight = this.currentSkyLight.get(tickDelta);
@@ -271,7 +271,7 @@ public class FogManager {
         *///?}
         if (alpha > 0.0F) {
             float sunAngle = probe.getValue(EnvironmentAttributes.SUN_ANGLE, tickDelta) * Mth.DEG_TO_RAD;
-            float blend = Mth.clamp(1.0F - Math.abs(Mth.cos(sunAngle)) / 0.4F, 0.0F, 1.0F);
+            float blend = Math.clamp(1.0F - Math.abs(Mth.cos(sunAngle)) / 0.4F, 0.0F, 1.0F);
             blend = blend * blend * (3.0F - 2.0F * blend) * 0.7F;
             //? if <26.3 {
             red = Mth.lerp(blend, red, ARGB.redFloat(sunsetColor));

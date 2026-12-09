@@ -42,3 +42,11 @@ neoForge {
         }
     }
 }
+
+val sodiumImprovedFogMixin = stonecutter.eval(stonecutter.current.version, ">=26.4")
+tasks.processResources {
+    inputs.property("sodiumImprovedFogMixin", sodiumImprovedFogMixin)
+    filesMatching("fog.mixins.json") {
+        filter { line -> if (!sodiumImprovedFogMixin && line.trim() == "\"client.compat.SodiumShaderChunkRendererMixin\",") "" else line }
+    }
+}

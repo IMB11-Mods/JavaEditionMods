@@ -8,7 +8,11 @@ import net.minecraft.client.renderer.state.GameRenderState;
 import dev.imb11.client.renderer.projection.ProjectionRenderContext;
 import dev.imb11.client.renderer.projection.ProjectionRenderManager;
 import dev.imb11.client.renderer.projection.ProjectionSurfaceRenderer;
+//? if >=26.4 {
+/*import net.minecraft.client.Minecraft;
+*///?} else {
 import net.minecraft.client.DeltaTracker;
+//?}
 import net.minecraft.client.renderer.GameRenderer;
 import dev.imb11.client.renderer.projection.ProjectionLightmap;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -52,6 +56,15 @@ abstract class GameRendererMixin {
         }
     }
 
+    //? if >=26.4 {
+    /*@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setProjectionMatrix(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lcom/mojang/blaze3d/ProjectionType;)V", ordinal = 0))
+    private void glass$renderProjectionBeforeMain(CallbackInfo callbackInfo, @Local Matrix4f projectionMatrix) {
+        ProjectionRenderManager.renderBeforeMain((GameRenderer) (Object) this, Minecraft.getInstance().getDeltaTracker(), projectionMatrix);
+    }
+
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Z)V", shift = At.Shift.AFTER))
+    private void glass$renderProjectors(CallbackInfo callbackInfo) {
+    *///?} else {
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setProjectionMatrix(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lcom/mojang/blaze3d/ProjectionType;)V", ordinal = 0))
     private void glass$renderProjectionBeforeMain(DeltaTracker deltaTracker, CallbackInfo callbackInfo, @Local Matrix4f projectionMatrix) {
         ProjectionRenderManager.renderBeforeMain((GameRenderer) (Object) this, deltaTracker, projectionMatrix);
@@ -59,6 +72,7 @@ abstract class GameRendererMixin {
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V", shift = At.Shift.AFTER))
     private void glass$renderProjectors(DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+    //?}
         var state = ((GameRenderer) (Object) this).gameRenderState().levelRenderState.cameraRenderState;
         ProjectorBlockEntityRenderer.renderAll(new org.joml.Matrix4f(state.viewRotationMatrix));
     }

@@ -23,8 +23,12 @@ import static dev.imb11.fog.client.util.ChunkSectionUtil.CHUNK_SECTION_DIAMETER;
 public class FogRendererMixin {
     @Inject(method = "setupFog", at = @At("RETURN"), order = 900)
     private void fog$modifyFog(Camera camera, int renderDistance, DeltaTracker deltaTracker,
-                              float darkenWorldAmount, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+                              float darkenWorldAmount, ClientLevel level,
+                              //? if >=26.4
+                              /*boolean shouldCreateBossFog,*/
+                              CallbackInfoReturnable<FogData> cir) {
         if (!FogConfig.getInstance().enableMod || FogManager.isInDisabledBiome()
+                //~ if >=26.4 'getFluidInCamera' -> 'getFogType'
                 || camera.getFluidInCamera() != FogType.NONE || IrisCompat.shouldDisableMod()) {
             return;
         }
@@ -45,5 +49,7 @@ public class FogRendererMixin {
         fog.renderDistanceStart = (float) settings.fogStart() * CHUNK_SECTION_DIAMETER;
         fog.renderDistanceEnd = (float) settings.fogEnd() * CHUNK_SECTION_DIAMETER;
         fog.color.set(settings.fogRed(), settings.fogGreen(), settings.fogBlue(), 1.0F);
+        //? if >=26.4
+        /*client.gameRenderer.gameRenderState().optionsRenderState.improvedFog = false;*/
     }
 }

@@ -17,7 +17,11 @@ final class RemoteSceneLevel extends ClientLevel {
     RemoteSceneLevel(ClientPacketListener connection, ClientLevelData data, ResourceKey<Level> dimension,
                      Holder<DimensionType> type, int viewDistance,
                      LevelExtractor extractor, boolean debug, long seed, int seaLevel) {
+        //? if >=26.4 {
+        /*super(connection, data, dimension, type, viewDistance, 0, extractor, seaLevel);
+        *///?} else {
         super(connection, data, dimension, type, viewDistance, 0, extractor, debug, seed, seaLevel);
+        //?}
     }
 
     void tickVisualBlockEntities() {

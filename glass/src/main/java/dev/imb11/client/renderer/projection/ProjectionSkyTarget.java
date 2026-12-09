@@ -1,5 +1,6 @@
 package dev.imb11.client.renderer.projection;
 
+//? if <26.4 {
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -35,3 +36,4 @@ final class ProjectionSkyTarget extends RenderTarget {
         return current().getDepthTextureView();
     }
 }
+//?}

@@ -3,7 +3,6 @@ package dev.imb11.client.renderer.projection;
 import dev.imb11.projection.ProjectionSurface;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -136,9 +135,9 @@ final class PortalSide {
 
     private static double distanceToFaceSquared(ProjectionSurface.Face face, Vec3 point) {
         BlockPos position = face.position();
-        double x = Mth.clamp(point.x, position.getX(), position.getX() + 1.0D);
-        double y = Mth.clamp(point.y, position.getY(), position.getY() + 1.0D);
-        double z = Mth.clamp(point.z, position.getZ(), position.getZ() + 1.0D);
+        double x = Math.clamp(point.x, position.getX(), position.getX() + 1.0D);
+        double y = Math.clamp(point.y, position.getY(), position.getY() + 1.0D);
+        double z = Math.clamp(point.z, position.getZ(), position.getZ() + 1.0D);
         double plane = facePlane(face);
         switch (face.normal().getAxis()) {
             case X -> x = plane;

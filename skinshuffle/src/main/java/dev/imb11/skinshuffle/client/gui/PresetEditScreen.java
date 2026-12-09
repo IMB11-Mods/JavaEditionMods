@@ -5,6 +5,7 @@ import dev.imb11.skinshuffle.client.config.SkinShuffleConfig;
 import dev.imb11.skinshuffle.client.gui.carousels.CarouselScreen;
 import dev.imb11.skinshuffle.client.gui.components.SkinCustomizationTabComponent;
 import dev.imb11.skinshuffle.client.gui.components.SkinSourceTabComponent;
+import dev.imb11.skinshuffle.client.gui.components.TabComponent;
 import dev.imb11.skinshuffle.client.gui.renderer.SkinPreviewRenderer;
 import dev.imb11.skinshuffle.client.gui.widgets.presets.PresetWidget;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
-import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -80,8 +80,15 @@ public class PresetEditScreen extends Screen {
                 preset);
 
         // Set up tab navigation
+        //? if >=26.4 {
+        /*this.tabNavigation = MenuTabBar.builder(this.tabManager, this.width)
+                .addTab(skinSourceTab.getTabTitle(), skinSourceTab)
+                .addTab(skinCustomizationTab.getTabTitle(), skinCustomizationTab)
+                .build();
+        *///?} else {
         this.tabNavigation = MenuTabBar.builder(this.tabManager, this.width)
                 .addTabs(skinSourceTab, skinCustomizationTab).build();
+        //?}
         this.addRenderableWidget(this.tabNavigation);
 
         // Create action buttons
@@ -112,8 +119,12 @@ public class PresetEditScreen extends Screen {
         this.tabNavigation.selectTab(0, false);
     }
 
-    private @NonNull TabButton getButton(Tab tab) {
+    private @NonNull TabButton getButton(TabComponent tab) {
+        //? if >=26.4 {
+        /*return new MenuTabBar.MenuTabButton(tabManager, tab, width, height, tab.getTabTitle());
+        *///?} else {
         return new MenuTabBar.MenuTabButton(tabManager, tab, width, height);
+        //?}
     }
 
     /**
@@ -175,9 +186,17 @@ public class PresetEditScreen extends Screen {
         }
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    *///?} else {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+    //?}
 
         // Calculate preview dimensions
         int ratioMulTen = 16;

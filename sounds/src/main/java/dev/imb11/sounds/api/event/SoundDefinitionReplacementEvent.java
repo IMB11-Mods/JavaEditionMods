@@ -4,6 +4,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+//~ if >=26.4 'block.SoundType' -> 'block.sounds.BlockSoundSet'
 import net.minecraft.world.level.block.SoundType;
 
 public class SoundDefinitionReplacementEvent {
@@ -26,6 +27,7 @@ public class SoundDefinitionReplacementEvent {
     }
 
     @ApiStatus.Internal
+    //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
     public static Response fire(SoundType event) {
         for (SoundDefinitionReplacementListener listener : EVENT_LISTENERS) {
             Response response = listener.onSoundDefinitionReplacement(event);
@@ -56,11 +58,13 @@ public class SoundDefinitionReplacementEvent {
      * @param response The type of response - see the {@link ResponseType} enum for more information.
      * @param override The new block sound group to use, if the response is {@link ResponseType#OVERRIDE}.
      */
+    //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
     public record Response(ResponseType response, @Nullable SoundType override) {
         public static Response pass() {
             return new Response(ResponseType.PASS, null);
         }
 
+        //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
         public static Response override(SoundType override) {
             return new Response(ResponseType.OVERRIDE, override);
         }
@@ -77,6 +81,7 @@ public class SoundDefinitionReplacementEvent {
          * @param plannedSoundGroup The block sound group that is planned to be used.
          * @return The response to the event - see the {@link Response} class for more information.
          */
+        //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
         Response onSoundDefinitionReplacement(@Nullable SoundType plannedSoundGroup);
     }
 }

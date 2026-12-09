@@ -34,8 +34,15 @@ public class WarningIndicatorButton extends IconButtonWidget {
         return Component.translatable("skinshuffle.indicator");
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractContents(GuiGraphicsExtractor context) {
+        boolean hovered = context.containsPointInScissor(context.mouseX(), context.mouseY()) && this.areCoordinatesInRectangle(context.mouseX(), context.mouseY());
+    *///?} else {
     @Override
     public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        boolean hovered = this.isHovered;
+    //?}
         this.extractDefaultSprite(context);
         context.blit(
                 RenderPipelines.GUI_TEXTURED,
@@ -43,7 +50,7 @@ public class WarningIndicatorButton extends IconButtonWidget {
                 this.getIconX(),
                 this.getIconY(),
                 this.iconU,
-                this.iconV + (active ? (isHovered ? 16 : 0) : this.iconDisabledVOffset),
+                this.iconV + (active ? (hovered ? 16 : 0) : this.iconDisabledVOffset),
                 this.iconWidth,
                 this.iconHeight,
                 this.iconTextureWidth,

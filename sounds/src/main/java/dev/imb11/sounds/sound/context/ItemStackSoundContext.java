@@ -7,7 +7,22 @@ import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.UISoundsConfig;
 import dev.imb11.sounds.config.WorldSoundsConfig;
 import dev.imb11.sounds.dynamic.DynamicSoundHelper;
+//? if >=26.4 {
+/*import dev.imb11.sounds.util.MixinStatics;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockState;
+*///?} else {
 import dev.imb11.sounds.mixin.accessors.BlockAccessor;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -20,6 +35,9 @@ import static dev.imb11.sounds.dynamic.TagPairHelper.ITEM_CACHE;
 import static dev.imb11.sounds.dynamic.TagPairHelper.ITEM_TAG_CACHE;
 
 public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
+    //? if >=26.4 {
+    /*private static HolderLookup.Provider vanillaBlockSoundSets;
+    *///?}
     private final DynamicSoundHelper.BlockSoundType blockSoundType;
 
     public ItemStackSoundContext() {
@@ -41,7 +59,11 @@ public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
 			Item item = context.getItem();
             if (item instanceof BlockItem blockItem) {
 				Block block = blockItem.getBlock();
+                //? if >=26.4 {
+                /*fallback = this.blockSoundType.getTransformer().apply(getBlockSounds(block.defaultBlockState()));
+                *///?} else {
                 fallback = this.blockSoundType.getTransformer().apply(((BlockAccessor)block).invokeGetSoundType(block.defaultBlockState()));
+                //?}
             }
 
             if (ITEM_CACHE.containsKey(key)) {
@@ -75,4 +97,23 @@ public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
         }
         return createSoundInstance(fallback, pitch, volume, false);
     }
+
+    //? if >=26.4 {
+    /*private static BlockSoundSet getBlockSounds(BlockState state) {
+        var level = Minecraft.getInstance().level;
+        HolderLookup.Provider registries = level != null ? level.registryAccess() : vanillaBlockSoundSets();
+        MixinStatics.PENDING_BLOCK_SOUNDS.remove();
+        Optional<Holder<BlockSoundSet>> sounds = state.getSounds().flatMap(registries::get);
+        return MixinStatics.applyPendingBlockSounds(sounds).map(Holder::value).orElse(BlockSoundSet.EMPTY);
+    }
+
+    private static HolderLookup.Provider vanillaBlockSoundSets() {
+        if (vanillaBlockSoundSets == null) {
+            vanillaBlockSoundSets = new RegistrySetBuilder()
+                    .add(Registries.BLOCK_SOUND_SET, BlockSoundSets::bootstrap)
+                    .build(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        }
+        return vanillaBlockSoundSets;
+    }
+    *///?}
 }

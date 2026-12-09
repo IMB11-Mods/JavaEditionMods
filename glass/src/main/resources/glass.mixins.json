@@ -25,6 +25,7 @@
         "compat.SodiumMeshingTaskMixin",
         "compat.SodiumChunkBuilderMixin",
         "GameRendererMixin",
+        "GameRendererResourceAccessor",
         "LevelRendererBufferAccessor",
         "LevelExtractorMixin",
         "MinecraftRendererAccessor",
@@ -33,6 +34,7 @@
         "RenderChunkRegionMixin",
         "RenderRegionCacheMixin",
         "SectionCompilerMixin",
+        "SkyRendererMixin",
         "TextureAtlasMixin",
         "ViewAreaAccessor",
         "ProjectionRendererAccessor"

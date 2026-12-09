@@ -25,11 +25,11 @@ public class SnowGeneration {
         long seed = level.getSeed();
         int x = pos.getX();
         int z = pos.getZ();
-        float depth = Mth.clamp(0.5f + 0.75f * SnowNoise.DEPTH.sample(seed, x, z), 0f, 1f);
+        float depth = Math.clamp(0.5f + 0.75f * SnowNoise.DEPTH.sample(seed, x, z), 0f, 1f);
         float detail = 1.5f * SnowNoise.DETAIL.sample(seed, x, z);
-        float surface = Mth.clamp(Mth.lerp(depth, profile.minLayers(), profile.maxLayers()) + detail, profile.minLayers(), profile.maxLayers());
-        float driftScale = Mth.clamp(0.8f + 0.9f * SnowNoise.DRIFT.sample(seed, x, z), 0.2f, 1.4f);
+        float surface = Math.clamp(Mth.lerp(depth, profile.minLayers(), profile.maxLayers()) + detail, profile.minLayers(), profile.maxLayers());
+        float driftScale = Math.clamp(0.8f + 0.9f * SnowNoise.DRIFT.sample(seed, x, z), 0.2f, 1.4f);
         float drift = SnowDrift.sample(level, pos) * SnowLayerBlock.MAX_HEIGHT * profile.driftStrength() * driftScale;
-        return Mth.clamp(Math.round(surface + drift), 1, SnowColumn.MAX_LAYERS);
+        return Math.clamp(Math.round(surface + drift), 1, SnowColumn.MAX_LAYERS);
     }
 }

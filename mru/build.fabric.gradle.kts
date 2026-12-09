@@ -49,4 +49,9 @@ stonecutter {
         direction = true
         replace("guiGraphics.drawString", "guiGraphics.text")
     }
+    replacements.string {
+        direction = stonecutter.eval(stonecutter.current.version, ">=26.4")
+        replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.gui.GuiPipeline")
+        replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+    }
 }

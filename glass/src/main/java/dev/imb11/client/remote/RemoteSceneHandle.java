@@ -26,6 +26,8 @@ public final class RemoteSceneHandle {
     RemoteClientScene scene;
     S2CRemoteUnavailablePacket.Reason unavailable;
     long highestSequence = -1L;
+    long appliedSequence = -1L;
+    long reportedSequence = -1L;
     long lastSendTick;
     long stalePackets;
     long discardedApplies;

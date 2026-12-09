@@ -137,8 +137,16 @@ public abstract class CarouselScreen extends Screen {
         SkinPresetManager.savePresets();
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+    *///?} else {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    //?}
         var cardAreaWidth = getCardWidth() + getCardGap();
 
         graphics.fill(0, this.font.lineHeight * 3, this.width, this.height - (this.font.lineHeight * 3), 0x7F000000);
@@ -201,7 +209,11 @@ public abstract class CarouselScreen extends Screen {
             refreshPresetState();
         }
 
+        //? if >=26.4 {
+        /*super.extractRenderState(graphics);
+        *///?} else {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+        //?}
 
         this.renderTitle(graphics, mouseX, mouseY, delta);
     }
@@ -222,7 +234,7 @@ public abstract class CarouselScreen extends Screen {
             cardIndex = (cardIndex + this.carouselWidgets.size()) % this.carouselWidgets.size();
         }
         //noinspection IntegerDivisionInFloatingPointContext
-        cardIndex = Mth.clamp(cardIndex, 0, (this.carouselWidgets.size() - 1) / getRows() * getRows());
+        cardIndex = cardIndex < 0 ? 0 : Math.min(cardIndex, (this.carouselWidgets.size() - 1) / getRows() * getRows());
 
         setCardIndex(cardIndex);
     }
@@ -270,7 +282,7 @@ public abstract class CarouselScreen extends Screen {
 
     private double getDeltaScrollIndex() {
         var deltaTime = (Blaze3D.getTime() - lastCardSwitchTime) * 5;
-        deltaTime = Mth.clamp(deltaTime, 0, 1);
+        deltaTime = Math.clamp(deltaTime, 0, 1);
         deltaTime = Math.sin(deltaTime * Math.PI / 2);
         return Mth.lerp(deltaTime, lastCardIndex, cardIndex);
     }

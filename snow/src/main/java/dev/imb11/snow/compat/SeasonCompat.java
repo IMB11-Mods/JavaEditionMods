@@ -3,7 +3,6 @@ package dev.imb11.snow.compat;
 import cc.cassian.mru.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
@@ -44,7 +43,7 @@ public final class SeasonCompat {
             }
 
             Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
-            return Mth.clamp(base + ModConfig.seasons.getSeasonProperties(subSeason).biomeTempAdjustment(), -0.5F, 2.0F);
+            return Math.clamp(base + ModConfig.seasons.getSeasonProperties(subSeason).biomeTempAdjustment(), -0.5F, 2.0F);
         }
     }
 }

@@ -1,7 +1,13 @@
 #version 330
+//? if >=26.4 {
+/*#extension GL_ARB_separate_shader_objects : require
 
+#include <minecraft:globals.glsl>
+#include <minecraft:matrix.glsl>
+*///?} else {
 #moj_import <minecraft:globals.glsl>
 #moj_import <minecraft:matrix.glsl>
+//?}
 
 uniform sampler2D Projection0;
 uniform sampler2D Projection1;
@@ -18,12 +24,21 @@ layout(std140) uniform SurfaceParameters {
 #define LoadingOpacity SurfaceSettings.x
 #define CrossfadeWidth SurfaceSettings.y
 
+//? if >=26.4 {
+/*layout(location = 0) noperspective in vec2 screenUv;
+layout(location = 1) in vec3 surfacePosition;
+layout(location = 2) flat in vec4 revealDistances;
+layout(location = 3) flat in vec4 projectionMask;
+
+layout(location = 0) out vec4 fragColor;
+*///?} else {
 noperspective in vec2 screenUv;
 in vec3 surfacePosition;
 flat in vec4 revealDistances;
 flat in vec4 projectionMask;
 
 out vec4 fragColor;
+//?}
 
 vec3 projectionSample(int index) {
     if (index == 0) {

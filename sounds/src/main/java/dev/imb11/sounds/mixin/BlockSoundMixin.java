@@ -9,11 +9,20 @@ import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.WorldSoundsConfig;
 import dev.imb11.sounds.dynamic.TagPairHelper;
 import dev.imb11.sounds.util.BlockAccessor;
+//? if >=26.4 {
+/*import dev.imb11.sounds.util.MixinStatics;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.LiquidBlock;
+//? if >=26.4 {
+/*import java.util.Optional;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+*///?} else {
 import net.minecraft.world.level.block.SoundType;
+//?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -51,8 +60,14 @@ public abstract class BlockSoundMixin implements BlockAccessor {
         }
     }
 
+    //? if >=26.4 {
+    /*@Inject(method = "getSounds(Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Optional;", at = @At("HEAD"))
+    public void $manageCustomSounds(BlockState state, CallbackInfoReturnable<Optional<ResourceKey<BlockSoundSet>>> cir) {
+        MixinStatics.PENDING_BLOCK_SOUNDS.remove();
+    *///?} else {
     @Inject(method = "getSoundType", at = @At("HEAD"), cancellable = true)
     public void $manageCustomSounds(BlockState state, CallbackInfoReturnable<SoundType> cir) {
+    //?}
         try {
             var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
             if(!sounds$hasFetched) {
@@ -66,6 +81,7 @@ public abstract class BlockSoundMixin implements BlockAccessor {
                 SoundsClient.LOGGER.warn("Failed initial block fetch for blockstate {}", state.toString());
         }
 
+        //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
         SoundType group = null;
         if(sounds$associatedTagPair != null) {
             group = sounds$associatedTagPair.getGroup();
@@ -77,6 +93,7 @@ public abstract class BlockSoundMixin implements BlockAccessor {
             var replacement = eventResponse.override();
 
             if (replacement != null) {
+                //~ if >=26.4 'cir.setReturnValue' -> 'MixinStatics.PENDING_BLOCK_SOUNDS.set'
                 cir.setReturnValue(replacement);
             }
         }
@@ -86,6 +103,7 @@ public abstract class BlockSoundMixin implements BlockAccessor {
 
         // PASS - No override, continue with normal planned sound group.
         if (group != null) {
+            //~ if >=26.4 'cir.setReturnValue' -> 'MixinStatics.PENDING_BLOCK_SOUNDS.set'
             cir.setReturnValue(group);
         }
     }

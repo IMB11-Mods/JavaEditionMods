@@ -43,11 +43,17 @@ abstract class ClientChunkCacheMixin implements ProjectionChunkAccess {
     }
 
     @Inject(method = "replaceWithPacketData", at = @At("HEAD"), cancellable = true)
+    //? if >=26.4 {
+    /*private void glass$updateRetainedChunk(int x, int z, ClientboundLevelChunkPacketData data, CallbackInfoReturnable<LevelChunk> cir) {
+        if (glass$chunks.contains(x, z)) {
+            LevelChunk chunk = glass$chunks.replace(level, x, z, data, true);
+    *///?} else {
     private void glass$updateRetainedChunk(int x, int z, FriendlyByteBuf data, java.util.Map<net.minecraft.world.level.levelgen.Heightmap.Types, long[]> heightmaps,
                                          Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
                                          CallbackInfoReturnable<LevelChunk> cir) {
         if (glass$chunks.contains(x, z)) {
             LevelChunk chunk = glass$chunks.replace(level, x, z, data, heightmaps, blockEntities, true);
+    //?}
             SodiumCompatibility.onChunkReadyToRender(level, new ChunkPos(x, z));
             cir.setReturnValue(chunk);
         }

@@ -9,7 +9,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.biome.Biome;
 
@@ -53,7 +52,7 @@ public final class BiomeTemperatureResolver {
     }
 
     private static int encode(float temperature) {
-        int value = Math.round(Mth.clamp((temperature - MIN_TEMPERATURE) / (MAX_TEMPERATURE - MIN_TEMPERATURE), 0.0F, 1.0F) * 255.0F);
+        int value = Math.round(Math.clamp((temperature - MIN_TEMPERATURE) / (MAX_TEMPERATURE - MIN_TEMPERATURE), 0.0F, 1.0F) * 255.0F);
         return ARGB.color(255, value, value, value);
     }
 

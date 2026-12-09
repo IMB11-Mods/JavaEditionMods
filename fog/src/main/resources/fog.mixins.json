@@ -8,6 +8,7 @@
   },
   "client": [
     "client.ClientPacketListenerMixin",
+    "client.compat.SodiumShaderChunkRendererMixin",
     "client.rendering.FogRendererMixin"
   ]
 }

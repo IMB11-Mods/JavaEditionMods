@@ -58,9 +58,15 @@ public class WelcomeGuideScreen extends Screen {
         ).bounds(this.width / 2 + 5, this.height - 23, 128, 20).build());
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+    *///?} else {
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+    //?}
 
         graphics.text(
                 this.minecraft.font,
@@ -130,8 +136,13 @@ public class WelcomeGuideScreen extends Screen {
             return this.wrappedLines.size() * this.lineHeight;
         }
 
+        //? if >=26.4 {
+        /*@Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+        *///?} else {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        //?}
             int currentY = this.getInnerTop();
             for (FormattedCharSequence line : this.wrappedLines) {
                 graphics.text(this.font, line, this.getX() + 10, currentY, 0xFFFFFFFF);

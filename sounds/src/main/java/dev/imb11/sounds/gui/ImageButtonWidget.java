@@ -35,8 +35,16 @@ public class ImageButtonWidget extends AbstractWidget {
         }
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
+    *///?} else {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    //?}
         this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
 
         if (this.isHovered || this.isFocused()) {

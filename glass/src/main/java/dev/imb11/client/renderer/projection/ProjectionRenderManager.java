@@ -32,7 +32,15 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.Frustum;
+//? if >=26.4 {
+/*import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
+*///?} else {
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//?}
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -735,6 +743,7 @@ public final class ProjectionRenderManager {
         }
         feed.terrainReadyFrames = 0;
         if (feed.target == null) {
+            //~ if >=26.4 'true, GpuFormat.RGBA8_UNORM' -> 'GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT'
             feed.target = new TextureTarget("GLASS feed", portalView.targetWidth(), portalView.targetHeight(), true, GpuFormat.RGBA8_UNORM);
         } else {
             resizeTarget(feed, portalView.targetWidth(), portalView.targetHeight());
@@ -764,7 +773,11 @@ public final class ProjectionRenderManager {
         if (feed.textureProxy == null) {
             feed.textureProxy = new ProjectionTargetTexture(feed);
             feed.textureManager = minecraft.getTextureManager();
+            //? if >=26.4 {
+            /*feed.textureManager.registerProvider(feed.textureLocation, new ExternalTextureProvider(feed.textureProxy, (id, directory) -> {}));
+            *///?} else {
             feed.textureManager.register(feed.textureLocation, feed.textureProxy);
+            //?}
         }
         return !created;
     }
@@ -1059,7 +1072,9 @@ public final class ProjectionRenderManager {
             float x = point == 4 ? 0.0F : (point & 1) == 0 ? -halfWidth : halfWidth;
             float y = point == 4 ? 0.0F : (point & 2) == 0 ? -halfHeight : halfHeight;
             offset.set(x, y, -Camera.PROJECTION_Z_NEAR).rotate(portalView.cameraRotation());
-            pos.set(camera.x + offset.x, camera.y + offset.y, camera.z + offset.z);
+            Vec3 sample = camera.add(offset.x, offset.y, offset.z);
+            pos.set(sample.x, sample.y, sample.z);
+            //~ if >=26.4 'blocksView(level, pos)' -> 'blocksView(level, pos, new AABB(sample, sample))'
             if (blocksView(level, pos)) {
                 return true;
             }
@@ -1067,6 +1082,7 @@ public final class ProjectionRenderManager {
         return false;
     }
 
+    //~ if >=26.4 'BlockPos pos)' -> 'BlockPos pos, AABB nearPlane)'
     private static boolean blocksView(ClientLevel level, BlockPos pos) {
         if (level.isOutsideBuildHeight(pos.getY())) {
             return false;
@@ -1076,6 +1092,7 @@ public final class ProjectionRenderManager {
             return true;
         }
         BlockState state = level.getBlockState(pos);
+        //~ if >=26.4 'state.isViewBlocking(level, pos)' -> 'state.isViewBlocking(level, pos, nearPlane)'
         return state.getRenderShape() != RenderShape.INVISIBLE && state.isViewBlocking(level, pos);
     }
 
@@ -1430,6 +1447,29 @@ public final class ProjectionRenderManager {
         }
     }
 
+    //? if >=26.4 {
+    /*private static final class ProjectionTargetTexture implements TextureHandle {
+        private ProjectionFeed feed;
+
+        private ProjectionTargetTexture(ProjectionFeed feed) {
+            this.feed = feed;
+        }
+
+        @Override
+        public GpuTextureView textureView() {
+            return feed == null || feed.target == null ? null : feed.target.getColorTextureView();
+        }
+
+        @Override
+        public GpuSampler sampler() {
+            return RenderSystem.getSamplerCache().getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
+        }
+
+        public void close() {
+            feed = null;
+        }
+    }
+    *///?} else {
     private static final class ProjectionTargetTexture extends AbstractTexture {
         private ProjectionFeed feed;
 
@@ -1452,4 +1492,5 @@ public final class ProjectionRenderManager {
             feed = null;
         }
     }
+    //?}
 }

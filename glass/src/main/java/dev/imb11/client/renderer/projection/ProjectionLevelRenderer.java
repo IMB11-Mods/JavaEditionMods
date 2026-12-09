@@ -27,6 +27,7 @@ import net.minecraft.world.level.ChunkPos;
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import dev.imb11.mixins.GameRendererResourceAccessor;
 import dev.imb11.mixins.ProjectionRendererAccessor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CloudStatus;
@@ -54,7 +55,12 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+//? if >=26.4 {
+/*import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.resource.RenderTargetDescriptor;
+*///?} else {
 import net.minecraft.client.renderer.DynamicUniforms;
+//?}
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.chunk.SectionMesh;
@@ -84,6 +90,11 @@ public class ProjectionLevelRenderer extends LevelRenderer {
     private SectionUpdateTracker sectionUpdates;
     private ChunkPos gridCenter;
     private IrisCompatibility.ShaderTerrain shaderTerrain;
+    private static GpuBufferSlice renderingSkyProjection;
+
+    public static GpuBufferSlice renderingSkyProjection() {
+        return renderingSkyProjection;
+    }
 
     public GameRenderState renderState() {
         return state;
@@ -115,6 +126,7 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         access.glass$featureRenderDispatcher(features);
         access.glass$levelRenderState(state.levelRenderState);
         access.glass$optionsRenderState(state.optionsRenderState);
+        //~ if >=26.4 ', new ProjectionSkyTarget()))' -> '))'
         access.glass$skyRenderer(new SkyRenderer(minecraft.getTextureManager(), minecraft.getAtlasManager(), new ProjectionSkyTarget()));
     }
 
@@ -224,6 +236,9 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         options.textureFiltering = mainOptions.textureFiltering;
         options.maxAnisotropyValue = mainOptions.maxAnisotropyValue;
         options.improvedTransparency = false;
+        //? if >=26.4 {
+        /*options.improvedFog = mainOptions.improvedFog && !IrisCompatibility.isShaderPackInUse();
+        *///?}
         options.cameraType = mainOptions.cameraType;
         options.glintSpeed = mainOptions.glintSpeed;
         options.glintStrength = mainOptions.glintStrength;
@@ -232,12 +247,17 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         options.fov = mainOptions.fov;
         var cameraState = state.levelRenderState.cameraRenderState;
         float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        //~ if >=26.4 '(cameraState, partialTick)' -> '(cameraState, deltaTracker)'
         camera.extractRenderState(cameraState, partialTick);
+        //? if >=26.4 {
+        /*cameraState.fogType = camera.getFogType();
+        *///?}
         cameraState.projectionMatrix.set(projection);
         cameraState.viewRotationMatrix.set(camera.getViewRotationMatrix(new Matrix4f()));
         cameraState.cullFrustum.set(camera.getCullFrustum());
         cameraState.initialized = true;
         cameraState.depthFar = renderDistance * 64.0F;
+        //~ if >=26.4 ', projectionLevel)' -> ', projectionLevel, false)'
         cameraState.fogData = fog.setupFog(camera, renderDistance, deltaTracker, 0.0F, projectionLevel);
         state.levelRenderState.reset();
         try {
@@ -247,6 +267,7 @@ public class ProjectionLevelRenderer extends LevelRenderer {
             RenderSystem.setProjectionMatrix(sceneProjection, ProjectionType.PERSPECTIVE);
             var target = minecraft.gameRenderer.mainRenderTarget();
             globals.update(target.width, target.height, mainOptions.glintStrength, projectionLevel.getGameTime(),
+                    //~ if >=26.4 'deltaTracker, 0' -> 'partialTick, 0'
                     deltaTracker, 0, camera.position(), false);
             Runnable render = () -> {
                 extractLevel(deltaTracker, camera, partialTick);
@@ -277,6 +298,9 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         blockEntityRenderDispatcher().prepare(cameraPos);
         entityRenderDispatcher().prepare(camera, minecraft.crosshairPickEntity);
         levelState.gameTime = projectionLevel.getGameTime();
+        //? if >=26.4 {
+        /*levelState.worldPartialTicks = partialTick;
+        *///?}
         extractProjectionEntities(camera, cullFrustum, deltaTracker, levelState);
         extractProjectionBlockEntities(partialTick, levelState);
         extractBlockDestroyAnimation(cameraPos, levelState);
@@ -287,6 +311,7 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         }
         worldBorderRenderer().extract(projectionLevel.getWorldBorder(), partialTick, cameraPos, renderDistance * 16,
                 levelState.worldBorderRenderState);
+        //~ if >=26.4 '= camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, partialTick)' -> '= ARGB.colorFromVector4f(camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, partialTick))'
         levelState.cloudColor = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, partialTick);
         if (ARGB.alpha(levelState.cloudColor) > 0) {
             levelState.cloudHeight = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, partialTick);
@@ -297,10 +322,13 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         Vec3 cameraPos = camera.position();
         var tickRateManager = projectionLevel.tickRateManager();
         for (Entity entity : projectionLevel.entitiesForRendering()) {
+            float partialEntity = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
+            //~ if >=26.4 'cameraPos.z)' -> 'cameraPos.z, partialEntity)'
             if (!entityRenderDispatcher().shouldRender(entity, frustum, cameraPos.x, cameraPos.y, cameraPos.z)) {
                 continue;
             }
             BlockPos blockPos = entity.blockPosition();
+            //~ if >=26.4 'isSectionCompiledAndVisible(blockPos)' -> 'isSectionCompiledAndVisible(blockPos, Util.toMillis(state.optionsRenderState.chunkSectionFadeInTime))'
             if (!projectionLevel.isOutsideBuildHeight(blockPos.getY()) && !isSectionCompiledAndVisible(blockPos)) {
                 continue;
             }
@@ -316,7 +344,6 @@ public class ProjectionLevelRenderer extends LevelRenderer {
                 entity.yOld = entity.getY();
                 entity.zOld = entity.getZ();
             }
-            float partialEntity = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
             levelState.entityRenderStates.add(entityRenderDispatcher().extractEntity(entity, partialEntity));
         }
         levelState.lastEntityRenderStateCount = levelState.entityRenderStates.size();
@@ -369,14 +396,30 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         var modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
         FeatureRenderDispatcher.PreparedFrame featureFrame = null;
+        //? if >=26.4 {
+        /*boolean wasRenderingLevel = RenderSystem.isRenderingLevel;
+        RenderSystem.isRenderingLevel = true;
+        *///?}
         try {
             modelView.mul(camera.viewRotationMatrix);
+            //? if >=26.4 {
+            /*access.glass$submitNodeStorage().setUseImprovedTransparency(false);
+            *///?}
             LevelRenderContexts.prepare(this, levelState, access.glass$submitNodeStorage());
             access.glass$submitFeatures(levelState, access.glass$submitNodeStorage(), false);
             featureFrame = features.prepareFrame(access.glass$submitNodeStorage());
             var frame = new FrameGraphBuilder();
             var target = minecraft.gameRenderer.mainRenderTarget();
             targets.main = frame.importExternal("main", target);
+            //? if >=26.4 {
+            /*boolean improvedFog = state.optionsRenderState.improvedFog;
+            targets.waterMask = frame.createInternal("water_mask", new RenderTargetDescriptor(target.width, target.height,
+                    new RenderTargetDescriptor.TextureProperties(new Vector4f(-1.0F), GpuFormat.R32_FLOAT), null));
+            if (improvedFog) {
+                targets.sky = frame.createInternal("sky", new RenderTargetDescriptor(target.width, target.height,
+                        new RenderTargetDescriptor.TextureProperties(null, GpuFormat.RGBA8_UNORM), null));
+            }
+            *///?}
             var clear = frame.addPass("clear");
             targets.main = clear.readsAndWrites(targets.main);
             clear.executes(() -> {
@@ -386,6 +429,17 @@ public class ProjectionLevelRenderer extends LevelRenderer {
                 IrisCompatibility.beginClear();
             });
             useProjection(frame, targets, "glass_sky_projection", skyProjection);
+            //? if >=26.4 {
+            /*if (improvedFog) {
+                access.glass$skyPass(frame, terrainFog);
+            }
+            useProjection(frame, targets, "glass_scene_projection", sceneProjection);
+            ChunkSectionsToRender chunks = IrisCompatibility.shaderView() == null && minecraft.levelRenderer.isChunkRenderingUsingMultiDrawIndirect()
+                    ? prepareChunkRendersIndirect(camera.viewRotationMatrix, true)
+                    : prepareChunkRenders(camera.viewRotationMatrix, true);
+            LevelRenderContexts.setSectionsToRender(this, chunks);
+            access.glass$mainPass(frame, featureFrame, terrainFog, chunks, false);
+            *///?} else {
             access.glass$skyPass(frame, camera, terrainFog);
             useProjection(frame, targets, "glass_scene_projection", sceneProjection);
             ChunkSectionsToRender chunks = prepareChunkRenders(camera.viewRotationMatrix);
@@ -397,8 +451,15 @@ public class ProjectionLevelRenderer extends LevelRenderer {
                         state.optionsRenderState.cloudRange);
             }
             access.glass$weatherPass(frame, terrainFog);
-            IrisCompatibility.renderWithPipeline(this, () -> frame.execute(GraphicsResourceAllocator.UNPOOLED));
+            //?}
+            GraphicsResourceAllocator allocator = ((GameRendererResourceAccessor) minecraft.gameRenderer).glass$resourcePool();
+            renderingSkyProjection = skyProjection;
+            IrisCompatibility.renderWithPipeline(this, () -> frame.execute(allocator));
         } finally {
+            renderingSkyProjection = null;
+            //? if >=26.4 {
+            /*RenderSystem.isRenderingLevel = wasRenderingLevel;
+            *///?}
             targets.clear();
             if (featureFrame != null) {
                 featureFrame.close();
@@ -411,9 +472,23 @@ public class ProjectionLevelRenderer extends LevelRenderer {
     private static void useProjection(FrameGraphBuilder frame, LevelTargetBundle targets, String name, GpuBufferSlice projection) {
         var pass = frame.addPass(name);
         targets.main = pass.readsAndWrites(targets.main);
+        //? if >=26.4 {
+        /*if (targets.sky != null) {
+            targets.sky = pass.readsAndWrites(targets.sky);
+        }
+        *///?}
         pass.executes(() -> RenderSystem.setProjectionMatrix(projection, ProjectionType.PERSPECTIVE));
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public ChunkSectionsToRender prepareChunkRenders(Matrix4fc modelViewMatrix, boolean respectTranslucentOrder) {
+        if (IrisCompatibility.shaderView() != null && shaderTerrain != null) {
+            return shaderTerrain.prepareChunkRenders(modelViewMatrix);
+        }
+        return super.prepareChunkRenders(modelViewMatrix, respectTranslucentOrder);
+    }
+    *///?} else {
     @Override
     public ChunkSectionsToRender prepareChunkRenders(Matrix4fc modelViewMatrix) {
         if (IrisCompatibility.shaderView() != null && shaderTerrain != null) {
@@ -481,6 +556,7 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         GpuBufferSlice[] chunkSectionInfos = RenderSystem.getDynamicUniforms().writeChunkSections(sectionInfos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
         return new ChunkSectionsToRender(blockAtlas, drawGroups, largestIndexCount, chunkSectionInfos);
     }
+    //?}
 
     @Override
     public boolean hasRenderedAllSections() {
@@ -499,10 +575,12 @@ public class ProjectionLevelRenderer extends LevelRenderer {
             }
         }
         return String.format(Locale.ROOT, "C: %d/%d D: %d, %s", rendered, area.size(), renderDistance,
-                dispatcher == null ? "null" : dispatcher.getStats());
+                dispatcher == null ? "null" : String.format(Locale.ROOT, "pC: %03d, aB: %02d",
+                        dispatcher.getCompileQueueSize(), dispatcher.getFreeBufferCount()));
     }
 
     @Override
+    //~ if >=26.4 'BlockPos pos)' -> 'BlockPos pos, long chunkFadeDuration)'
     public boolean isSectionCompiledAndVisible(BlockPos pos) {
         if (IrisCompatibility.shaderView() != null && shaderTerrain != null) {
             return shaderTerrain.isSectionReady(pos);

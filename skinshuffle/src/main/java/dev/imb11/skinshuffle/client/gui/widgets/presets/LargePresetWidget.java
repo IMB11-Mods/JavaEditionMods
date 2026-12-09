@@ -48,8 +48,15 @@ public class LargePresetWidget extends PresetWidget<LargeCarouselScreen> {
         super.setActive(active);
 
         int i = this.parent.carouselWidgets.indexOf(this);
-        moveLeftButton.visible = active && this.isMovable() && i > 0 && this.parent.carouselWidgets.get(i - 1).isMovable();
-        moveRightButton.visible = active && this.isMovable() && i < this.parent.carouselWidgets.size() - 1 && this.parent.carouselWidgets.get(i + 1).isMovable();
+        boolean leftVisible = active && this.isMovable() && i > 0 && this.parent.carouselWidgets.get(i - 1).isMovable();
+        boolean rightVisible = active && this.isMovable() && i < this.parent.carouselWidgets.size() - 1 && this.parent.carouselWidgets.get(i + 1).isMovable();
+        //? if >=26.4 {
+        /*moveLeftButton.setVisible(leftVisible);
+        moveRightButton.setVisible(rightVisible);
+        *///?} else {
+        moveLeftButton.visible = leftVisible;
+        moveRightButton.visible = rightVisible;
+        //?}
     }
 
     @Override

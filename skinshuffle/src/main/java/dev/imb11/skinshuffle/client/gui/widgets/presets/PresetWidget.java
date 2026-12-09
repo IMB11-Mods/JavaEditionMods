@@ -103,8 +103,8 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+    protected void extractCard(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractCard(graphics, mouseX, mouseY, delta);
 
         // Render name
         var margin = this.client.font.lineHeight / 2;

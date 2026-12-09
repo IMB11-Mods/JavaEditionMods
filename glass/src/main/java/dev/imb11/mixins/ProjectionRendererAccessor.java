@@ -51,6 +51,14 @@ public interface ProjectionRendererAccessor {
     @Invoker("submitFeatures")
     void glass$submitFeatures(LevelRenderState state, SubmitNodeCollector collector, boolean outline);
 
+    //? if >=26.4 {
+    /*@Invoker("addSkyPass")
+    void glass$skyPass(FrameGraphBuilder frame, GpuBufferSlice fog);
+
+    @Invoker("addMainPass")
+    void glass$mainPass(FrameGraphBuilder frame, FeatureRenderDispatcher.PreparedFrame features, GpuBufferSlice fog,
+                        ChunkSectionsToRender chunks, boolean consistentDepthRequired);
+    *///?} else {
     @Invoker("addSkyPass")
     void glass$skyPass(FrameGraphBuilder frame, CameraRenderState camera, GpuBufferSlice fog);
 
@@ -64,4 +72,5 @@ public interface ProjectionRendererAccessor {
 
     @Invoker("addWeatherPass")
     void glass$weatherPass(FrameGraphBuilder frame, GpuBufferSlice fog);
+    //?}
 }

@@ -21,8 +21,15 @@ public class SkinPreviewWidget extends AbstractWidget {
         this.renderer = new SkinPreviewRenderer(Minecraft.getInstance());
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+    *///?} else {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    //?}
         if (selectedPreset == null) return;
 
         renderer.renderSkinPreview(

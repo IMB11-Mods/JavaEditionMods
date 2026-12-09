@@ -29,9 +29,16 @@ public final class FrostShader {
         }
 
         if (id.equals(VANILLA_TERRAIN)) {
+            //? if >=26.4 {
+            /*String anchor = "vertexColor = vertexData.color * sample_lightmap(Sampler2, vertexData.UV2);";
+            String replacement = "vertexColor = snow_applyFrost(vertexData.color, SnowFrost) * sample_lightmap(Sampler2, vertexData.UV2);";
+            source = source.replace("vec4 color = vec4(unpackUnorm(colorPacked).yzw * brightness, 1.0f) ;", "vec4 color = vec4(unpackUnorm(colorPacked).yzw * brightness, unpackUnorm(colorPacked).x) ;");
+            *///?} else {
             String anchor = "vertexColor = Color * sample_lightmap(Sampler2, UV2);";
+            String replacement = "vertexColor = snow_applyFrost(Color, SnowFrost) * sample_lightmap(Sampler2, UV2);";
+            //?}
             vanillaVertex = source.contains(anchor);
-            return patch(source, "<minecraft:globals.glsl>", anchor, "vertexColor = snow_applyFrost(Color, SnowFrost) * sample_lightmap(Sampler2, UV2);");
+            return patch(source, "<minecraft:globals.glsl>", anchor, replacement);
         }
 
         if (id.equals(SODIUM_TERRAIN)) {

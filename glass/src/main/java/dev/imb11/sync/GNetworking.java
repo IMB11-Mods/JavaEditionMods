@@ -12,6 +12,7 @@ import dev.imb11.sync.packets.C2SRemoveLinkedChannelPacket;
 import dev.imb11.sync.packets.C2STerminalChannelChangedPacket;
 import dev.imb11.sync.packets.S2CChannelSnapshotPacket;
 import dev.imb11.sync.remote.C2SRemoteSubscribePacket;
+import dev.imb11.sync.remote.C2SRemoteAppliedPacket;
 import dev.imb11.sync.remote.C2SRemoteChunkAckPacket;
 import dev.imb11.sync.remote.C2SRemoteUnsubscribePacket;
 import dev.imb11.sync.remote.C2SRemoteUpdatePacket;
@@ -41,6 +42,7 @@ public final class GNetworking {
         PlatformNetworking.registerServerbound(C2SProjectorChannelChangedPacket.PACKET_ID, C2SProjectorChannelChangedPacket.PACKET_CODEC, C2SProjectorChannelChangedPacket::receive);
         PlatformNetworking.registerServerbound(C2SRemoteSubscribePacket.PACKET_ID, C2SRemoteSubscribePacket.PACKET_CODEC, (payload, player) -> RemoteSceneServerManager.subscribe(player, payload));
         PlatformNetworking.registerServerbound(C2SRemoteChunkAckPacket.PACKET_ID, C2SRemoteChunkAckPacket.PACKET_CODEC, (payload, player) -> RemoteSceneServerManager.acknowledge(player, payload));
+        PlatformNetworking.registerServerbound(C2SRemoteAppliedPacket.PACKET_ID, C2SRemoteAppliedPacket.PACKET_CODEC, (payload, player) -> RemoteSceneServerManager.applied(player, payload));
         PlatformNetworking.registerServerbound(C2SRemoteUpdatePacket.PACKET_ID, C2SRemoteUpdatePacket.PACKET_CODEC, (payload, player) -> RemoteSceneServerManager.update(player, payload));
         PlatformNetworking.registerServerbound(C2SRemoteUnsubscribePacket.PACKET_ID, C2SRemoteUnsubscribePacket.PACKET_CODEC, (payload, player) -> RemoteSceneServerManager.unsubscribe(player, payload));
         PlatformNetworking.registerClientbound(S2CChannelSnapshotPacket.PACKET_ID, S2CChannelSnapshotPacket.PACKET_CODEC);

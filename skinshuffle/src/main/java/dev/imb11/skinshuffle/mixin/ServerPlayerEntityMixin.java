@@ -20,7 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,15 +28,12 @@ import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.BiomeManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.ArrayList;
 import java.util.Collections;
-//? if >=26.3
-/*import java.util.Optional;*/
 
 
 /**
@@ -47,9 +43,6 @@ import java.util.Collections;
 public abstract class ServerPlayerEntityMixin extends Player implements SkinShufflePlayer {
     @Shadow
     public ServerGamePacketListenerImpl connection;
-    @Shadow
-    @Final
-    public ServerPlayerGameMode gameMode;
 
     public ServerPlayerEntityMixin(Level world, GameProfile profile) {
         super(world, profile);
@@ -57,6 +50,9 @@ public abstract class ServerPlayerEntityMixin extends Player implements SkinShuf
 
     @Shadow
     public abstract void onUpdateAbilities();
+
+    @Shadow
+    public abstract CommonPlayerSpawnInfo createCommonSpawnInfo(ServerLevel level);
 
     @Shadow
     public abstract boolean hasDisconnected();
@@ -102,25 +98,7 @@ public abstract class ServerPlayerEntityMixin extends Player implements SkinShuf
             // If we could not send refresh packet, we change the player entity on the client
             ServerLevel level = this.level();
 
-            this.connection.send(new ClientboundRespawnPacket(
-
-                    new CommonPlayerSpawnInfo(
-                            level.dimensionTypeRegistration(),
-                            level.dimension(),
-                            BiomeManager.obfuscateSeed(level.getSeed()),
-                            this.gameMode.getGameModeForPlayer(),
-                            //? if >=26.3 {
-                            /*Optional.ofNullable(this.gameMode.getPreviousGameModeForPlayer()),
-                            *///?} else {
-                            this.gameMode.getPreviousGameModeForPlayer(),
-                            //?}
-                            level.isDebug(),
-                            level.isFlat(),
-                            this.getLastDeathLocation(),
-                            this.getPortalCooldown(),
-                            level.getSeaLevel()
-                    ), (byte) 3)
-            );
+            this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(level), (byte) 3));
 
 
             this.connection.send(new ClientboundPlayerPositionPacket(0, PositionMoveRotation.of(this), Collections.emptySet()));

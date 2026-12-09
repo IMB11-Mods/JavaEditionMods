@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 //?}
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
+//? if >=26.4
+/*import net.minecraft.core.dispenser.DispenseBehaviorIds;*/
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -134,6 +136,8 @@ public class ShieldsItems {
                 .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
                 .enchantable(9)
                 .equippableUnswappable(EquipmentSlot.OFFHAND)
+                //? if >=26.4
+                /*.dispensed(DispenseBehaviorIds.EQUIPMENT)*/
                 .delayedComponent(DataComponents.BLOCKS_ATTACKS, (context) -> new BlocksAttacks(0.25F, cooldownScale, List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)), new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F), Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)), Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK)))
                 .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK).durability(durability)
                 .durability(durability)

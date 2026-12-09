@@ -91,6 +91,7 @@ abstract class SodiumWorldRendererMixin implements ProjectionSodiumRenderer {
         }
     }
     @Inject(method = "isEntityVisible", at = @At("HEAD"), cancellable = true)
+    //~ if >=26.4 'Entity entity, ' -> 'Entity entity, float partialTicks, '
     private void glass$projectionEntityVisibility(net.minecraft.client.renderer.entity.EntityRenderer<?, ?> renderer, Entity entity, CallbackInfoReturnable<Boolean> callbackInfo) {
         if (ProjectionRenderContext.isActive()) {
             callbackInfo.setReturnValue(true);

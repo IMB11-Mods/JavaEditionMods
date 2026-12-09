@@ -76,6 +76,7 @@ public final class TerminalBlockEntityRenderer implements BlockEntityRenderer<Te
         matrices.translate(-0.5D, -0.5D, -0.5D);
         submitQuads(state.frame, matrices, collector, state.lightCoords);
         matrices.translate(state.eyeCenter.x(), state.eyeCenter.y(), state.eyeCenter.z());
+        //~ if >=26.4 'mulPose(' -> 'rotate('
         matrices.mulPose(state.rotation);
         matrices.translate(-state.eyeCenter.x(), -state.eyeCenter.y(), -state.eyeCenter.z());
         submitQuads(state.eye, matrices, collector, state.lightCoords);

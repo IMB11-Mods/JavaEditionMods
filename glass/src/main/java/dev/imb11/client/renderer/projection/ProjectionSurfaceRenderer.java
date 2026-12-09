@@ -75,14 +75,20 @@ public final class ProjectionSurfaceRenderer {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, !loading))
                 .withCull(false);
         var surfaceLayout = BindGroupLayout.builder().withUniform("SurfaceParameters", UniformType.UNIFORM_BUFFER);
+        //? if >=26.4 {
+        /*for (String sampler : PROJECTION_SAMPLERS) {
+            surfaceLayout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
+        }
+        surfaceLayout.withUniform(PORTAL_SKY_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
+                .withUniform(PORTAL_LAYERS_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
+        *///?} else {
         for (String sampler : PROJECTION_SAMPLERS) {
             surfaceLayout.withSampler(sampler);
         }
         surfaceLayout.withSampler(PORTAL_SKY_SAMPLER).withSampler(PORTAL_LAYERS_SAMPLER);
+        //?}
         builder.withBindGroupLayout(surfaceLayout.build());
-        if (loading) {
-            builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
-        }
+        builder.withColorTargetState(loading ? new ColorTargetState(BlendFunction.TRANSLUCENT) : ColorTargetState.DEFAULT);
         return builder.build();
     }
 

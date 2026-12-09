@@ -33,8 +33,13 @@ public class CompactCarouselScreen extends CarouselScreen {
             this.handleCloseBehaviour();
         }).bounds(this.width / 2 - 64, this.height - 23, 128, 20).build());
 
+        //? if >=26.4 {
+        /*this.cancelButton.setVisible(false);
+        this.selectButton.setVisible(false);
+        *///?} else {
         this.cancelButton.visible = false;
         this.selectButton.visible = false;
+        //?}
 
         this.setEditMode(false);
     }

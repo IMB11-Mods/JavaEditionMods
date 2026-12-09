@@ -21,6 +21,7 @@
     "client.MinecraftMixin",
     "frost.client.BlockColorsMixin",
     "frost.client.GlobalSettingsUniformMixin",
+    "frost.client.SectionBufferBuilderMixin",
     "frost.compat.ShaderIncludeMixin",
     "frost.compat.ShaderManagerMixin",
     "frost.compat.SodiumColorProviderRegistryMixin",

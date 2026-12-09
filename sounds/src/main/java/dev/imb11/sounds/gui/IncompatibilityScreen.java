@@ -10,9 +10,15 @@ public class IncompatibilityScreen extends Screen {
         super(Component.translatable("sounds.incompatability.title"));
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+    *///?} else {
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
+    //?}
 
         context.centeredText(this.font, Component.translatable("sounds.incompatability.title"), this.width / 2, 20, 0xFFff000d);
         RenderUtils.drawTextWrapped(context, this.font, Component.translatable("sounds.incompatability.message"), 10, 20 + (this.font.lineHeight * 2), this.width - 40, 0xFFFFFFFF);

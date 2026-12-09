@@ -1,5 +1,6 @@
 package dev.imb11.sounds.mixin.accessors;
 
+//? if <26.4 {
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -11,3 +12,4 @@ public interface BlockAccessor {
     @Invoker("getSoundType")
     SoundType invokeGetSoundType(BlockState state);
 }
+//?}

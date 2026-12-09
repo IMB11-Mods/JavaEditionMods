@@ -12,7 +12,12 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+//? if >=26.4 {
+/*import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+*///?} else {
 import net.minecraft.world.level.block.SoundType;
+//?}
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,6 +33,18 @@ public class BlockItemMixin {
         }
     }
 
+    //? if >=26.4 {
+    /*@WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V"))
+    private void snow$playPlantSound(Level level, Entity except, BlockPos pos, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, Operation<Void> original, @Local(ordinal = 0) BlockState placementState, @Local(ordinal = 1) BlockState placedState) {
+        if (placedState.is(Blocks.SNOW) && placementState.is(Snowlogging.SNOWLOGGABLE)) {
+            BlockSoundSet sounds = placementState.getSounds(level);
+            sounds.placeSound().ifPresent(placeSound -> original.call(level, except, pos, placeSound, source, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
+            return;
+        }
+
+        original.call(level, except, pos, sound, source, volume, pitch);
+    }
+    *///?} else {
     @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
     private void snow$playPlantSound(Level level, Entity except, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch, Operation<Void> original, @Local(ordinal = 0) BlockState placementState, @Local(ordinal = 1) BlockState placedState) {
         if (placedState.is(Blocks.SNOW) && placementState.is(Snowlogging.SNOWLOGGABLE)) {
@@ -38,4 +55,5 @@ public class BlockItemMixin {
 
         original.call(level, except, pos, sound, source, volume, pitch);
     }
+    //?}
 }

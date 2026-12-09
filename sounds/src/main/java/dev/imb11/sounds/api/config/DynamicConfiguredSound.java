@@ -42,6 +42,11 @@ public class DynamicConfiguredSound<T, F extends DynamicSoundContext<T>> extends
         this.enableDynamicSounds = enableDynamicSounds;
     }
 
+    public DynamicConfiguredSound(String id, Holder<SoundEvent> soundEvent, boolean enabled, float pitch, float volume, boolean enableDynamicSounds) {
+        super(id, soundEvent, enabled, pitch, volume);
+        this.enableDynamicSounds = enableDynamicSounds;
+    }
+
     public boolean canUseDynamicSounds() {
         return enableDynamicSounds;
     }
