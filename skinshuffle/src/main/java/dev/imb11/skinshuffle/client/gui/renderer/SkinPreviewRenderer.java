@@ -87,10 +87,12 @@ public class SkinPreviewRenderer {
         }
 
         // Pass the raw mouse coordinates - let GuiEntityRenderer handle the mouse calculations
-        GuiEntityRenderer.drawEntity(
+        if (!GuiEntityRenderer.drawEntity(
                 graphics, x1, y1, x2, y2, size,
                 rotation, mouseX, mouseY, preset.getSkin(), renderStyle, alpha
-        );
+        )) {
+            renderLoadingIndicator(graphics, (x1 + x2) / 2, (y1 + y2) / 2);
+        }
     }
 
     public void renderLoadingIndicator(GuiGraphicsExtractor graphics, int centerX, int centerY) {

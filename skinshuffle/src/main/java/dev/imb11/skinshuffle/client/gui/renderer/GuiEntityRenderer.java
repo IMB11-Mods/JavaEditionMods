@@ -3,6 +3,7 @@ package dev.imb11.skinshuffle.client.gui.renderer;
 import dev.imb11.skinshuffle.client.SkinShuffleClient;
 import dev.imb11.skinshuffle.client.config.SkinShuffleConfig;
 import dev.imb11.skinshuffle.client.skin.Skin;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState;
@@ -14,7 +15,7 @@ import org.joml.Vector3f;
 
 public class GuiEntityRenderer {
 
-    public static void drawEntity(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2, int size,
+    public static boolean drawEntity(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2, int size,
                                   float rotation, double mouseX, double mouseY, Skin skin,
                                   SkinShuffleConfig.SkinRenderStyle style, float alpha) {
 
@@ -40,6 +41,10 @@ public class GuiEntityRenderer {
 
         // Create player render state
         AvatarRenderState renderState = createPlayerRenderState(skin, headYaw, headPitch, rotation);
+        //noinspection ConstantValue
+        if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(renderState) == null) {
+            return false;
+        }
 
         // Create base rotation quaternion (try Z-axis rotation if Y-axis doesn't work)
 //        System.out.println(rotation);
@@ -60,6 +65,7 @@ public class GuiEntityRenderer {
 
         context.guiRenderState.addPicturesInPictureState(state);
         context.disableScissor();
+        return true;
     }
 
     private static AvatarRenderState createPlayerRenderState(Skin skin, float headYaw, float headPitch, float rotation) {
