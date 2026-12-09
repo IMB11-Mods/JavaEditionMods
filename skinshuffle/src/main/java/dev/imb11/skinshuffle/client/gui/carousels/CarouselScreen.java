@@ -13,36 +13,30 @@ import dev.imb11.skinshuffle.client.gui.widgets.presets.PresetWidget;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
 import dev.imb11.skinshuffle.client.skin.Skin;
 import dev.imb11.skinshuffle.networking.ClientSkinHandling;
-import dev.lambdaurora.spruceui.Position;
-import dev.lambdaurora.spruceui.render.SpruceGuiGraphics;
-import dev.lambdaurora.spruceui.screen.SpruceScreen;
-import dev.lambdaurora.spruceui.tooltip.Tooltip;
-import dev.lambdaurora.spruceui.widget.SpruceButtonWidget;
-import dev.lambdaurora.spruceui.widget.SpruceIconButtonWidget;
-import dev.lambdaurora.spruceui.widget.SpruceWidget;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-public abstract class CarouselScreen extends SpruceScreen {
+public abstract class CarouselScreen extends Screen {
     public static final double scaleFactor = 1.0D;
     public final Screen parent;
     public final CarouselView viewType;
     public final CarouselView nextViewType;
     public boolean hasEditedPreset = false;
     public ArrayList<AbstractCardWidget<CarouselScreen>> carouselWidgets = new ArrayList<>();
-    protected SpruceIconButtonWidget configButton;
-    protected SpruceIconButtonWidget viewTypeButton;
-    protected SpruceButtonWidget cancelButton;
-    protected SpruceButtonWidget selectButton;
+    protected SkinShuffleIconButton configButton;
+    protected SkinShuffleIconButton viewTypeButton;
+    protected Button cancelButton;
+    protected Button selectButton;
     private double cardIndex = -1;
     private double lastCardIndex = 0;
     private double lastCardSwitchTime = 0;
@@ -65,8 +59,7 @@ public abstract class CarouselScreen extends SpruceScreen {
             this.carouselWidgets.add(presetWidget);
         }
 
-        var addPresetWidget = new AddCardWidget(this,
-                Position.of(0, 0), getCardWidth(), getCardHeight());
+        var addPresetWidget = new AddCardWidget(this, getCardWidth(), getCardHeight());
         addPresetWidget.setCallback(() -> {
             SkinPreset unnamed = new SkinPreset(Skin.randomDefaultSkin());
             SkinPresetManager.addPreset(unnamed);
@@ -88,29 +81,28 @@ public abstract class CarouselScreen extends SpruceScreen {
             this.lastCardIndex = 0;
         }
 
-        for (SpruceWidget presetCards : this.carouselWidgets) {
+        for (AbstractCardWidget<CarouselScreen> presetCards : this.carouselWidgets) {
             this.addRenderableWidget(presetCards);
         }
 
-        this.cancelButton = this.addRenderableWidget(new SpruceButtonWidget(Position.of(this.width / 2 - 128 - 5, this.height - 23), 128, 20, CommonComponents.GUI_CANCEL, button -> {
+        this.cancelButton = this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> {
             this.onClose();
-        }));
+        }).bounds(this.width / 2 - 128 - 5, this.height - 23, 128, 20).build());
 
-        this.configButton = this.addRenderableWidget(new SkinShuffleIconButton(Position.of(2, 2), 20, 20, Component.empty(),
+        this.configButton = this.addRenderableWidget(new SkinShuffleIconButton(2, 2,
+                Component.translatable("skinshuffle.carousel.config_button.tooltip"),
                 (btn) -> this.minecraft.setScreenAndShow(GeneratedScreens.getConfigScreen(this)),
                 (btn) -> SkinShuffle.id("textures/gui/config-button-icon.png")));
-        this.configButton.setTooltip(Component.translatable("skinshuffle.carousel.config_button.tooltip"));
 
-        this.viewTypeButton = this.addRenderableWidget(new SkinShuffleIconButton(Position.of(24, 2), 20, 20, Component.empty(), (btn) -> {
+        this.viewTypeButton = this.addRenderableWidget(new SkinShuffleIconButton(24, 2, viewType.tooltip, (btn) -> {
             this.minecraft.setScreenAndShow(nextViewType.factory.apply(this.parent));
             SkinShuffleConfig.get().carouselView = nextViewType;
             SkinShuffleConfig.save();
         }, (btn) -> viewType.iconTexture));
-        this.viewTypeButton.setTooltip(viewType.tooltip);
 
-        this.selectButton = this.addRenderableWidget(new SpruceButtonWidget(Position.of(this.width / 2 + 5, this.height - 23), 128, 20, Component.translatable("skinshuffle.carousel.save_button"), button -> {
+        this.selectButton = this.addRenderableWidget(Button.builder(Component.translatable("skinshuffle.carousel.save_button"), button -> {
             if (Math.round(cardIndex) >= 0 && Math.round(cardIndex) < this.carouselWidgets.size()) {
-                SpruceWidget chosenPresetWidget = this.carouselWidgets.get((int) Math.round(cardIndex));
+                AbstractCardWidget<CarouselScreen> chosenPresetWidget = this.carouselWidgets.get((int) Math.round(cardIndex));
 
                 if (chosenPresetWidget instanceof AddCardWidget) {
                     this.onClose();
@@ -124,7 +116,7 @@ public abstract class CarouselScreen extends SpruceScreen {
             }
 
             this.handleCloseBehaviour();
-        }));
+        }).bounds(this.width / 2 + 5, this.height - 23, 128, 20).build());
 
         refreshPresetState();
     }
@@ -154,13 +146,13 @@ public abstract class CarouselScreen extends SpruceScreen {
     }
 
     @Override
-    public void extractRenderState(SpruceGuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         var cardAreaWidth = getCardWidth() + getCardGap();
 
         graphics.fill(0, this.font.lineHeight * 3, this.width, this.height - (this.font.lineHeight * 3), 0x7F000000);
 
-        graphics.fillGradient(0, (int) (this.font.lineHeight * 2.75), this.width, this.font.lineHeight * 3, 0x00000000, 0x00000000, 0x7F000000, 0x7F000000);
-        graphics.fillGradient(0, this.height - (this.font.lineHeight * 3), this.width, (int) (this.height - (this.font.lineHeight * 2.75)), 0x7F000000, 0x7F000000, 0x00000000, 0x00000000);
+        graphics.fillGradient(0, (int) (this.font.lineHeight * 2.75), this.width, this.font.lineHeight * 3, 0x00000000, 0x7F000000);
+        graphics.fillGradient(0, this.height - (this.font.lineHeight * 3), this.width, (int) (this.height - (this.font.lineHeight * 2.75)), 0x7F000000, 0x00000000);
 
         // Carousel Widgets
         int rows = getRows();
@@ -169,7 +161,6 @@ public abstract class CarouselScreen extends SpruceScreen {
 
         double deltaIndex = getDeltaScrollIndex() / rows;
         int scrollOffset = (int) ((-deltaIndex + 1) * cardAreaWidth);
-        var scrollOffsetPosition = Position.of(scrollOffset, 0);
         int draggingIndex = -1;
         int hoveredIndex = -1;
 
@@ -178,30 +169,29 @@ public abstract class CarouselScreen extends SpruceScreen {
         int rowI = 0;
         for (AbstractCardWidget<?> widget : this.carouselWidgets) {
             var topI = top + (getCardHeight() + getCardGap()) * rowI;
-            var position = Position.of(
-                    scrollOffsetPosition, widget.getDeltaX(leftI),
-                    widget.getDeltaY(topI)
-            );
+            int layoutX = widget.getDeltaX(leftI);
+            int layoutY = widget.getDeltaY(topI);
+            int offsetX = scrollOffset;
 
             if (supportsDragging()) {
-                var boundLeft = leftI + scrollOffsetPosition.getX();
-                var boundTop = topI + scrollOffsetPosition.getY();
+                var boundLeft = leftI + scrollOffset;
+                var boundTop = topI;
                 if (mouseX > boundLeft && mouseX < boundLeft + widget.getWidth() &&
                         mouseY > boundTop && mouseY < boundTop + widget.getHeight() && widget.isMovable()) {
                     hoveredIndex = i;
                 }
 
-                if (widget.isDragging() && widget.isMovable()) {
-                    position = Position.of(mouseX - (int) widget.getDragStartX(), mouseY - (int) widget.getDragStartY());
+                if (widget.isCardDragging() && widget.isMovable()) {
+                    layoutX = mouseX - (int) widget.getDragStartX();
+                    layoutY = mouseY - (int) widget.getDragStartY();
+                    offsetX = 0;
                     draggingIndex = i;
                 }
             }
 
+            widget.place(layoutX, layoutY, offsetX);
             if (widget instanceof PresetWidget<?> loadedPreset) {
-                loadedPreset.overridePosition(position);
                 loadedPreset.setScaleFactor(scaleFactor);
-            } else if (widget instanceof AddCardWidget addCardWidget) {
-                addCardWidget.overridePosition(position);
             }
 
             widget.setActive(Math.round(cardIndex) == i || getRows() > 1);
@@ -219,10 +209,9 @@ public abstract class CarouselScreen extends SpruceScreen {
             refreshPresetState();
         }
 
-        this.extractWidgets(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
 
-        this.renderTitle(graphics.vanilla(), mouseX, mouseY, delta);
-        Tooltip.extractAllRenderStates(graphics.vanilla());
+        this.renderTitle(graphics, mouseX, mouseY, delta);
     }
 
     public void renderTitle(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
@@ -262,7 +251,7 @@ public abstract class CarouselScreen extends SpruceScreen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        carouselWidgets.forEach(widget -> widget.setDragging(false));
+        carouselWidgets.forEach(widget -> widget.setCardDragging(false));
 
         return super.mouseReleased(event);
     }
@@ -335,7 +324,7 @@ public abstract class CarouselScreen extends SpruceScreen {
     }
 
     public void refresh() {
-        this.children().clear();
+        this.clearWidgets();
         this.init();
         Minecraft.getInstance().gui.setScreen(this);
     }

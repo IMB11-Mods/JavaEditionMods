@@ -2,24 +2,36 @@ package dev.imb11.skinshuffle.client.gui.widgets.presets;
 
 import com.mojang.blaze3d.Blaze3D;
 import dev.imb11.skinshuffle.client.gui.carousels.CarouselScreen;
-import dev.lambdaurora.spruceui.Position;
-import dev.lambdaurora.spruceui.widget.container.SpruceContainerWidget;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractContainerWidget;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.ScreenPosition;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.util.Mth;
 
-public abstract class AbstractCardWidget<S extends CarouselScreen> extends SpruceContainerWidget {
+public abstract class AbstractCardWidget<S extends CarouselScreen> extends AbstractContainerWidget {
+    protected final Minecraft client = Minecraft.getInstance();
     protected final S parent;
     public double lastX;
     public double lastY;
     public double lastPositionTime = Double.MIN_VALUE;
-    private Position position;
+    private final List<AbstractWidget> children = new ArrayList<>();
+    private final Map<AbstractWidget, ScreenPosition> childOffsets = new HashMap<>();
+    private int layoutX;
+    private int layoutY;
 
-    private boolean dragging;
+    private boolean cardDragging;
     private double dragStartX;
     private double dragStartY;
 
-    public AbstractCardWidget(Position position, int width, int height, S parent) {
-        super(position, width, height);
-        this.position = position;
+    public AbstractCardWidget(int width, int height, S parent) {
+        super(0, 0, width, height, CommonComponents.EMPTY);
         this.parent = parent;
     }
 
@@ -38,8 +50,8 @@ public abstract class AbstractCardWidget<S extends CarouselScreen> extends Spruc
     }
 
     public void refreshLastPosition() {
-        this.lastX = getDeltaX(position.getRelativeX());
-        this.lastY = getDeltaY(position.getRelativeY());
+        this.lastX = getDeltaX(layoutX);
+        this.lastY = getDeltaY(layoutY);
         this.lastPositionTime = Blaze3D.getTime();
     }
 
@@ -51,23 +63,58 @@ public abstract class AbstractCardWidget<S extends CarouselScreen> extends Spruc
     public void updateVisibility(int index) {
     }
 
-    public void overridePosition(Position newPosition) {
-        this.position = newPosition;
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
-    public void overrideDimensions(int newWidth, int newHeight) {
-        this.width = newWidth;
-        this.height = newHeight;
+    public void place(int layoutX, int layoutY, int offsetX) {
+        this.layoutX = layoutX;
+        this.layoutY = layoutY;
+        this.setPosition(layoutX + offsetX, layoutY);
+        this.layoutChildren();
+    }
+
+    protected <T extends AbstractWidget> T addChild(T child) {
+        this.children.add(child);
+        this.childOffsets.put(child, new ScreenPosition(child.getX(), child.getY()));
+        return child;
+    }
+
+    protected void setChildOffset(AbstractWidget child, int x, int y) {
+        this.childOffsets.put(child, new ScreenPosition(x, y));
+    }
+
+    private void layoutChildren() {
+        for (AbstractWidget child : this.children) {
+            ScreenPosition offset = this.childOffsets.get(child);
+            child.setPosition(this.getX() + offset.x(), this.getY() + offset.y());
+        }
     }
 
     @Override
-    public int getX() {
-        return this.position.getX();
+    public List<AbstractWidget> children() {
+        return this.children;
     }
 
     @Override
-    public int getY() {
-        return this.position.getY();
+    protected int contentHeight() {
+        return this.height;
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        this.layoutChildren();
+        this.extractBackground(graphics, mouseX, mouseY, delta);
+        for (AbstractWidget child : this.children) {
+            child.extractRenderState(graphics, mouseX, mouseY, delta);
+        }
+    }
+
+    protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    }
+
+    @Override
+    protected void updateWidgetNarration(NarrationElementOutput output) {
     }
 
     public void setDragStart(double x, double y) {
@@ -75,14 +122,12 @@ public abstract class AbstractCardWidget<S extends CarouselScreen> extends Spruc
         this.dragStartY = y;
     }
 
-    @Override
-    public boolean isDragging() {
-        return dragging;
+    public boolean isCardDragging() {
+        return cardDragging;
     }
 
-    @Override
-    public void setDragging(boolean dragging) {
-        this.dragging = dragging;
+    public void setCardDragging(boolean cardDragging) {
+        this.cardDragging = cardDragging;
     }
 
     public double getDragStartX() {

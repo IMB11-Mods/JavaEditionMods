@@ -9,6 +9,8 @@ import dev.yumi.mc.core.api.ModContainer;
 import dev.yumi.mc.core.api.YumiMods;
 import dev.yumi.mc.core.api.entrypoint.ModInitializer;
 //? fabric {
+import dev.imb11.skinshuffle.gametest.SkinShuffleGameTests;
+import dev.imb11.skinshuffle.gametest.fabric.FabricGameTestRegistration;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -67,6 +69,9 @@ public class SkinShuffle implements ModInitializer {
                 RefreshPlayerListEntryPayload.PACKET_ID,
                 RefreshPlayerListEntryPayload.PACKET_CODEC
         );
+        if (SkinShuffleGameTests.enabled()) {
+            FabricGameTestRegistration.register();
+        }
         //?}
 
         ensureDataDir();

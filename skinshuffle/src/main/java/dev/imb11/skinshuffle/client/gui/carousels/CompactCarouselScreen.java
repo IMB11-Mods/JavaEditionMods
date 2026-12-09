@@ -6,9 +6,7 @@ import dev.imb11.skinshuffle.client.gui.widgets.buttons.SkinShuffleIconButton;
 import dev.imb11.skinshuffle.client.gui.widgets.presets.AbstractCardWidget;
 import dev.imb11.skinshuffle.client.gui.widgets.presets.CompactPresetWidget;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
-import dev.lambdaurora.spruceui.Position;
-import dev.lambdaurora.spruceui.widget.SpruceButtonWidget;
-import dev.lambdaurora.spruceui.widget.SpruceIconButtonWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -18,7 +16,7 @@ public class CompactCarouselScreen extends CarouselScreen {
     private static final Component SHUFFLE_BUTTON_TOOLTIP_DISABLE = Component.translatable("skinshuffle.carousel.shuffle_button.tooltip.disable");
 
     private boolean editMode;
-    private SpruceIconButtonWidget shuffleButton;
+    private SkinShuffleIconButton shuffleButton;
 
     public CompactCarouselScreen(Screen parent) {
         super(parent, CarouselView.COMPACT, CarouselView.LARGE);
@@ -28,15 +26,15 @@ public class CompactCarouselScreen extends CarouselScreen {
     protected void init() {
         super.init();
 
-        this.shuffleButton = this.addRenderableWidget(new SkinShuffleIconButton(Position.of(46, 2), 20, 20, Component.empty(),
+        this.shuffleButton = this.addRenderableWidget(new SkinShuffleIconButton(46, 2, SHUFFLE_BUTTON_TOOLTIP_ENABLE,
                 (btn) -> setEditMode(!isEditMode()), (btn) -> SkinShuffle.id("textures/gui/shuffle-mode-" + (isEditMode() ? "on" : "off") + ".png")));
 
-        this.addRenderableWidget(new SpruceButtonWidget(Position.of(this.width / 2 - 64, this.height - 23), 128, 20, CommonComponents.GUI_DONE, button -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.handleCloseBehaviour();
-        }));
+        }).bounds(this.width / 2 - 64, this.height - 23, 128, 20).build());
 
-        this.cancelButton.setVisible(false);
-        this.selectButton.setVisible(false);
+        this.cancelButton.visible = false;
+        this.selectButton.visible = false;
 
         this.setEditMode(false);
     }
@@ -47,7 +45,7 @@ public class CompactCarouselScreen extends CarouselScreen {
 
     private void setEditMode(boolean editMode) {
         this.editMode = editMode;
-        this.shuffleButton.setTooltip(editMode ? SHUFFLE_BUTTON_TOOLTIP_DISABLE : SHUFFLE_BUTTON_TOOLTIP_ENABLE);
+        this.shuffleButton.setTooltipMessage(editMode ? SHUFFLE_BUTTON_TOOLTIP_DISABLE : SHUFFLE_BUTTON_TOOLTIP_ENABLE);
     }
 
     @Override

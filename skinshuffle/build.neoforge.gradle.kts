@@ -9,12 +9,6 @@ neoForge {
 dependencies {
     implementation(mcLibrary("yacl-neoforge"))
     jarJar(mcLibrary("yacl-neoforge"))
-    implementation(mcLibrary("spruceui")) {
-        isTransitive = false
-    }
-    jarJar(mcLibrary("spruceui")) {
-        isTransitive = false
-    }
     implementation(mcLibrary("yumi-mc-foundation"))
     jarJar(mcLibrary("yumi-mc-foundation"))
 

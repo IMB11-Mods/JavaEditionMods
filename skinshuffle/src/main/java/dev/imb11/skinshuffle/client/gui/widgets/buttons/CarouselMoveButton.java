@@ -1,37 +1,27 @@
 package dev.imb11.skinshuffle.client.gui.widgets.buttons;
 
 import dev.imb11.skinshuffle.SkinShuffle;
-import dev.lambdaurora.spruceui.Position;
-import dev.lambdaurora.spruceui.render.SpruceGuiGraphics;
-import dev.lambdaurora.spruceui.widget.AbstractSpruceWidget;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-public class CarouselMoveButton extends AbstractSpruceWidget {
+public class CarouselMoveButton extends AbstractWidget {
     private static final Identifier ARROW_TEXTURES = SkinShuffle.id("textures/gui/carousel_arrows.png");
     private final Type type;
     private @Nullable Runnable action;
 
-    public CarouselMoveButton(Position position, boolean isRight) {
-        super(position);
-        this.width = 16;
-        this.height = 16;
-        this.type = isRight ? Type.RIGHT : Type.LEFT;
-        if (isRight) {
-            position.setRelativeX(position.getRelativeX() - width);
-        }
+    public CarouselMoveButton(int x, int y, boolean isRight) {
+        this(isRight ? Type.RIGHT : Type.LEFT, isRight ? x - 16 : x, y);
     }
 
-    public CarouselMoveButton(Position position, Type type) {
-        super(position);
-        this.width = type.width * 2;
-        this.height = type.height * 2;
+    private CarouselMoveButton(Type type, int x, int y) {
+        super(x, y, 16, 16, Component.translatable("skinshuffle.carousel." + type.name));
         this.type = type;
-        position.setRelativeX(position.getRelativeX() - width / 2);
-        position.setRelativeY(position.getRelativeY() - height / 2);
     }
 
     public void setCallback(@Nullable Runnable action) {
@@ -39,34 +29,25 @@ public class CarouselMoveButton extends AbstractSpruceWidget {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return this.isMouseOver(event.x(), event.y()) && this.onMouseClick(event, doubleClick);
-    }
-
-    @Override
-    protected boolean onMouseClick(MouseButtonEvent event, boolean doubleClick) {
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
         if (this.action != null) {
             try {
                 this.action.run();
-                this.playDownSound();
             } catch (Exception e) {
                 throw new RuntimeException("Failed to trigger callback for CarouselMoveButton{x=" + getX() + ", y=" + getY() + "}\n" + e);
             }
         }
-        return false;
     }
 
     @Override
-    protected void extractWidgetRenderState(SpruceGuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        var matrices = guiGraphics.vanilla().pose();
-        matrices.pushMatrix();
-        guiGraphics.vanilla().blit(
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 ARROW_TEXTURES,
                 getX(),
                 getY(),
                 this.type.u,
-                (this.active ? (this.hovered || this.focused ? this.type.height : 0) : this.type.height),
+                (this.active ? (this.isHoveredOrFocused() ? this.type.height : 0) : this.type.height),
                 width,
                 height,
                 this.type.width,
@@ -74,12 +55,11 @@ public class CarouselMoveButton extends AbstractSpruceWidget {
                 64,
                 64
         );
-        matrices.popMatrix();
     }
 
     @Override
-    protected @Nullable Component getNarrationMessage() {
-        return Component.translatable("skinshuffle.carousel." + this.type.name);
+    protected void updateWidgetNarration(NarrationElementOutput output) {
+        this.defaultButtonNarrationText(output);
     }
 
     public enum Type {

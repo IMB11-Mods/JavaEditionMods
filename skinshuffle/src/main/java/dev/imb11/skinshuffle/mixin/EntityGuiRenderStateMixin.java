@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(GuiEntityRenderState.class)
 public class EntityGuiRenderStateMixin implements InstancedGuiEntityRenderState {
     @Unique
-    private float alpha;
+    private float alpha = 1.0F;
 
     @SuppressWarnings("AddedMixinMembersNamePattern")
     @Override

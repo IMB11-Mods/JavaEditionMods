@@ -80,6 +80,15 @@ if (providers.gradleProperty("gametest").isPresent) {
         group = "verification"
         dependsOn(gameTestTasks)
     }
+
+    modProjects
+        .filter { readModMetadata(it.layout.projectDirectory).optional("mod.clientGametest").toBoolean() }
+        .forEach { mod ->
+            mod.tasks.register("runClientGameTests") {
+                group = "verification"
+                dependsOn(mod.childProjects.values.filter { it.name.endsWith("-fabric") }.map { "${it.path}:runClientGameTest" })
+            }
+        }
 }
 
 tasks.register("publishAllMods") {

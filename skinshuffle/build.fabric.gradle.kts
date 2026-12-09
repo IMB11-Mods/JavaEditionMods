@@ -10,8 +10,7 @@ dependencies {
     implementation(mcLibrary("yacl-fabric"))
     include(mcLibrary("yacl-fabric"))
     implementation(mcLibrary("modmenu"))
-    implementation(mcLibrary("spruceui"))
-    include(mcLibrary("spruceui"))
+    implementation(mcLibrary("yumi-mc-foundation"))
     include(mcLibrary("yumi-mc-foundation"))
 
     compileOnly(mcLibrary("minecraftcapes-fabric"))
@@ -28,4 +27,15 @@ dependencies {
     include(libs.metadata.extractor)
 
     "localRuntime"(libs.devauth.fabric)
+}
+
+if (providers.gradleProperty("gametest").isPresent) {
+    loom.runs.matching { it.name == "clientGameTest" }.configureEach {
+        if (providers.gradleProperty("auth").isPresent) {
+            vmArg("-Ddevauth.enabled=true")
+            vmArg("-Dskinshuffle.gametest.auth=true")
+        } else {
+            programArg("--offlineDeveloperMode")
+        }
+    }
 }

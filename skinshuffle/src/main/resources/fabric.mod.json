@@ -29,6 +29,9 @@
     ],
     "modmenu": [
       "dev.imb11.skinshuffle.compat.ModMenuCompat"
+    ],
+    "fabric-client-gametest": [
+      "dev.imb11.skinshuffle.gametest.client.SkinShuffleClientGameTests"
     ]
   },
   "mixins": [

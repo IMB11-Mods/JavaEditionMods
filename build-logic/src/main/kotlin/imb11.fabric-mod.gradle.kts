@@ -52,7 +52,7 @@ if (providers.gradleProperty("gametest").isPresent && metadata.optional("mod.gam
     fabricApi {
         configureTests {
             createSourceSet = false
-            enableClientGameTests = false
+            enableClientGameTests = metadata.optional("mod.clientGametest").toBoolean()
             eula = true
         }
     }

@@ -5,13 +5,10 @@ import dev.imb11.skinshuffle.client.config.SkinShuffleConfig;
 import dev.imb11.skinshuffle.client.gui.PresetEditScreen;
 import dev.imb11.skinshuffle.client.gui.carousels.CarouselScreen;
 import dev.imb11.skinshuffle.client.gui.renderer.SkinPreviewRenderer;
-import dev.imb11.skinshuffle.client.gui.widgets.buttons.VariableButton;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
-import dev.lambdaurora.spruceui.Position;
-import dev.lambdaurora.spruceui.render.SpruceGuiGraphics;
-import dev.lambdaurora.spruceui.widget.SpruceWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.network.chat.Component;
@@ -20,13 +17,13 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
     protected final SkinPreset skinPreset;
     private final boolean showButtons;
     private final SkinPreviewRenderer renderer;
-    protected VariableButton editButton;
-    protected VariableButton copyButton;
-    protected VariableButton deleteButton;
+    protected Button editButton;
+    protected Button copyButton;
+    protected Button deleteButton;
     protected double scaleFactor;
 
     public PresetWidget(S parent, SkinPreset skinPreset) {
-        super(Position.of(0, 0), parent.getCardWidth(), parent.getCardHeight(), parent);
+        super(parent.getCardWidth(), parent.getCardHeight(), parent);
 
         this.skinPreset = skinPreset;
         this.skinPreset.getSkin().getTexture();
@@ -35,14 +32,12 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
         this.showButtons = true;
 
         if (showButtons) {
-            this.editButton = new VariableButton(
-                    Position.of(0, 0), 0, 0,
+            this.editButton = Button.builder(
                     Component.translatable("skinshuffle.carousel.preset_widget.edit"),
                     button -> client.gui.setScreen(new PresetEditScreen(this, this.parent, this.skinPreset))
-            );
+            ).size(0, 0).build();
 
-            this.copyButton = new VariableButton(
-                    Position.of(0, 0), 0, 0,
+            this.copyButton = Button.builder(
                     Component.translatable("skinshuffle.carousel.preset_widget.copy"),
                     button -> {
                         SkinPreset presetCopy = this.skinPreset.copy();
@@ -50,10 +45,9 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
                         SkinPresetManager.addPreset(presetCopy);
                         this.parent.refresh();
                     }
-            );
+            ).size(0, 0).build();
 
-            this.deleteButton = new VariableButton(
-                    Position.of(0, 0), 0, 0,
+            this.deleteButton = Button.builder(
                     Component.translatable("skinshuffle.carousel.preset_widget.delete"),
                     button -> {
                         ConfirmScreen confirmScreen = new ConfirmScreen(result -> {
@@ -65,9 +59,9 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
                         }, Component.translatable("skinshuffle.carousel.confirmations.delete_preset.title"), Component.translatable("skinshuffle.carousel.confirmations.delete_preset.message"));
                         this.client.gui.setScreen(confirmScreen);
                     }
-            );
+            ).size(0, 0).build();
 
-            if (SkinPresetManager.getLoadedPresets().size() < 2) this.deleteButton.setActive(false);
+            if (SkinPresetManager.getLoadedPresets().size() < 2) this.deleteButton.active = false;
 
             addChild(deleteButton);
             addChild(editButton);
@@ -79,14 +73,14 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
     public void setActive(boolean active) {
         super.setActive(active);
 
-        for (SpruceWidget child : this.children()) {
+        for (AbstractWidget child : this.children()) {
             if (child.equals(this.deleteButton) && SkinPresetManager.getLoadedPresets().size() < 2) continue;
-            child.setActive(active);
+            child.active = active;
         }
     }
 
     @Override
-    protected void extractBackground(SpruceGuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         int borderColour = this.active ? 0xDF000000 : 0x5F000000;
 
         if (SkinPresetManager.getChosenPreset().equals(this.skinPreset)) {
@@ -97,7 +91,7 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
             }
         }
 
-        this.drawBorder(graphics.vanilla(), getX(), getY(), getWidth(), getHeight(), borderColour);
+        this.drawBorder(graphics, getX(), getY(), getWidth(), getHeight(), borderColour);
         graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, this.active ? 0x7F000000 : 0x0D000000);
     }
 
@@ -109,7 +103,7 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
     }
 
     @Override
-    protected void extractWidgetRenderState(SpruceGuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
 
         // Render name
@@ -118,7 +112,7 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
         var nameWidth = this.client.font.width(name);
         var halfWidth = this.width / 2;
         var halfNameWidth = nameWidth / 2;
-        graphics.vanilla().text(this.client.font,
+        graphics.text(this.client.font,
                 Component.nullToEmpty(name),
                 getX() + halfWidth - Math.min(halfWidth - margin, halfNameWidth), getY() + margin,
                 this.active ? 0xFFFFFFFF : 0xFF808080); // Get render style
@@ -133,7 +127,7 @@ public abstract class PresetWidget<S extends CarouselScreen> extends AbstractCar
         int y2 = bounds[3];
 
         renderer.renderSkinPreview(
-                graphics.vanilla(),
+                graphics,
                 this.skinPreset,
                 mouseX, mouseY,
                 x1, y1, x2, y2,

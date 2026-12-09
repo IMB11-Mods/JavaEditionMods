@@ -27,7 +27,7 @@ public class OpenCarouselButton extends Button {
     @Override
     protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float f) {
         this.extractDefaultSprite(context);
-        this.extractDefaultLabel(context.textRenderer());
+        this.extractDefaultLabel(context.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
         if (selectedPreset != null) {
             // Create a rectangular area above the button with 1:3 ratio (width:height)
             int skinWidth = 60;  // Width of the skin preview area

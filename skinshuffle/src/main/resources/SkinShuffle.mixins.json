@@ -10,9 +10,8 @@
     "accessor.YggdrasilUserApiServiceAccessor"
   ],
   "client": [
-    "EntityGuiRendererMixin",
     "EntityGuiRenderStateMixin",
-    "LivingEntityRendererMixin",
+    "PictureInPictureRendererMixin",
     "MinecraftClientMixin",
     "PlayerEntityMixin",
     "QuickplayMixin",

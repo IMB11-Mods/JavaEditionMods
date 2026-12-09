@@ -8,8 +8,6 @@ import dev.imb11.skinshuffle.client.gui.components.SkinSourceTabComponent;
 import dev.imb11.skinshuffle.client.gui.renderer.SkinPreviewRenderer;
 import dev.imb11.skinshuffle.client.gui.widgets.presets.PresetWidget;
 import dev.imb11.skinshuffle.client.preset.SkinPreset;
-import dev.lambdaurora.spruceui.render.SpruceGuiGraphics;
-import dev.lambdaurora.spruceui.screen.SpruceScreen;
 import java.nio.file.Path;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -19,10 +17,10 @@ import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
@@ -30,7 +28,7 @@ import org.jspecify.annotations.NonNull;
 /**
  * Screen for editing skin presets.
  */
-public class PresetEditScreen extends SpruceScreen {
+public class PresetEditScreen extends Screen {
     public static final int MAX_WIDTH = 400;
 
     // Core properties
@@ -184,7 +182,7 @@ public class PresetEditScreen extends SpruceScreen {
     }
 
     @Override
-    public void extractRenderState(SpruceGuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         // Calculate preview dimensions
@@ -197,7 +195,7 @@ public class PresetEditScreen extends SpruceScreen {
         int previewCenterY = Math.max(height / 4 + previewSpanY / 2, 120);
 
         // Render preview area
-        previewRenderer.renderPreviewArea(graphics.vanilla(), previewCenterX, previewCenterY, previewSpanX, previewSpanY);
+        previewRenderer.renderPreviewArea(graphics, previewCenterX, previewCenterY, previewSpanX, previewSpanY);
 
         final float MODEL_SCALE = 0.65f;
         int modelSide = Math.round((previewSpanX * 2 - 2) * MODEL_SCALE);
@@ -210,7 +208,7 @@ public class PresetEditScreen extends SpruceScreen {
         int y2 = previewCenterY + previewSpanY + 160 - 85;   // bottom
 
         previewRenderer.renderSkinPreview(
-                graphics.vanilla(),
+                graphics,
                 this.preset,
                 mouseX, mouseY,
                 x1, y1, x2, y2,
@@ -225,7 +223,7 @@ public class PresetEditScreen extends SpruceScreen {
         Component text = Component.translatable("skinshuffle.edit.drag_and_drop");
         int x = this.exitButton.getX() - (this.font.width(text) / 2);
         int y = this.exitButton.getY() - this.font.lineHeight - 5;
-        graphics.vanilla().text(this.font, text, x, y, 0xCFFFFFFF);
+        graphics.text(this.font, text, x, y, 0xCFFFFFFF);
     }
 
     @Override
