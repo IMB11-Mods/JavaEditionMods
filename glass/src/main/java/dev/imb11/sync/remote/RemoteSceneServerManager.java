@@ -16,7 +16,10 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
@@ -65,6 +68,7 @@ public final class RemoteSceneServerManager {
     private static final int MAX_CHUNKS_PER_PLAYER_TICK = 4;
     private static final int MAX_CHUNKS_GLOBAL_TICK = 8;
     private static final int MAX_IN_FLIGHT_PER_PLAYER = 16;
+    private static final int MAX_UNAPPLIED_PER_SUBSCRIPTION = 48;
     private static final int CHUNK_ACK_TIMEOUT_TICKS = 200;
     private static final int SEND_READY_TICKET_LEVEL = 32;
     private static final long MAX_CHUNK_BYTES_PER_PLAYER_TICK = 1024L * 1024L;
@@ -184,6 +188,23 @@ public final class RemoteSceneServerManager {
         }
     }
 
+    public static void applied(ServerPlayer player, C2SRemoteAppliedPacket packet) {
+        MinecraftServer server = player.level().getServer();
+        if (server == null) {
+            return;
+        }
+        if (!server.isSameThread()) {
+            server.execute(() -> applied(player, packet));
+            return;
+        }
+        ServerState state = STATES.get(server);
+        PlayerState subscriptions = state == null ? null : state.players.get(player.getUUID());
+        Subscription subscription = subscriptions == null ? null : subscriptions.subscriptions.get(packet.subscription());
+        if (subscription != null && packet.sequence() < subscription.sequence) {
+            subscription.appliedSequence = Math.max(subscription.appliedSequence, packet.sequence());
+        }
+    }
+
     public static void unsubscribe(ServerPlayer player, C2SRemoteUnsubscribePacket packet) {
         MinecraftServer server = player.level().getServer();
         if (server == null) {
@@ -259,7 +280,7 @@ public final class RemoteSceneServerManager {
             return;
         }
         if (packet instanceof ClientboundMoveEntityPacket) {
-            packet = net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket.of(entity);
+            packet = ClientboundEntityPositionSyncPacket.of(entity);
         }
         if (!S2CRemoteEntitiesPacket.supports(packet)) {
             return;
@@ -304,6 +325,10 @@ public final class RemoteSceneServerManager {
 
     private static void queueEntityPacket(Subscription subscription, int entityId, Packet<?> packet) {
         if (S2CRemoteEntitiesPacket.supports(packet)) {
+            if (packet instanceof ClientboundEntityPositionSyncPacket || packet instanceof ClientboundRotateHeadPacket
+                    || packet instanceof ClientboundSetEntityMotionPacket) {
+                subscription.entityPackets.removeIf(message -> message.entityId() == entityId && message.packet().getClass() == packet.getClass());
+            }
             if (subscription.entityPackets.size() >= 1024) {
                 subscription.entityOverflow = true;
                 return;
@@ -356,7 +381,7 @@ public final class RemoteSceneServerManager {
                         spawned++;
                     }
                 }
-                if (!subscription.entityPackets.isEmpty()) {
+                if (!subscription.entityPackets.isEmpty() && subscription.canStream()) {
                     List<S2CRemoteEntitiesPacket.EntityMessage> messages = new ArrayList<>();
                     while (messages.size() < S2CRemoteEntitiesPacket.MAX_MESSAGES && !subscription.entityPackets.isEmpty()) {
                         messages.add(subscription.entityPackets.removeFirst());
@@ -689,6 +714,7 @@ public final class RemoteSceneServerManager {
                 dimensionType.get(),
                 level.getDifficulty(),
                 server.isHardcore(),
+                //~ if >=26.4 'level.isDebug()' -> 'false'
                 level.isDebug(),
                 level.isFlat(),
                 BiomeManager.obfuscateSeed(level.getSeed()),
@@ -732,7 +758,7 @@ public final class RemoteSceneServerManager {
             if (level == null) {
                 continue;
             }
-            if (!subscription.blockEntities.isEmpty() && budget > 0) {
+            if (!subscription.blockEntities.isEmpty() && budget > 0 && subscription.canStream()) {
                 List<ClientboundBlockEntityDataPacket> updates = new ArrayList<>();
                 Iterator<BlockPos> positions = subscription.blockEntities.iterator();
                 while (positions.hasNext() && updates.size() < S2CRemoteBlockEntitiesPacket.MAX_UPDATES) {
@@ -756,7 +782,7 @@ public final class RemoteSceneServerManager {
                 }
             }
             Iterator<Map.Entry<SectionPos, LinkedHashSet<Short>>> blockIterator = subscription.blockChanges.entrySet().iterator();
-            while (budget > 0 && blockIterator.hasNext()) {
+            while (budget > 0 && subscription.canStream() && blockIterator.hasNext()) {
                 Map.Entry<SectionPos, LinkedHashSet<Short>> entry = blockIterator.next();
                 SectionPos section = entry.getKey();
                 if (!subscription.sentChunks.contains(section.chunk())
@@ -777,7 +803,7 @@ public final class RemoteSceneServerManager {
             }
             Iterator<Map.Entry<ChunkPos, LightChanges>> lightIterator = subscription.lightChanges.entrySet().iterator();
             boolean unsupported = false;
-            while (budget > 0 && lightIterator.hasNext()) {
+            while (budget > 0 && subscription.canStream() && lightIterator.hasNext()) {
                 Map.Entry<ChunkPos, LightChanges> entry = lightIterator.next();
                 if (!subscription.sentChunks.contains(entry.getKey())
                         || vanillaTracks(server.getPlayerList().getPlayer(subscription.player), level, entry.getKey())) {
@@ -835,7 +861,7 @@ public final class RemoteSceneServerManager {
                     && globalBytes < MAX_CHUNK_BYTES_GLOBAL_TICK; offset++) {
                 Subscription subscription = subscriptions.get((start + offset) % subscriptions.size());
                 ServerLevel level = server.getLevel(subscription.id.source().dimension());
-                if (level == null || subscription.grantedRadius == 0) {
+                if (level == null || subscription.grantedRadius == 0 || !subscription.canStream()) {
                     idleSubscriptions++;
                     continue;
                 }
@@ -947,7 +973,7 @@ public final class RemoteSceneServerManager {
     private static void sendWorldStates(MinecraftServer server, ServerState state) {
         for (PlayerState playerState : state.players.values()) {
             for (Subscription subscription : playerState.subscriptions.values()) {
-                if (subscription.grantedRadius == 0) {
+                if (subscription.grantedRadius == 0 || !subscription.canStream()) {
                     continue;
                 }
                 ServerLevel level = server.getLevel(subscription.id.source().dimension());
@@ -1151,6 +1177,7 @@ public final class RemoteSceneServerManager {
         private int grantedRadius;
         private int lastSeenTick;
         private long sequence;
+        private long appliedSequence = -1L;
         private boolean budgetUnavailable;
 
         private Subscription(UUID player, RemoteSubscriptionId id, ChunkPos center, int requestedRadius, int now) {
@@ -1167,6 +1194,10 @@ public final class RemoteSceneServerManager {
 
         private long nextSequence() {
             return sequence++;
+        }
+
+        private boolean canStream() {
+            return sequence - appliedSequence - 1L < MAX_UNAPPLIED_PER_SUBSCRIPTION;
         }
 
         private RemoteStreamTrace.Summary summary(int now) {

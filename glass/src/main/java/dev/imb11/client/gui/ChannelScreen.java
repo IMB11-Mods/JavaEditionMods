@@ -1,5 +1,6 @@
 package dev.imb11.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.imb11.client.ClientProjectionSourceRegistry;
 import dev.imb11.client.renderer.projection.ProjectionRenderManager;
 import dev.imb11.platform.ClientNetworking;
@@ -199,14 +200,27 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
     private void updateActions() {
         Channel selected = selected();
+        //? if >=26.4 {
+        /*choose.setVisible(selected != null && !isCurrent(selected) && !confirmingDelete);
+        *///?} else {
         choose.visible = selected != null && !isCurrent(selected) && !confirmingDelete;
+        //?}
         choose.active = selected != null && canChoose(selected);
         if (manage) {
+            //? if >=26.4 {
+            /*unlink.setVisible(current() != null);
+            delete.setVisible(selected != null);
+            *///?} else {
             unlink.visible = current() != null;
             delete.visible = selected != null;
+            //?}
             delete.active = selected != null && !ChannelManagerPersistence.DEFAULT_CHANNEL.equals(selected.name());
             delete.setTooltip(delete.active ? null : Tooltip.create(Component.literal("The Default channel cannot be deleted.")));
+            //? if >=26.4 {
+            /*cancel.setVisible(selected != null && confirmingDelete);
+            *///?} else {
             cancel.visible = selected != null && confirmingDelete;
+            //?}
         }
     }
 
@@ -272,6 +286,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
     }
 
     @Override
+    //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)' -> 'GuiGraphicsExtractor graphics)'
     public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         InventoryPanels.panel(graphics, leftPos, topPos, panelWidth, panelHeight);
         Channel selected = selected();
@@ -298,6 +313,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
             graphics.textWithWordWrap(font, Component.literal(manage ? "Select a channel to preview it, or search to create one."
                     : "Select a channel to preview it."), detailX, previewBottom + 10, detailWidth, 0xFF404040, false);
         }
+        //~ if >=26.4 '(graphics, mouseX, mouseY, partialTick)' -> '(graphics)'
         super.extractContents(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -306,10 +322,12 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
     }
 
     @Override
+    //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY)' -> 'GuiGraphicsExtractor graphics)'
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(font, title, 10, 12, 0xFF404040, false);
         Channel current = current();
         String status = current == null ? "Not linked" : "Linked to " + current.name();
+        //~ if >=26.4 'unlink.visible' -> 'unlink.isVisible()'
         int right = panelWidth - (unlink != null && unlink.visible ? 72 : 10);
         status = fit(status, Math.max(0, right - font.width(title) - 30));
         graphics.text(font, status, right - font.width(status), 12, 0xFF404040, false);
@@ -319,25 +337,26 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
     }
 
     @Override
+    //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)' -> 'GuiGraphicsExtractor graphics)'
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        //~ if >=26.4 '(graphics, mouseX, mouseY, partialTick)' -> '(graphics)'
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-        int keyCode = event.key();
-        if (keyCode == 256 && confirmingDelete) {
+        if (event.isEscape() && confirmingDelete) {
             confirmingDelete = false;
             updateActions();
             return true;
         }
-        if (search.isFocused() && keyCode != 256 && keyCode != 258) {
-            if (keyCode == 264 && !list.children().isEmpty()) {
+        if (search.isFocused() && !event.isEscape() && !event.isCycleFocus()) {
+            if (event.isDown() && !list.children().isEmpty()) {
                 setFocused(list);
                 list.setFocused(list.getSelected() == null ? list.children().getFirst() : list.getSelected());
                 return true;
             }
-            if (keyCode == 257 || keyCode == 335) {
+            if (event.isConfirmation()) {
                 createChannel();
                 return true;
             }
@@ -376,7 +395,9 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
         }
 
         @Override
+        //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)' -> 'GuiGraphicsExtractor graphics)'
         public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            //~ if >=26.4 '(graphics, mouseX, mouseY, partialTick)' -> '(graphics)'
             super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
             if (children().isEmpty()) {
                 graphics.textWithWordWrap(font, Component.literal("No matching channels"), getX() + 8, getY() + 8, getWidth() - 16, 0xFFFFFFFF);
@@ -421,6 +442,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
         }
 
         @Override
+        //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick)' -> 'GuiGraphicsExtractor graphics, boolean hovered)'
         public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
             int x = getContentX();
             int y = getContentY();
@@ -432,16 +454,17 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
             graphics.text(font, shown, x + 3, y + 6, atLimit ? 0xFFB0B0B0 : 0xFFFFFFFF, true);
             graphics.text(font, status, x + width - font.width(status) - 3, y + 6, 0xFFFFFFFF, true);
             if (hovered && atLimit) {
+                //~ if >=26.4 ', mouseX, mouseY)' -> ', graphics.mouseX(), graphics.mouseY())'
                 graphics.setTooltipForNextFrame(Component.literal("Channel limit reached (" + ChannelManagerPersistence.MAX_CHANNELS + ")"), mouseX, mouseY);
             } else if (hovered && !shown.equals(name)) {
+                //~ if >=26.4 ', mouseX, mouseY)' -> ', graphics.mouseX(), graphics.mouseY())'
                 graphics.setTooltipForNextFrame(Component.literal(name), mouseX, mouseY);
             }
         }
 
         @Override
         public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-            int button = event.button();
-            if (button != 0) {
+            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
                 return false;
             }
             if (channel == null) {
@@ -454,8 +477,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
         @Override
         public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-        int keyCode = event.key();
-            if (channel == null && (keyCode == 257 || keyCode == 335 || keyCode == 32)) {
+            if (channel == null && event.isSelection()) {
                 createChannel();
                 return true;
             }

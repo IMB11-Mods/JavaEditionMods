@@ -5,6 +5,7 @@ import dev.imb11.sync.remote.C2SRemoteSubscribePacket;
 import dev.imb11.debug.RemoteSceneDiagnostics;
 import dev.imb11.sync.remote.C2SRemoteUnsubscribePacket;
 import dev.imb11.sync.remote.C2SRemoteUpdatePacket;
+import dev.imb11.sync.remote.C2SRemoteAppliedPacket;
 import dev.imb11.sync.remote.C2SRemoteChunkAckPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.resources.ResourceKey;
@@ -170,6 +171,7 @@ public final class RemoteSceneClientManager {
             } else {
                 pending.state.discardedApplies++;
             }
+            pending.state.appliedSequence = Math.max(pending.state.appliedSequence, pending.command.sequence());
             applied++;
         }
         for (RemoteClientScene scene : List.copyOf(SCENES.values())) {
@@ -182,6 +184,12 @@ public final class RemoteSceneClientManager {
         }
         while (!ACKNOWLEDGEMENTS.isEmpty()) {
             send(ACKNOWLEDGEMENTS.removeFirst());
+        }
+        for (RemoteSceneHandle state : SUBSCRIPTIONS.values()) {
+            if (state.subscribed && !state.terminalFailure && state.appliedSequence > state.reportedSequence
+                    && send(new C2SRemoteAppliedPacket(state.id, state.appliedSequence))) {
+                state.reportedSequence = state.appliedSequence;
+            }
         }
         for (RemoteSceneHandle state : List.copyOf(SUBSCRIPTIONS.values())) {
             if (state.terminalFailure || clientTicks - state.lastSendTick < HEARTBEAT_TICKS) {
@@ -295,6 +303,7 @@ public final class RemoteSceneClientManager {
 
     private static void accept(S2CRemoteChunkPacket packet) {
         enqueue(packet.subscription(), new ChunkUpdate(packet.sequence(),
+                //~ if >=26.4 'packet.data().getX(), packet.data().getZ()' -> 'packet.data().x(), packet.data().z()'
                 new ChunkPos(packet.data().getX(), packet.data().getZ()), packet.data(), packet.encodedBytes()));
     }
 
@@ -323,7 +332,9 @@ public final class RemoteSceneClientManager {
     private static void accept(S2CRemoteLightPacket packet) {
         enqueue(packet.subscription(), new LightUpdate(
                 packet.sequence(),
+                //~ if >=26.4 'packet.data().getX(), packet.data().getZ()' -> 'packet.data().x(), packet.data().z()'
                 new ChunkPos(packet.data().getX(), packet.data().getZ()),
+                //~ if >=26.4 'getLightData' -> 'lightData'
                 packet.data().getLightData()
         ));
     }
@@ -444,6 +455,7 @@ public final class RemoteSceneClientManager {
             }
             iterator.remove();
             accountDequeued(state, pending.command.bytes());
+            state.appliedSequence = Math.max(state.appliedSequence, pending.command.sequence());
         }
     }
 
@@ -492,6 +504,7 @@ public final class RemoteSceneClientManager {
     }
 
     private static long lightBytes(ClientboundLightUpdatePacketData data) {
+        //~ if >=26.4 'data.getSkyYMask().cardinality() + data.getBlockYMask()' -> 'data.skyYMask().cardinality() + data.blockYMask()'
         return 128L + (long) (data.getSkyYMask().cardinality() + data.getBlockYMask().cardinality()) * 2048;
     }
 

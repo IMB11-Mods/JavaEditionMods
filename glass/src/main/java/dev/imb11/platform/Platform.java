@@ -49,10 +49,14 @@ public final class Platform {
 
     public static <T> void openMenu(Player player, ExtendedMenuProvider<T> provider) {
         if (player instanceof ServerPlayer serverPlayer && provider != null) {
+            //? if >=26.4 {
+            /^serverPlayer.openMenu(provider);
+            ^///?} else {
             serverPlayer.openMenu(provider, buffer -> provider.getScreenOpeningCodec().encode(
                     new RegistryFriendlyByteBuf(buffer, serverPlayer.registryAccess()),
                     provider.getScreenOpeningData(serverPlayer)
             ));
+            //?}
         }
     }
 

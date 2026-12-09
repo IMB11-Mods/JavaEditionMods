@@ -54,9 +54,13 @@ final class IrisProjectionTerrain implements IrisCompatibility.ShaderTerrain {
         var state = renderer.renderState().levelRenderState.cameraRenderState;
         var matrices = new ChunkRenderMatrices(state.projectionMatrix, modelView);
         ((LevelRendererExtension) renderer).sodium$setMatrices(matrices);
+        //? if >=26.4 {
+        /*return new SodiumChunkSection(terrain, matrices, state.pos.x, state.pos.y, state.pos.z);
+        *///?} else {
         var sections = new ChunkSectionsToRender(null, null, 0, null);
         ((SodiumChunkSection) (Object) sections).sodium$setRendering(terrain, matrices, state.pos.x, state.pos.y, state.pos.z);
         return sections;
+        //?}
     }
 
     public void extractBlockEntities(float partialTick, LevelRenderState state) {

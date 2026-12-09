@@ -22,7 +22,7 @@ val modTargets = mapOf(
     "mru" to listOf("26.2", "26.4"),
     "sounds" to listOf("26.2", "26.4"),
     "shields" to listOf("26.2", "26.4"),
-    "glass" to listOf("26.2"),
+    "glass" to listOf("26.2", "26.4"),
     "snow" to listOf("26.2", "26.4"),
     "skinshuffle" to listOf("26.2", "26.4")
 )

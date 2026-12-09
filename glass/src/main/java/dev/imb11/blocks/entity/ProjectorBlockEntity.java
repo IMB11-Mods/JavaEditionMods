@@ -124,6 +124,7 @@ public class ProjectorBlockEntity extends PlatformBlockEntity implements Extende
     }
 
     @Override
+    //~ if >=26.4 'HolderLookup' -> 'net.minecraft.core.HolderGetter'
     public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
         return saveWithoutMetadata(registryLookup);
     }

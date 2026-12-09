@@ -96,8 +96,12 @@ public final class ProjectionChunkStorage {
         }
     }
 
+    //? if >=26.4 {
+    /*public LevelChunk replace(ClientLevel level, int x, int z, ClientboundLevelChunkPacketData data, boolean vanilla) {
+    *///?} else {
     public LevelChunk replace(ClientLevel level, int x, int z, FriendlyByteBuf data, java.util.Map<net.minecraft.world.level.levelgen.Heightmap.Types, long[]> heightmaps,
                               Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities, boolean vanilla) {
+    //?}
         Entry entry = chunks.get(ChunkPos.pack(x, z));
         if (entry == null) {
             throw new IllegalStateException("Chunk has no projection owner");
@@ -109,7 +113,11 @@ public final class ProjectionChunkStorage {
             entry.chunk = new LevelChunk(level, new ChunkPos(x, z));
         }
         entry.vanilla |= vanilla;
+        //? if >=26.4 {
+        /*entry.chunk.replaceWithPacketData(x, z, data);
+        *///?} else {
         entry.chunk.replaceWithPacketData(data, heightmaps, blockEntities);
+        //?}
         markLoaded(entry.chunk);
         level.onChunkLoaded(new ChunkPos(x, z));
         return entry.chunk;

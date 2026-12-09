@@ -13,6 +13,9 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.imb11.client.compat.IrisCompatibility;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -48,14 +51,17 @@ public final class ProjectionMesh implements AutoCloseable {
         var indexBuffer = indices.getBuffer(indexCount);
         var transforms = RenderSystem.getDynamicUniforms().writeTransform(pose, new Vector4f(1), new Vector3f(), new Matrix4f());
         try (var ignored = IrisCompatibility.preserveSamplers(textures.size());
+             //~ if >=26.4 '"GLASS projection surface",' -> '"GLASS projection surface", RenderPassLayouts.COLOR_DEPTH,'
              var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "GLASS projection surface",
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+            //~ if >=26.4 'setPipeline(pipeline)' -> 'setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()))'
             pass.setPipeline(pipeline);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
             if (parameters != null) {
                 pass.setUniform("SurfaceParameters", parameters);
             }
+            //~ if >=26.4 'pass.bindTexture(' -> 'pass.setUniform('
             textures.forEach((name, texture) -> pass.bindTexture(name, texture,
                     samplers.getOrDefault(name, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))));
             pass.setVertexBuffer(0, vertices.slice());

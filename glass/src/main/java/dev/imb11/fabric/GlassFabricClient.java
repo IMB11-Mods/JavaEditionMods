@@ -15,11 +15,17 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.WritableRegistry;
+*///?}
 
 public final class GlassFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         GlassClient.initialize();
+        //~ if >=26.4 'register(' -> 'register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, '
         BlockEntityRenderers.register(TerminalBlockEntity.BLOCK_ENTITY_TYPE, TerminalBlockEntityRenderer::new);
         ClientPlayConnectionEvents.INIT.register((handler, client) -> GlassClient.clearConnection());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> GlassClient.clearConnection());
@@ -27,7 +33,9 @@ public final class GlassFabricClient implements ClientModInitializer {
         ClientChunkEvents.CHUNK_UNLOAD.register(GlassClient::onChunkUnload);
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register(GlassClient::onBlockEntityLoad);
         ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register(GlassClient::onBlockEntityUnload);
+        //~ if >=26.4 'register(' -> 'register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, '
         MenuScreens.register(TerminalBlockGUI.SCREEN_HANDLER_TYPE, TerminalBlockScreen::new);
+        //~ if >=26.4 'register(' -> 'register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, '
         MenuScreens.register(ProjectorBlockGUI.SCREEN_HANDLER_TYPE, ProjectorBlockScreen::new);
     }
 }
