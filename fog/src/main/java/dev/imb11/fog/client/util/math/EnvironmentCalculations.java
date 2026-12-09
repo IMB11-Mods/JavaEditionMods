@@ -50,7 +50,7 @@ public class EnvironmentCalculations {
 		// Check if player cannot see the top of the surface using their viewDistance option
 		if (client.player.getY() > viewCutoff) {
 			// Range from viewCutoff to viewCutoff + 25
-			float percentageCutoff = Mth.clamp(distancePastCutoff / 25f, 0, 1);
+			float percentageCutoff = Math.clamp(distancePastCutoff / 25f, 0, 1);
 			Vec3 skyColour;
 
 			skyColour = new Color(client.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, tickDelta)).asVec3d();

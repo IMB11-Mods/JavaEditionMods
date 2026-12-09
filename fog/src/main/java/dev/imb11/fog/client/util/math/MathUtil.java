@@ -1,7 +1,5 @@
 package dev.imb11.fog.client.util.math;
 
-import net.minecraft.util.Mth;
-
 public class MathUtil {
 	public static int clamp(int value, int min, int max) {
 		if (value < min) {
@@ -36,6 +34,6 @@ public class MathUtil {
 	 * @return The value, mapped between a range, from a starting minimum/maximum value to an ending maximum/maximum value.
 	 */
 	public static float mapRange(float fromMin, float fromMax, float toMin, float toMax, float value) {
-		return toMin + (Mth.clamp(value, fromMin, fromMax) - fromMin) * (toMax - toMin) / (fromMax - fromMin);
+		return toMin + (Math.clamp(value, fromMin, fromMax) - fromMin) * (toMax - toMin) / (fromMax - fromMin);
 	}
 }
