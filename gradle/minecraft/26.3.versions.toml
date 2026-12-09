@@ -45,6 +45,8 @@ fancymenu-fabric = "qeRUHtnx"
 fancymenu-neoforge = "4YoHGjS8"
 entity-model-features-fabric = "3.3.16-fabric-26.3"
 entity-model-features-neoforge = "3.3.16-neoforge-26.3"
+waveycapes-fabric = "HzJI5xeL"
+waveycapes-neoforge = "ypIJFpel"
 
 [libraries]
 iris-fabric = { module = "maven.modrinth:iris", version.ref = "iris-fabric" }
@@ -65,6 +67,8 @@ fancymenu-fabric = { module = "maven.modrinth:fancymenu", version.ref = "fancyme
 fancymenu-neoforge = { module = "maven.modrinth:fancymenu", version.ref = "fancymenu-neoforge" }
 entity-model-features-fabric = { module = "maven.modrinth:entity-model-features", version.ref = "entity-model-features-fabric" }
 entity-model-features-neoforge = { module = "maven.modrinth:entity-model-features", version.ref = "entity-model-features-neoforge" }
+waveycapes-fabric = { module = "maven.modrinth:wavey-capes", version.ref = "waveycapes-fabric" }
+waveycapes-neoforge = { module = "maven.modrinth:wavey-capes", version.ref = "waveycapes-neoforge" }
 accessories-fabric = { module = "io.wispforest:accessories-neoforge", version.ref = "accessories-fabric" }
 accessories-neoforge = { module = "io.wispforest:accessories-neoforge", version.ref = "accessories-neoforge" }
 cca-base = { module = "org.ladysnake.cardinal-components-api:cardinal-components-base", version.ref = "cca" }
