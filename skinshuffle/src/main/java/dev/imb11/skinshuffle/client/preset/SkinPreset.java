@@ -10,8 +10,11 @@ import dev.imb11.skinshuffle.client.skin.UrlSkin;
 import dev.imb11.skinshuffle.util.NetworkingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+
+import java.util.UUID;
 
 public class SkinPreset {
     public static final Codec<SkinPreset> CODEC = RecordCodecBuilder.create(instance ->
@@ -45,31 +48,27 @@ public class SkinPreset {
         String name = session.getName();
 
         if (!NetworkingUtil.isLoggedIn()) {
-            Skin skin = new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default");
-            return new SkinPreset(skin, name, -1);
-        } else {
-            var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(client.getGameProfile().id()));
-
-            if (skinQueryResult.usesDefaultSkin()) {
-                var provider = client.getSkinManager();
-
-                if (provider == null) {
-                    return new SkinPreset(new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default"));
-                }
-
-                PlayerSkin skinTexture = provider.createLookup(client.getGameProfile(), false).get();
-                Skin skin = new ResourceSkin(skinTexture.body().texturePath(), skinTexture.model().name());
-
-                return new SkinPreset(skin, name, -1);
-            }
-
-            try (var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType())) {
-                return new SkinPreset(urlSkin.saveToConfig(), name, -1);
-            } catch (Exception e) {
-                SkinShuffle.LOGGER.warn("Failed to fetch account skin for default preset", e);
-                return new SkinPreset(new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default"), name, -1);
-            }
+            return new SkinPreset(defaultSkinFor(session.getProfileId()), name, -1);
         }
+
+        var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(session.getProfileId()));
+
+        if (skinQueryResult.usesDefaultSkin()) {
+            return new SkinPreset(defaultSkinFor(session.getProfileId()), name, -1);
+        }
+
+        var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType());
+        try {
+            return new SkinPreset(urlSkin.saveToConfig(), name, -1);
+        } catch (Exception e) {
+            SkinShuffle.LOGGER.warn("Failed to download account skin for default preset, falling back to its URL", e);
+            return new SkinPreset(urlSkin, name, -1);
+        }
+    }
+
+    private static Skin defaultSkinFor(UUID profileId) {
+        PlayerSkin defaultSkin = DefaultPlayerSkin.get(profileId);
+        return new ResourceSkin(defaultSkin.body().texturePath(), defaultSkin.model() == PlayerModelType.SLIM ? "slim" : "classic");
     }
 
     public Skin getSkin() {
