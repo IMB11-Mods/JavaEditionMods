@@ -13,7 +13,6 @@ dependencies {
     jarJar(mcLibrary("yumi-mc-foundation"))
 
     compileOnly(mcLibrary("minecraftcapes-neoforge"))
-    compileOnly(mcLibrary("capes"))
     compileOnly(mcLibrary("entity-texture-features"))
     compileOnly(mcLibrary("fancymenu-neoforge"))
     compileOnly(mcLibrary("entity-model-features-neoforge"))
