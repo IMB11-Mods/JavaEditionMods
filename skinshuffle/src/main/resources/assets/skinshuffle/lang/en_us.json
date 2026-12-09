@@ -67,6 +67,7 @@
   "skinshuffle.config.rendering.show_cape_in_preview.name": "Show Cape In Preview",
   "skinshuffle.config.rendering.show_cape_in_preview.description": "Should the currently selected cape (selected via minecraft.net or Minecraft Launcher) be shown in the skin preview in the preset edit screen?",
   "skinshuffle.button": "Skin Presets",
+  "skinshuffle.button.preview": "Skin Preset Preview",
   "skinshuffle.carousel.title": "Skin Presets",
   "skinshuffle.carousel.config_button.tooltip": "Open the config screen.",
   "skinshuffle.carousel.view_type_button.large.tooltip": "Large view.",

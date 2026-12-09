@@ -15,6 +15,7 @@ dependencies {
     compileOnly(mcLibrary("minecraftcapes-neoforge"))
     compileOnly(mcLibrary("capes"))
     compileOnly(mcLibrary("entity-texture-features"))
+    compileOnly(mcLibrary("fancymenu-neoforge"))
     compileOnly(mcLibrary("entity-model-features-neoforge"))
 
     implementation(variantOf(libs.unirest) { classifier("standalone") })
