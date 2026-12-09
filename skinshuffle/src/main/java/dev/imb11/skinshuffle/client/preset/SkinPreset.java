@@ -11,8 +11,11 @@ import dev.imb11.skinshuffle.client.skin.UrlSkin;
 import dev.imb11.skinshuffle.util.NetworkingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+
+import java.util.UUID;
 
 public class SkinPreset {
     public static final Codec<SkinPreset> CODEC = RecordCodecBuilder.create(instance ->
@@ -44,32 +47,32 @@ public class SkinPreset {
         Minecraft client = Minecraft.getInstance();
         User session = client.getUser();
         String name = session.getName();
-        Skin steve = new ResourceSkin(Identifier.parse("minecraft:textures/entity/player/wide/steve.png"), "default");
+        SkinPreset preset = new SkinPreset(defaultSkinFor(session.getProfileId()), name, -1);
 
         if (!NetworkingUtil.isLoggedIn()) {
-            return new SkinPreset(steve, name, -1);
-        }
-
-        var provider = client.getSkinManager();
-        SkinPreset preset = new SkinPreset(steve, name, -1);
-        if (provider != null) {
-            PlayerSkin skinTexture = provider.createLookup(client.getGameProfile(), false).get();
-            preset.setSkin(new ResourceSkin(skinTexture.body().texturePath(), skinTexture.model().name()));
+            return preset;
         }
 
         SkinPresetManager.enqueue(() -> {
-            var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(client.getGameProfile().id()));
+            var skinQueryResult = MojangSkinAPI.getPlayerSkinTexture(String.valueOf(session.getProfileId()));
             if (skinQueryResult.usesDefaultSkin()) return;
 
-            try (var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType())) {
+            var urlSkin = new UrlSkin(skinQueryResult.skinURL(), skinQueryResult.modelType());
+            try {
                 preset.setSkin(urlSkin.saveToConfig());
-                client.execute(SkinPresetManager::savePresets);
             } catch (Exception e) {
-                SkinShuffle.LOGGER.warn("Failed to fetch account skin for default preset", e);
+                SkinShuffle.LOGGER.warn("Failed to download account skin for default preset, falling back to its URL", e);
+                preset.setSkin(urlSkin);
             }
+            client.execute(SkinPresetManager::savePresets);
         });
 
         return preset;
+    }
+
+    private static Skin defaultSkinFor(UUID profileId) {
+        PlayerSkin defaultSkin = DefaultPlayerSkin.get(profileId);
+        return new ResourceSkin(defaultSkin.body().texturePath(), defaultSkin.model() == PlayerModelType.SLIM ? "slim" : "classic");
     }
 
     public Skin getSkin() {

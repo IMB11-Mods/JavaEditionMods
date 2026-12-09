@@ -36,6 +36,7 @@ public class SkinPresetManager {
     private static Path PRESETS = SkinShuffle.DATA_DIR.resolve("presets.json");
     private static volatile SkinPreset chosenPreset = null;
     private static SkinPreset apiPreset = null;
+    private static boolean chosenPresetFromAccount = false;
     private static SkinShuffleAPI SKIN_SHUFFLE_API;
     private static CompletableFuture<Void> skinWork = CompletableFuture.completedFuture(null);
 
@@ -49,6 +50,7 @@ public class SkinPresetManager {
                 chosenPreset = loadedPresets.get(0);
             } else {
                 chosenPreset = SkinPreset.generateDefaultPreset();
+                chosenPresetFromAccount = true;
                 loadedPresets.add(chosenPreset);
             }
             savePresets();
@@ -104,6 +106,7 @@ public class SkinPresetManager {
     public static void setChosenPreset(SkinPreset preset, boolean ignoreMatch) {
         if (chosenPreset == preset && !ignoreMatch) return;
         chosenPreset = preset;
+        chosenPresetFromAccount = false;
         savePresets();
         apply();
     }
@@ -112,6 +115,7 @@ public class SkinPresetManager {
         JsonObject presetFile = new JsonObject();
         presetFile.addProperty("chosenPreset", loadedPresets.indexOf(chosenPreset));
         presetFile.addProperty("apiPreset", apiPreset == null ? -1 : loadedPresets.indexOf(apiPreset));
+        presetFile.addProperty("chosenPresetFromAccount", chosenPresetFromAccount);
 
         JsonArray array = new JsonArray();
         for (SkinPreset loadedPreset : loadedPresets) {
@@ -156,6 +160,7 @@ public class SkinPresetManager {
         if (!Files.exists(PRESETS)) {
             if (chosenPreset == null) {
                 chosenPreset = SkinPreset.generateDefaultPreset();
+                chosenPresetFromAccount = true;
                 apiPreset = chosenPreset;
                 loadedPresets.add(chosenPreset);
             }
@@ -172,6 +177,7 @@ public class SkinPresetManager {
             JsonObject presetFile = GSON.fromJson(jsonString, JsonObject.class);
             int chosenPresetIndex = presetFile.get("chosenPreset").getAsInt();
             int apiPresetIndex = presetFile.has("apiPreset") ? presetFile.get("apiPreset").getAsInt() : -1;
+            chosenPresetFromAccount = presetFile.has("chosenPresetFromAccount") && presetFile.get("chosenPresetFromAccount").getAsBoolean();
 
             JsonArray array = presetFile.get("loadedPresets").getAsJsonArray();
             for (JsonElement jsonElement : array) {
@@ -190,6 +196,7 @@ public class SkinPresetManager {
             SkinShuffle.LOGGER.error("Failed to load presets, resetting!");
             if (chosenPreset == null) {
                 chosenPreset = SkinPreset.generateDefaultPreset();
+                chosenPresetFromAccount = true;
                 apiPreset = chosenPreset;
                 loadedPresets.add(chosenPreset);
             }
@@ -250,6 +257,7 @@ public class SkinPresetManager {
         loadedPresets.remove(skinPreset);
         if (chosenPreset == skinPreset && !loadedPresets.isEmpty()) {
             chosenPreset = loadedPresets.getFirst();
+            chosenPresetFromAccount = false;
         }
         savePresets();
     }
@@ -285,6 +293,11 @@ public class SkinPresetManager {
     public static void apply() {
         Minecraft client = Minecraft.getInstance();
         SkinPreset preset = getChosenPreset();
+
+        if (chosenPresetFromAccount) {
+            SkinShuffle.LOGGER.info("Skipping skin preset application as the chosen preset was generated from the account's current skin.");
+            return;
+        }
 
         if (SkinShuffleConfig.get().disableAPIUpload) {
             SkinShuffle.LOGGER.info("Skipping skin preset application due to user preference.");
