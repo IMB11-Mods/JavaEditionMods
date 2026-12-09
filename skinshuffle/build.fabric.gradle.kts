@@ -18,6 +18,7 @@ dependencies {
     compileOnly(mcLibrary("entity-texture-features"))
     compileOnly(mcLibrary("fancymenu-fabric"))
     compileOnly(mcLibrary("entity-model-features-fabric"))
+    compileOnly(mcLibrary("waveycapes-fabric"))
 
     implementation(variantOf(libs.unirest) { classifier("standalone") })
     include(variantOf(libs.unirest) { classifier("standalone") })
