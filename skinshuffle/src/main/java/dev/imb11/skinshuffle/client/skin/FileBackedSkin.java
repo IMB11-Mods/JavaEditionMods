@@ -36,7 +36,11 @@ public abstract class FileBackedSkin extends BackedSkin {
     @Override
     protected @Nullable AbstractTexture loadTexture(Runnable completionCallback) {
         try (var inputStream = Files.newInputStream(getFile())) {
-            var image = SkinTextureSafetyUtil.processTexture(NativeImage.read(inputStream));
+            //? if >=26.3 {
+            /*var image = SkinTextureSafetyUtil.processTexture(NativeImage.read(inputStream));
+            *///?} else {
+            var image = SkinTextureSafetyUtil.processTexture(NativeImage.read(NativeImage.Format.RGBA, inputStream));
+            //?}
 
             if (image == null) throw new RuntimeException("Texture is null!");
 

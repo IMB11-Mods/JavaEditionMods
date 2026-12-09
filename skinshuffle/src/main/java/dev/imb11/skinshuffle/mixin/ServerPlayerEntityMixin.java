@@ -36,7 +36,8 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Optional;
+//? if >=26.3
+/*import java.util.Optional;*/
 
 
 /**
@@ -108,7 +109,11 @@ public abstract class ServerPlayerEntityMixin extends Player implements SkinShuf
                             level.dimension(),
                             BiomeManager.obfuscateSeed(level.getSeed()),
                             this.gameMode.getGameModeForPlayer(),
-							Optional.ofNullable(this.gameMode.getPreviousGameModeForPlayer()),
+                            //? if >=26.3 {
+                            /*Optional.ofNullable(this.gameMode.getPreviousGameModeForPlayer()),
+                            *///?} else {
+                            this.gameMode.getPreviousGameModeForPlayer(),
+                            //?}
                             level.isDebug(),
                             level.isFlat(),
                             this.getLastDeathLocation(),

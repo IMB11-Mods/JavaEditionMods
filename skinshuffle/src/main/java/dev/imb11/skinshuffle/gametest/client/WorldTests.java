@@ -92,7 +92,11 @@ class WorldTests {
         SkinPreset target = unchosenPreset(context);
         context.runOnClient(client -> {
             target.setKeybindId(1);
-            KeybindManager.presetKeybindings[0].setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F9));
+            //? if >=26.3 {
+            /*KeybindManager.presetKeybindings[0].setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F9));
+            *///?} else {
+            KeybindManager.presetKeybindings[0].setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_F9));
+            //?}
             KeyMapping.resetMapping();
         });
 

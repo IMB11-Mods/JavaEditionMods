@@ -11,7 +11,8 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+//? if >=26.3
+/*import net.minecraft.world.level.Level;*/
 import net.minecraft.world.level.block.Rotation;
 
 import java.util.List;
@@ -36,7 +37,11 @@ public class SkinShuffleGameTests {
     public static void registerInstances(BiFunction<ResourceKey<TestEnvironmentDefinition<?>>, TestEnvironmentDefinition<?>, Holder<TestEnvironmentDefinition<?>>> environments, BiConsumer<Identifier, GameTestInstance> instances) {
         Holder<TestEnvironmentDefinition<?>> environment = environments.apply(ENVIRONMENT, new TestEnvironmentDefinition.AllOf(List.of()));
         all().forEach(test -> {
-            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, Level.OVERWORLD, PLATFORM, MAX_TICKS, 0, true, Rotation.NONE, false, 1, 1, true, PADDING);
+            //? if >=26.3 {
+            /*TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, Level.OVERWORLD, PLATFORM, MAX_TICKS, 0, true, Rotation.NONE, false, 1, 1, true, PADDING);
+            *///?} else {
+            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment, PLATFORM, MAX_TICKS, 0, true, Rotation.NONE, false, 1, 1, true, PADDING);
+            //?}
             instances.accept(test.id(), new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, test.id()), data));
         });
     }

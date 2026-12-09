@@ -13,7 +13,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.URI;
+//? if >=26.3
+/*import java.net.URI;*/
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +47,11 @@ public class WelcomeGuideScreen extends Screen {
                 button -> this.minecraft.gui.setScreen(
                         new ConfirmLinkScreen(
                                 ignored -> onClose(),
-                                URI.create("https://youtu.be/CNMASU7GQBs"),
+                                //? if >=26.3 {
+                                /*URI.create("https://youtu.be/CNMASU7GQBs"),
+                                *///?} else {
+                                "https://youtu.be/CNMASU7GQBs",
+                                //?}
                                 true
                         )
                 )

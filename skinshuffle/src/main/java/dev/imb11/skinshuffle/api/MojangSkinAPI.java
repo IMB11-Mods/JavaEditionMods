@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.minecraft.UserApiService;
-import com.mojang.authlib.services.MinecraftServicesUserApiService;
 import dev.imb11.skinshuffle.SkinShuffle;
 import dev.imb11.skinshuffle.api.data.SkinQueryResult;
 import dev.imb11.skinshuffle.mixin.accessor.MinecraftClientAccessor;
@@ -41,9 +40,9 @@ public class MojangSkinAPI {
             model = "classic";
         }
 
-        if (service instanceof MinecraftServicesUserApiService apiService) {
+        if (service instanceof YggdrasilUserApiServiceAccessor apiService) {
             try {
-                com.mojang.authlib.minecraft.client.MinecraftClient client = ((YggdrasilUserApiServiceAccessor) apiService).getMinecraftClient();
+                com.mojang.authlib.minecraft.client.MinecraftClient client = apiService.getMinecraftClient();
                 String token = ((MinecraftClientAuthAccessor) client).getAccessToken();
 
                 JsonObject obj = new JsonObject();

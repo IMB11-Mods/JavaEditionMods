@@ -1,8 +1,8 @@
 package dev.imb11.skinshuffle.util;
 
-import com.mojang.authlib.services.MinecraftServicesUserApiService;
 import dev.imb11.skinshuffle.client.config.SkinPresetManager;
 import dev.imb11.skinshuffle.mixin.accessor.MinecraftClientAccessor;
+import dev.imb11.skinshuffle.mixin.accessor.YggdrasilUserApiServiceAccessor;
 import dev.imb11.skinshuffle.networking.ClientSkinHandling;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.LevelResource;
 public class NetworkingUtil {
     public static boolean isLoggedIn() {
         Minecraft client = Minecraft.getInstance();
-        return ((MinecraftClientAccessor) client).getUserApiService() instanceof MinecraftServicesUserApiService;
+        return ((MinecraftClientAccessor) client).getUserApiService() instanceof YggdrasilUserApiServiceAccessor;
     }
 
     public static void handleReconnect(Minecraft client) {
