@@ -18,6 +18,7 @@
     "accessor.GameMenuScreenAccessor",
     "accessor.MinecraftClientAccessor",
     "accessor.ToastManagerAccessor",
+    "compat.EMFMathMixin",
     "screen.AccessibilityOnboardingScreenMixin",
     "screen.GameMenuScreenMixin",
     "screen.ScreenMixin",
