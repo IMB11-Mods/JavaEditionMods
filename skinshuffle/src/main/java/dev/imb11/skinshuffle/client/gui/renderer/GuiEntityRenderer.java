@@ -54,7 +54,9 @@ public class GuiEntityRenderer {
 
         GuiEntityRenderState state = new GuiEntityRenderState(renderState, entityPosition, baseRotation, null, x1, y1, x2, y2, (float) size, context.scissorStack.peek());
 
-        ((InstancedGuiEntityRenderState) (Object) state).setAlpha(alpha);
+        InstancedGuiEntityRenderState instanced = (InstancedGuiEntityRenderState) (Object) state;
+        instanced.setAlpha(alpha);
+        instanced.setPreviewSkin(skin);
 
         context.guiRenderState.addPicturesInPictureState(state);
         context.disableScissor();
