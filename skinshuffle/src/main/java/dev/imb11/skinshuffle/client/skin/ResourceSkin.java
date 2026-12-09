@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.SimpleTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 
@@ -83,10 +83,8 @@ public final class ResourceSkin implements Skin {
             throw new RuntimeException("Failed to save ResourceSkin to config.", e);
         }
         *///?} else {
-        try (var resource = new SimpleTexture(getTexture())) {
-            var resourceTex = resource.loadContents(resourceManager);
-            var image = resourceTex.image();
-            image.writeToFile(configSkin.getFile());
+        try (var contents = TextureContents.load(resourceManager, getTexture())) {
+            contents.image().writeToFile(configSkin.getFile());
         } catch (IOException e) {
             throw new RuntimeException("Failed to save ResourceSkin to config.", e);
         }

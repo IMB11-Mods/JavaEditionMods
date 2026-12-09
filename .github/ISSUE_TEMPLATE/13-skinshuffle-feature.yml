@@ -54,6 +54,7 @@ body:
       description: Select a version only if your request is specific to it.
       options:
         - "26.3"
+        - "26.4"
     validations:
       required: false
 

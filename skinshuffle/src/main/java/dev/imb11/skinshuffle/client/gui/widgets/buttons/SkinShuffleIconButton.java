@@ -22,8 +22,15 @@ public class SkinShuffleIconButton extends Button {
         this.setTooltip(Tooltip.create(message));
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        boolean hovered = graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && this.areCoordinatesInRectangle(graphics.mouseX(), graphics.mouseY());
+    *///?} else {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        boolean hovered = this.isHovered();
+    //?}
         this.extractDefaultSprite(graphics);
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
@@ -31,7 +38,7 @@ public class SkinShuffleIconButton extends Button {
                 this.getX() + this.getWidth() / 2 - (16 / 2),
                 this.getY() + this.getHeight() / 2 - (16 / 2),
                 0,
-                isHovered() ? 16 : 0,
+                hovered ? 16 : 0,
                 16,
                 16,
                 16,

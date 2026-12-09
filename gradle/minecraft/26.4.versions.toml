@@ -36,11 +36,12 @@ serene-seasons-neoforge = "QnvW5HPm"
 glitchcore-fabric = "kfFeDnrp"
 nightconfig = "3.6.7"
 glitchcore-neoforge = "pQgy3bfh"
-yumi-mc-foundation = "1.1.3+26.2"
+yumi-mc-foundation = "1.2.2+26.4"
 minecraftcapes-fabric = "eOAJoJwV"
 minecraftcapes-neoforge = "czDMZxdN"
 capes = "I89rLLKh"
-entity-texture-features = "VlvTT6sA"
+entity-texture-features-fabric = "qAMhn3ui"
+entity-texture-features-neoforge = "BFTDffFt"
 fancymenu-fabric = "qeRUHtnx"
 fancymenu-neoforge = "4YoHGjS8"
 entity-model-features-fabric = "3.3.16-fabric-26.4"
@@ -62,7 +63,8 @@ yumi-mc-foundation = { module = "dev.yumi.mc.core:yumi-mc-foundation", version.r
 minecraftcapes-fabric = { module = "maven.modrinth:minecraftcapes", version.ref = "minecraftcapes-fabric" }
 minecraftcapes-neoforge = { module = "maven.modrinth:minecraftcapes", version.ref = "minecraftcapes-neoforge" }
 capes = { module = "maven.modrinth:capes", version.ref = "capes" }
-entity-texture-features = { module = "maven.modrinth:entitytexturefeatures", version.ref = "entity-texture-features" }
+entity-texture-features-fabric = { module = "maven.modrinth:entitytexturefeatures", version.ref = "entity-texture-features-fabric" }
+entity-texture-features-neoforge = { module = "maven.modrinth:entitytexturefeatures", version.ref = "entity-texture-features-neoforge" }
 fancymenu-fabric = { module = "maven.modrinth:fancymenu", version.ref = "fancymenu-fabric" }
 fancymenu-neoforge = { module = "maven.modrinth:fancymenu", version.ref = "fancymenu-neoforge" }
 entity-model-features-fabric = { module = "maven.modrinth:entity-model-features", version.ref = "entity-model-features-fabric" }

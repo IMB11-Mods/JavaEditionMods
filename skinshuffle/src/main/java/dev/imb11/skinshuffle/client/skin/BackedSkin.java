@@ -5,7 +5,14 @@ import dev.imb11.skinshuffle.SkinShuffle;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import java.util.HashMap;
+import java.util.Map;
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
@@ -18,6 +25,22 @@ public abstract class BackedSkin implements Skin, AutoCloseable {
     // Keep track of how many instances exist for each texture id, so we can clean them up when they're no longer used
     // It should be fine to use the same map for all subclasses, since the texture ids will be unique anyway
     public static final Object2IntMap<Identifier> INSTANCE_COUNTS = new Object2IntOpenHashMap<>();
+    //? if >=26.4 {
+    /*private static final Map<Identifier, RegisteredTexture> TEXTURES = new HashMap<>();
+
+    private record RegisteredTexture(TextureResources resources, NativeImage image) implements AutoCloseable {
+        @Override
+        public void close() {
+            this.resources.close();
+            this.image.close();
+        }
+    }
+
+    public static @Nullable NativeImage getPixels(Identifier id) {
+        RegisteredTexture texture = TEXTURES.get(id);
+        return texture == null ? null : texture.image();
+    }
+    *///?}
 
     private volatile boolean fetching = false;
     private volatile boolean fetched = false;
@@ -32,6 +55,10 @@ public abstract class BackedSkin implements Skin, AutoCloseable {
         INSTANCE_COUNTS.compute(id, (k, v) -> v == null ? 0 : v - 1);
         if (INSTANCE_COUNTS.getInt(id) == 0) {
             Minecraft.getInstance().getTextureManager().release(id);
+            //? if >=26.4 {
+            /*RegisteredTexture texture = TEXTURES.remove(id);
+            if (texture != null) texture.close();
+            *///?}
             INSTANCE_COUNTS.removeInt(id);
         }
     }
@@ -63,7 +90,14 @@ public abstract class BackedSkin implements Skin, AutoCloseable {
                 }
 
                 try {
+                    //? if >=26.4 {
+                    /*TextureResources resources = TextureResources.from2dImage(() -> String.valueOf(Math.abs(uniqueness.hashCode())), image);
+                    textureManager.registerProvider(id, new ExternalTextureProvider(resources));
+                    RegisteredTexture old = TEXTURES.put(id, new RegisteredTexture(resources, image));
+                    if (old != null) old.close();
+                    *///?} else {
                     textureManager.register(id, new DynamicTexture(() -> String.valueOf(Math.abs(uniqueness.hashCode())), image));
+                    //?}
                     setTexture(id);
                 } catch (Exception e) {
                     SkinShuffle.LOGGER.warn("Failed to register skin texture", e);

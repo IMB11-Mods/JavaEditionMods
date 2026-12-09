@@ -11,6 +11,8 @@ import net.minecraft.network.chat.Component;
 public abstract class TabComponent extends GridLayoutTab {
     protected final Font textRenderer;
     protected final SkinPreset preset;
+    //? if >=26.4
+    /*private final Component title;*/
 
     /**
      * Constructor for a tab component.
@@ -20,7 +22,11 @@ public abstract class TabComponent extends GridLayoutTab {
      * @param preset       The skin preset being edited
      */
     public TabComponent(Component title, Font textRenderer, SkinPreset preset) {
+        //? if >=26.4 {
+        /*this.title = title;
+        *///?} else {
         super(title);
+        //?}
         this.textRenderer = textRenderer;
         this.preset = preset;
     }
@@ -33,4 +39,10 @@ public abstract class TabComponent extends GridLayoutTab {
      * @param sideMargins Side margins for positioning
      */
     public abstract void initialize(int width, int height, int sideMargins);
+
+    //? if >=26.4 {
+    /*public Component getTabTitle() {
+        return this.title;
+    }
+    *///?}
 }

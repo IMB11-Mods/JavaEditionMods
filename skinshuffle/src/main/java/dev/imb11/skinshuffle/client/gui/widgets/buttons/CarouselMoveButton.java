@@ -39,15 +39,22 @@ public class CarouselMoveButton extends AbstractWidget {
         }
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        boolean highlighted = this.isFocused() || graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && this.areCoordinatesInRectangle(graphics.mouseX(), graphics.mouseY());
+    *///?} else {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        boolean highlighted = this.isHoveredOrFocused();
+    //?}
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 ARROW_TEXTURES,
                 getX(),
                 getY(),
                 this.type.u,
-                (this.active ? (this.isHoveredOrFocused() ? this.type.height : 0) : this.type.height),
+                (this.active ? (highlighted ? this.type.height : 0) : this.type.height),
                 width,
                 height,
                 this.type.width,

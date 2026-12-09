@@ -37,14 +37,14 @@ public abstract class AbstractCardWidget<S extends CarouselScreen> extends Abstr
 
     public int getDeltaX(int x) {
         var deltaTime = (Blaze3D.getTime() - lastPositionTime) * 5;
-        deltaTime = Mth.clamp(deltaTime, 0, 1);
+        deltaTime = Math.clamp(deltaTime, 0, 1);
         deltaTime = Math.sin(deltaTime * Math.PI / 2);
         return (int) Mth.lerp(deltaTime, lastX, x);
     }
 
     public int getDeltaY(int y) {
         var deltaTime = (Blaze3D.getTime() - lastPositionTime) * 5;
-        deltaTime = Mth.clamp(deltaTime, 0, 1);
+        deltaTime = Math.clamp(deltaTime, 0, 1);
         deltaTime = Math.sin(deltaTime * Math.PI / 2);
         return (int) Mth.lerp(deltaTime, lastY, y);
     }
@@ -101,12 +101,27 @@ public abstract class AbstractCardWidget<S extends CarouselScreen> extends Abstr
         return this.height;
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        this.extractCard(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?} else {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        this.extractCard(graphics, mouseX, mouseY, delta);
+    }
+    //?}
+
+    protected void extractCard(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         this.layoutChildren();
         this.extractBackground(graphics, mouseX, mouseY, delta);
         for (AbstractWidget child : this.children) {
+            //? if >=26.4 {
+            /*child.extractRenderState(graphics);
+            *///?} else {
             child.extractRenderState(graphics, mouseX, mouseY, delta);
+            //?}
         }
     }
 

@@ -138,10 +138,16 @@ public class SkinSourceTabComponent extends TabComponent {
         }
 
         // Update visibility of input fields
-        textFieldWidget.setVisible(currentSourceType != SkinLoader.SourceType.UNCHANGED);
-        loadButton.visible = currentSourceType != SkinLoader.SourceType.UNCHANGED;
-        loadButton.active = currentSourceType != SkinLoader.SourceType.UNCHANGED && isValid;
-        skinModelButton.visible = currentSourceType != SkinLoader.SourceType.UNCHANGED;
+        boolean showInputs = currentSourceType != SkinLoader.SourceType.UNCHANGED;
+        textFieldWidget.setVisible(showInputs);
+        //? if >=26.4 {
+        /*loadButton.setVisible(showInputs);
+        skinModelButton.setVisible(showInputs);
+        *///?} else {
+        loadButton.visible = showInputs;
+        skinModelButton.visible = showInputs;
+        //?}
+        loadButton.active = showInputs && isValid;
 
         // Notify validation status change
         onValidationChanged.accept(isValid);

@@ -48,7 +48,7 @@ public abstract class PlayerEntityMixin extends Player implements SkinShuffleCli
                 if (CapesCompat.IS_INSTALLED) {
                     textures = CapesCompat.loadTextures(this.getGameProfile(), textures);
                 } else if (MinecraftCapesCompat.IS_INSTALLED) {
-                    textures = MinecraftCapesCompat.loadTextures(uuid, textures);
+                    textures = MinecraftCapesCompat.loadTextures(this.getGameProfile(), textures);
                 }
 
                 if (currentPreset.getSkin().isLoading()) {

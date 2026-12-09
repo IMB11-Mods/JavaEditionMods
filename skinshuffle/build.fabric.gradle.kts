@@ -15,7 +15,7 @@ dependencies {
 
     compileOnly(mcLibrary("minecraftcapes-fabric"))
     compileOnly(mcLibrary("capes"))
-    compileOnly(mcLibrary("entity-texture-features"))
+    compileOnly(mcLibrary("entity-texture-features-fabric"))
     compileOnly(mcLibrary("fancymenu-fabric"))
     compileOnly(mcLibrary("entity-model-features-fabric"))
     compileOnly(mcLibrary("waveycapes-fabric"))
@@ -40,5 +40,21 @@ if (providers.gradleProperty("gametest").isPresent) {
         } else {
             programArg("--offlineDeveloperMode")
         }
+    }
+}
+
+val legacyPauseScreenAccessor = stonecutter.eval(stonecutter.current.version, "<26.4")
+tasks.processResources {
+    inputs.property("legacyPauseScreenAccessor", legacyPauseScreenAccessor)
+    filesMatching("SkinShuffle.mixins.json") {
+        filter { line -> if (!legacyPauseScreenAccessor && line.trim() == "\"accessor.GameMenuScreenAccessor\",") "" else line }
+    }
+}
+
+stonecutter {
+    replacements.string {
+        direction = stonecutter.eval(stonecutter.current.version, ">=26.4")
+        replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.gui.GuiPipeline")
+        replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
     }
 }

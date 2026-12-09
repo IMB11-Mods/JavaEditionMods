@@ -13,7 +13,7 @@ dependencies {
     jarJar(mcLibrary("yumi-mc-foundation"))
 
     compileOnly(mcLibrary("minecraftcapes-neoforge"))
-    compileOnly(mcLibrary("entity-texture-features"))
+    compileOnly(mcLibrary("entity-texture-features-neoforge"))
     compileOnly(mcLibrary("fancymenu-neoforge"))
     compileOnly(mcLibrary("entity-model-features-neoforge"))
     compileOnly(mcLibrary("waveycapes-neoforge"))
@@ -28,4 +28,20 @@ dependencies {
     jarJar(libs.metadata.extractor)
 
     runtimeOnly(libs.devauth.neoforge)
+}
+
+val legacyPauseScreenAccessor = stonecutter.eval(stonecutter.current.version, "<26.4")
+tasks.processResources {
+    inputs.property("legacyPauseScreenAccessor", legacyPauseScreenAccessor)
+    filesMatching("SkinShuffle.mixins.json") {
+        filter { line -> if (!legacyPauseScreenAccessor && line.trim() == "\"accessor.GameMenuScreenAccessor\",") "" else line }
+    }
+}
+
+stonecutter {
+    replacements.string {
+        direction = stonecutter.eval(stonecutter.current.version, ">=26.4")
+        replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.gui.GuiPipeline")
+        replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+    }
 }
