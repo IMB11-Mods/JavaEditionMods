@@ -68,12 +68,10 @@ public class SkinCustomizationTabComponent extends TabComponent {
         // Sort the IDs for nicer display
         availableKeybindIds.sort(Integer::compare);
 
-        // Find the starting index for the current keybind ID
-        int currentIndex = availableKeybindIds.indexOf(preset.getKeybindId());
-        if (currentIndex < 0) currentIndex = 0; // Fallback to "None" if not found
+        int currentKeybindId = availableKeybindIds.contains(preset.getKeybindId()) ? preset.getKeybindId() : -1;
 
         // Create the cycling button
-        var keybindIdButton = CycleButton.builder(this::formatKeybindIdText, (Supplier<Integer>) ()->-1).withValues(availableKeybindIds).create(0, 0, 256, 20, Component.translatable("skinshuffle.edit.customize.keybind_id_prefix"), (button, value) -> {  // on value change
+        var keybindIdButton = CycleButton.builder(this::formatKeybindIdText, (Supplier<Integer>) () -> currentKeybindId).withValues(availableKeybindIds).create(0, 0, 256, 20, Component.translatable("skinshuffle.edit.customize.keybind_id_prefix"), (button, value) -> {  // on value change
             preset.setKeybindId(value);
         });
         gridAdder.addChild(keybindIdButton);
