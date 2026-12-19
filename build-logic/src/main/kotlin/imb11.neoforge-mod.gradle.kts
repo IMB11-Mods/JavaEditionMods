@@ -27,7 +27,7 @@ neoForge {
         }
         register("client") {
             client()
-            gameDirectory.set(rootProject.layout.projectDirectory.dir("run/${metadata.id}/$minecraftVersion/neoforge/client"))
+            gameDirectory.set(rootProject.layout.projectDirectory.dir("run/${metadata.id}/$minecraftVersion/neoforge/client$compatRunSuffix"))
             if (providers.gradleProperty("with_iris").isPresent || providers.gradleProperty("with_sodium").isPresent) {
                 systemProperty("neoforge.disableGlValidation", "true")
                 systemProperty("neoforge.disableBlaze3DValidation", "true")
@@ -49,8 +49,10 @@ neoForge {
     }
 }
 
+addCompatRuntime("runtimeOnly")
+
 tasks.named("prepareClientRun") {
-    val clientConfig = rootProject.file("run/${metadata.id}/$minecraftVersion/neoforge/client/config/neoforge-client.toml")
+    val clientConfig = rootProject.file("run/${metadata.id}/$minecraftVersion/neoforge/client$compatRunSuffix/config/neoforge-client.toml")
     doLast {
         clientConfig.parentFile.mkdirs()
         val text = if (clientConfig.exists()) clientConfig.readText() else ""

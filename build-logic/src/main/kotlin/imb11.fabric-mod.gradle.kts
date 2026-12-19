@@ -14,6 +14,8 @@ dependencies {
     implementation(mcLibrary("fabric-api"))
 }
 
+addCompatRuntime("localRuntime")
+
 loom {
     mods {
         register(metadata.id) {
@@ -28,7 +30,7 @@ loom {
             isIdeConfigGenerated = true
             configName = "${metadata.required("mod.name")} - $targetMinecraftVersion - Fabric - ${name.replaceFirstChar { it.titlecase() }}"
             ideConfigFolder.set(metadata.required("mod.name"))
-            runDir(rootProject.file("run/${metadata.id}/$targetMinecraftVersion/fabric/$name").relativeTo(project.projectDir).invariantSeparatorsPath)
+            runDir(rootProject.file("run/${metadata.id}/$targetMinecraftVersion/fabric/$name$compatRunSuffix").relativeTo(project.projectDir).invariantSeparatorsPath)
         }
     }
 }
