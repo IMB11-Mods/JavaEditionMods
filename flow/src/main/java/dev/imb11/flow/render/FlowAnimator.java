@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 import org.joml.Matrix3x2fc;
 
@@ -34,6 +35,7 @@ public final class FlowAnimator {
     private static long start;
     private static boolean finishing;
     private static @Nullable Matrix3x2fc pictureOffset;
+    private static @Nullable Matrix3x2fc unshifted;
 
     public static boolean isAnimating() {
         return screen != null;
@@ -55,6 +57,10 @@ public final class FlowAnimator {
         if (screen == null) return -1f;
         float durationMs = 1000f * (closing ? FlowConfig.get().easeOutDuration : FlowConfig.get().easeInDuration);
         return Math.clamp((clock.getAsLong() - start) / Math.max(1f, durationMs), 0f, 1f);
+    }
+
+    public static float fade() {
+        return screen == null ? 1f : Math.clamp(easing().eval(position()), 0f, 1f);
     }
 
     public static void excludeScreen(Class<?> screenClass) {
@@ -115,7 +121,7 @@ public final class FlowAnimator {
         if (!ownsBackground(target) || FlowConfig.get().disableBgTint) return;
 
         Color tint = FlowConfig.get().bgColorTint;
-        float fade = isAnimating(target) ? Math.clamp(easing().eval(position()), 0f, 1f) : 1f;
+        float fade = isAnimating(target) ? fade() : 1f;
         int alpha = Math.round(tint.getAlpha() * fade);
         if (alpha > 0) {
             graphics.fill(0, 0, target.width, target.height, (alpha << 24) | (tint.getRGB() & 0xFFFFFF));
@@ -129,6 +135,7 @@ public final class FlowAnimator {
                 .apply(offset);
         PICTURE_OFFSETS.clear();
         pictureOffset = offset;
+        unshifted = new Matrix3x2f(pose);
         pose.pushMatrix();
         pose.mul(offset);
     }
@@ -136,6 +143,15 @@ public final class FlowAnimator {
     public static void popOffset(Matrix3x2fStack pose) {
         pose.popMatrix();
         pictureOffset = null;
+        unshifted = null;
+    }
+
+    public static void removeOffset(Matrix3x2fStack pose) {
+        if (unshifted != null) pose.set(unshifted);
+    }
+
+    public static void reapplyOffset(Matrix3x2fStack pose) {
+        if (pictureOffset != null) pose.mul(pictureOffset);
     }
 
     public static void trackPicture(PictureInPictureRenderState state) {

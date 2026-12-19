@@ -20,7 +20,8 @@
       "dev.imb11.flow.loaders.fabric.FlowClientFabric"
     ],
     "fabric-client-gametest": [
-      "dev.imb11.flow.gametest.client.FlowClientGameTests"
+      "dev.imb11.flow.gametest.client.FlowClientGameTests",
+      "dev.imb11.flow.gametest.client.FlowCompatGameTests"
     ],
     "modmenu": [
       "dev.imb11.flow.compat.ModMenuCompat"

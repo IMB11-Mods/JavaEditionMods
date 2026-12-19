@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,7 +20,11 @@ public abstract class AbstractContainerScreenMixin extends Screen {
     @Override
     public void extractTransparentBackground(GuiGraphicsExtractor graphics) {
         if (FlowAnimator.ownsBackground(this)) return;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        FlowAnimator.removeOffset(pose);
         super.extractTransparentBackground(graphics);
+        pose.popMatrix();
     }
 
     @Inject(method = {"mouseClicked", "mouseReleased", "mouseDragged", "keyPressed"}, at = @At("HEAD"), cancellable = true)
@@ -29,8 +34,6 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         }
     }
 
-    // 26.4 clicks the keyboard-selected slot on key release; skip that while closing and report
-    // the release as unhandled so it still reaches KeyboardHandler.
     //? if >=26.4 {
     /*@Inject(method = "keyReleased", at = @At("HEAD"), cancellable = true)
     private void flow$passKeyReleaseWhileClosing(CallbackInfoReturnable<Boolean> cir) {

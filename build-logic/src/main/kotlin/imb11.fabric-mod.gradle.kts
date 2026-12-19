@@ -14,6 +14,7 @@ dependencies {
     implementation(mcLibrary("fabric-api"))
 }
 
+addCompatCompileOnly()
 addCompatRuntime("localRuntime")
 
 loom {

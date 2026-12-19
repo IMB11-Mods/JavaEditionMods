@@ -5,6 +5,7 @@ import org.gradle.api.artifacts.MinimalExternalModuleDependency
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.SourceSetContainer
 
 val Project.minecraftVersion: String
     get() = name.substringBeforeLast('-')
@@ -29,28 +30,52 @@ val Project.compatAliases: List<String>
 val Project.compatRunSuffix: String
     get() = compatAliases.joinToString("") { "+$it" }
 
-fun Project.addCompatRuntime(configuration: String) {
+private fun Project.resolveCompat(alias: String): Pair<List<Provider<MinimalExternalModuleDependency>>, String?> {
     val loader = name.substringAfterLast('-')
-    val metadata = modMetadata
+    val libraries = mutableListOf<Provider<MinimalExternalModuleDependency>>()
+    for (entry in modMetadata.list("compat.$alias") + modMetadata.list("compat.$alias.$loader")) {
+        val library = minecraftCatalog.findLibrary("$entry-$loader").or { minecraftCatalog.findLibrary(entry) }
+        if (library.isEmpty) {
+            return libraries to "Compat id '$alias' needs '$entry', which is not in the Minecraft $minecraftVersion catalog"
+        }
+        if (library.get().get().versionConstraint.requiredVersion == "WIP") {
+            return libraries to "Compat id '$alias' is WIP for Minecraft $minecraftVersion $loader: '$entry' has no build yet"
+        }
+        libraries += library.get()
+    }
+    return libraries to null
+}
+
+private fun Project.addNonTransitive(configuration: String, libraries: List<Provider<MinimalExternalModuleDependency>>) {
+    libraries.forEach {
+        dependencies.addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(configuration, it) {
+            isTransitive = false
+        }
+    }
+}
+
+fun Project.addCompatCompileOnly() {
+    val sources = extensions.getByType(SourceSetContainer::class.java).getByName("main").java
+    for (alias in knownCompatAliases) {
+        val (libraries, problem) = resolveCompat(alias)
+        if (problem == null) {
+            addNonTransitive("compileOnly", libraries)
+        } else {
+            sources.exclude("**/compat/$alias/**")
+        }
+    }
+}
+
+fun Project.addCompatRuntime(configuration: String) {
     val known = knownCompatAliases
     val problems = mutableListOf<String>()
     val libraries = mutableListOf<Provider<MinimalExternalModuleDependency>>()
     for (alias in compatAliases) {
         if (alias !in known) {
-            throw GradleException("Unknown compat id '$alias' for ${metadata.id}. Known: ${known.joinToString()}")
+            throw GradleException("Unknown compat id '$alias' for ${modMetadata.id}. Known: ${known.joinToString()}")
         }
-        for (entry in metadata.list("compat.$alias") + metadata.list("compat.$alias.$loader")) {
-            val library = minecraftCatalog.findLibrary("$entry-$loader").or { minecraftCatalog.findLibrary(entry) }
-            if (library.isEmpty) {
-                problems += "Compat id '$alias' needs '$entry', which is not in the Minecraft $minecraftVersion catalog"
-                break
-            } else if (library.get().get().versionConstraint.requiredVersion == "WIP") {
-                problems += "Compat id '$alias' is WIP for Minecraft $minecraftVersion $loader: '$entry' has no build yet"
-                break
-            } else {
-                libraries += library.get()
-            }
-        }
+        val (resolved, problem) = resolveCompat(alias)
+        if (problem == null) libraries += resolved else problems += problem
     }
     if (problems.isNotEmpty()) {
         val project = this
@@ -61,9 +86,5 @@ fun Project.addCompatRuntime(configuration: String) {
         }
         return
     }
-    libraries.forEach {
-        dependencies.addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(configuration, it) {
-            isTransitive = false
-        }
-    }
+    addNonTransitive(configuration, libraries)
 }

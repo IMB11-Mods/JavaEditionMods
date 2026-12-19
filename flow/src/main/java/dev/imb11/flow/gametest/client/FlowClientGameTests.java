@@ -2,6 +2,7 @@
 package dev.imb11.flow.gametest.client;
 
 import dev.imb11.flow.api.FlowAPI;
+import dev.imb11.flow.compat.FlowCompat;
 import dev.imb11.flow.config.FlowConfig;
 import dev.imb11.flow.gametest.client.FlowTestSupport.CountingInventoryScreen;
 import dev.imb11.flow.gametest.client.FlowTestSupport.Shot;
@@ -42,6 +43,8 @@ import static dev.imb11.flow.gametest.client.FlowTestSupport.shot;
 public class FlowClientGameTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (FlowCompat.MOD_IDS.keySet().stream().anyMatch(FlowCompat::isLoaded)) return;
+
         FlowTestSupport.installClock();
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getServer().runCommand("gamemode survival @a");
@@ -86,7 +89,7 @@ public class FlowClientGameTests implements FabricClientGameTest {
         CountingInventoryScreen screen = context.computeOnClient(client -> (CountingInventoryScreen) client.gui.screen());
         close(context);
 
-        check(context.computeOnClient(client -> client.gui.screen() == screen && FlowAPI.isClosing()), "screen not kept while closing");
+        check(context.computeOnClient(client -> client.gui.screen() == screen && FlowAPI.isClosing()), "screen dropped while closing");
         shot(context, "close-0").expectPanel(0, true);
 
         advance(context, DURATION_MS / 2);
@@ -96,8 +99,8 @@ public class FlowClientGameTests implements FabricClientGameTest {
         half.expectPlayerModel(half.guiHeight / 2);
 
         settle(context);
-        check(context.computeOnClient(client -> client.gui.screen() == null && !FlowAPI.isAnimating()), "screen still open after the close");
-        check(screen.removedCount == 1, "removed() called " + screen.removedCount + " times");
+        check(context.computeOnClient(client -> client.gui.screen() == null && !FlowAPI.isAnimating()), "still open!");
+        check(screen.removedCount == 1, "removed() x" + screen.removedCount);
         shot(context, "close-done");
     }
 
@@ -108,8 +111,8 @@ public class FlowClientGameTests implements FabricClientGameTest {
 
         CountingInventoryScreen second = open(context);
         shot(context, "cross-inventory-0").expectPanel(0, true);
-        check(first.removedCount == 1, "first screen removed " + first.removedCount + " times");
-        check(context.computeOnClient(client -> client.gui.screen() == second), "second screen not current");
+        check(first.removedCount == 1, "first removed() x" + first.removedCount);
+        check(context.computeOnClient(client -> client.gui.screen() == second), "second not current");
         closeNow(context);
     }
 
@@ -127,7 +130,7 @@ public class FlowClientGameTests implements FabricClientGameTest {
         open(context);
         shot(context, "disabled-screen-0").expectPanel(0, true);
         close(context);
-        check(context.computeOnClient(client -> client.gui.screen() == null), "disabled screen animated out");
+        check(context.computeOnClient(client -> client.gui.screen() == null), "disabled screen animated");
     }
 
     private static void clickWhileClosing(ClientGameTestContext context, TestServerContext server) {
@@ -142,11 +145,11 @@ public class FlowClientGameTests implements FabricClientGameTest {
 
         clickPanel(context, 16, 150); // first hotbar slot
         shot(context, "click-while-closing");
-        check(screen.getMenu().getCarried().isEmpty(), "click while closing picked up " + screen.getMenu().getCarried());
-        check(context.computeOnClient(client -> client.player.getInventory().getItem(0).is(Items.DIAMOND)), "diamond left its slot");
+        check(screen.getMenu().getCarried().isEmpty(), "picked up " + screen.getMenu().getCarried());
+        check(context.computeOnClient(client -> client.player.getInventory().getItem(0).is(Items.DIAMOND)), "diamond left slot");
 
         settle(context);
-        check(context.computeOnClient(client -> client.gui.screen() == null), "screen still open after the close");
+        check(context.computeOnClient(client -> client.gui.screen() == null), "still open!");
     }
 
     private static void openDuringClose(ClientGameTestContext context) {
@@ -161,8 +164,8 @@ public class FlowClientGameTests implements FabricClientGameTest {
             client.gui.setScreen(screen);
             return screen;
         });
-        check(context.computeOnClient(client -> client.gui.screen() == next && !FlowAPI.isAnimating()), "close still running after another screen opened");
-        check(closingScreen.removedCount == 1, "closing screen removed " + closingScreen.removedCount + " times");
+        check(context.computeOnClient(client -> client.gui.screen() == next && !FlowAPI.isAnimating()), "close still running!");
+        check(closingScreen.removedCount == 1, "closing removed() x" + closingScreen.removedCount);
         shot(context, "open-during-close");
 
         context.runOnClient(client -> client.gui.setScreen(null));
@@ -180,11 +183,13 @@ public class FlowClientGameTests implements FabricClientGameTest {
         context.waitFor(client -> !client.player.hasInfiniteMaterials());
 
         for (MenuType<?> menu : BuiltInRegistries.MENU) {
+            if (!BuiltInRegistries.MENU.getKey(menu).getNamespace().equals("minecraft")) continue;
             String id = BuiltInRegistries.MENU.getKey(menu).toString();
             checkScreen(context, tested, id, () -> context.runOnClient(client -> MenuScreens.create(menu, client, 1, Component.literal(id))));
         }
 
         List<EntityType<?>> vehicles = server.computeOnServer(s -> BuiltInRegistries.ENTITY_TYPE.stream()
+                .filter(type -> EntityType.getKey(type).getNamespace().equals("minecraft"))
                 .filter(type -> type.create(s.overworld(), EntitySpawnReason.COMMAND) instanceof HasCustomInventoryScreen)
                 .toList());
         for (EntityType<?> type : vehicles) {
@@ -202,7 +207,7 @@ public class FlowClientGameTests implements FabricClientGameTest {
         try {
             context.waitFor(client -> client.gui.screen() != null);
         } catch (AssertionError e) {
-            throw new AssertionError(source + " opened no screen", e);
+            throw new AssertionError(source + ": no screen", e);
         }
         context.getInput().setCursorPos(0, 0);
 
@@ -212,7 +217,7 @@ public class FlowClientGameTests implements FabricClientGameTest {
             return;
         }
         if (!AbstractContainerScreen.class.isAssignableFrom(type)) {
-            check(!context.computeOnClient(client -> FlowAPI.isAnimating()), source + ": animated a screen that isn't a container");
+            check(!context.computeOnClient(client -> FlowAPI.isAnimating()), source + ": non-container animated");
             closeNow(context);
             return;
         }
@@ -231,7 +236,7 @@ public class FlowClientGameTests implements FabricClientGameTest {
         advance(context, DURATION_MS / 2);
         shot(context, name + "-close-50").expectSlidDown(rest, 0.5);
         settle(context);
-        check(context.computeOnClient(client -> client.gui.screen() == null), source + ": screen still open after the close");
+        check(context.computeOnClient(client -> client.gui.screen() == null), source + ": still open!");
     }
 
     private static int spawnTamed(MinecraftServer server, EntityType<?> type) {
@@ -251,7 +256,7 @@ public class FlowClientGameTests implements FabricClientGameTest {
     private static void closeNow(ClientGameTestContext context) {
         close(context);
         settle(context);
-        check(context.computeOnClient(client -> client.gui.screen() == null), "screen still open after the close");
+        check(context.computeOnClient(client -> client.gui.screen() == null), "still open!");
     }
 }
 //?}

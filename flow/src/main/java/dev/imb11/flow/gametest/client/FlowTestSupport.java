@@ -19,6 +19,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public final class FlowTestSupport {
     public static final int DURATION_MS = 1000;
@@ -64,7 +65,7 @@ public final class FlowTestSupport {
         if (!context.computeOnClient(client -> client.gui.hud.isHidden())) {
             context.getInput().pressKey(InputConstants.KEY_F1);
         }
-        check(context.computeOnClient(client -> client.gui.hud.isHidden()), "HUD still showing");
+        check(context.computeOnClient(client -> client.gui.hud.isHidden()), "HUD visible");
     }
 
     public static CountingInventoryScreen open(ClientGameTestContext context) {
@@ -80,6 +81,12 @@ public final class FlowTestSupport {
     }
 
     public static void clickPanel(ClientGameTestContext context, int panelX, int panelY) {
+        hoverPanel(context, panelX, panelY);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTick();
+    }
+
+    public static void hoverPanel(ClientGameTestContext context, int panelX, int panelY) {
         double[] cursor = context.computeOnClient(client -> {
             Window window = client.getWindow();
             double scale = (double) window.getScreenWidth() / window.getGuiScaledWidth();
@@ -89,8 +96,6 @@ public final class FlowTestSupport {
             };
         });
         context.getInput().setCursorPos(cursor[0], cursor[1]);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTick();
     }
 
     public static Shot shot(ClientGameTestContext context, String name) {
@@ -130,11 +135,11 @@ public final class FlowTestSupport {
         }
 
         public void expectPanel(int offsetY, boolean present) {
-            expect(panelLeft + 166, panelTop + 12 + offsetY, 0xC6C6C6, present, "panel " + offsetY + " below rest");
+            expect(panelLeft + 166, panelTop + 12 + offsetY, 0xC6C6C6, present, "panel +" + offsetY);
         }
 
         public void expectPlayerModel(int offsetY) {
-            expect(panelLeft + 50, panelTop + 40 + offsetY, 0x000000, false, "player model " + offsetY + " below rest");
+            expect(panelLeft + 50, panelTop + 40 + offsetY, 0x000000, false, "player model +" + offsetY);
         }
 
         public void expectCornerTinted(boolean tinted) {
@@ -151,9 +156,61 @@ public final class FlowTestSupport {
                 compared++;
                 if (near(pixels[i + shift], rest.pixels[i])) matched++;
             }
-            check(drawn > pixels.length / 20, rest.name + ": the screen drew almost nothing");
-            check(compared > drawn / 4, name + ": too little of the screen is visible to compare");
-            check(matched >= compared * 0.95, String.format("%s: only %.1f%% of the screen sits where it should", name, 100.0 * matched / compared));
+            check(drawn > pixels.length / 20, rest.name + ": drew nothing");
+            check(compared > drawn / 4, name + ": too little visible");
+            check(matched >= compared * 0.95, String.format("%s: %.1f%% in place", name, 100.0 * matched / compared));
+        }
+
+        public boolean[] differences(Shot other) {
+            boolean[] mask = new boolean[pixels.length];
+            for (int i = 0; i < pixels.length; i++) {
+                mask[i] = !near(pixels[i], other.pixels[i]);
+            }
+            return mask;
+        }
+
+        public double matching(Shot other, boolean[] mask) {
+            int total = 0, matched = 0;
+            for (int i = 0; i < pixels.length; i++) {
+                if (!mask[i]) continue;
+                total++;
+                if (near(pixels[i], other.pixels[i])) matched++;
+            }
+            return total == 0 ? 1 : (double) matched / total;
+        }
+
+        public void expectSame(Shot other) {
+            boolean[] all = new boolean[pixels.length];
+            Arrays.fill(all, true);
+            double matched = matching(other, all);
+            check(matched >= 0.98, String.format("%s: %.1f%% match %s", name, 100 * matched, other.name));
+        }
+
+        public void expectSameTop(Shot other, double fraction) {
+            int end = (int) (pixels.length / width * fraction) * width, matched = 0;
+            for (int i = 0; i < end; i++) {
+                if (near(pixels[i], other.pixels[i])) matched++;
+            }
+            check(matched >= end * 0.98, String.format("%s: background %.1f%% match %s", name, 100.0 * matched / end, other.name));
+        }
+
+        public void expectShows(Shot vanilla, Shot background) {
+            int tile = 16, columns = (width + tile - 1) / tile, rows = (pixels.length / width + tile - 1) / tile;
+            int[] content = new int[columns * rows], shown = new int[columns * rows];
+            for (int i = 0; i < pixels.length; i++) {
+                if (near(vanilla.pixels[i], background.pixels[i])) continue;
+                int cell = (i / width / tile) * columns + (i % width) / tile;
+                content[cell]++;
+                if (!near(pixels[i], TINT)) shown[cell]++;
+            }
+            int drawn = 0;
+            for (int cell = 0; cell < content.length; cell++) {
+                if (content[cell] < tile * tile / 4) continue;
+                drawn++;
+                int x = cell % columns * tile, y = cell / columns * tile;
+                check(shown[cell] >= content[cell] / 2, String.format("%s: missing %s at (%d, %d)", name, vanilla.name, x, y));
+            }
+            check(drawn > 0, vanilla.name + ": drew nothing");
         }
 
         public void expectNothingFrom(Shot rest) {
@@ -163,12 +220,12 @@ public final class FlowTestSupport {
                 drawn++;
                 if (near(pixels[i], rest.pixels[i])) matched++;
             }
-            check(matched <= drawn * 0.1, String.format("%s: %.1f%% of the screen is already drawn", name, 100.0 * matched / drawn));
+            check(matched <= drawn * 0.1, String.format("%s: %.1f%% drawn early", name, 100.0 * matched / drawn));
         }
 
         private void expect(int guiX, int guiY, int colour, boolean equal, String what) {
             int actual = pixels[(int) ((guiY + 0.5) * scale) * width + (int) ((guiX + 0.5) * scale)] & 0xFFFFFF;
-            check(near(actual, colour) == equal, String.format("%s: %s is #%06X, expected %s#%06X", name, what, actual, equal ? "" : "not ", colour));
+            check(near(actual, colour) == equal, String.format("%s: %s #%06X, want %s#%06X", name, what, actual, equal ? "" : "not ", colour));
         }
 
         private static boolean near(int a, int b) {

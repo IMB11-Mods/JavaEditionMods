@@ -49,6 +49,7 @@ neoForge {
     }
 }
 
+addCompatCompileOnly()
 addCompatRuntime("runtimeOnly")
 
 tasks.named("prepareClientRun") {
