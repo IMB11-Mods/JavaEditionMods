@@ -49,6 +49,16 @@ neoForge {
     }
 }
 
+tasks.named("prepareClientRun") {
+    val clientConfig = rootProject.file("run/${metadata.id}/$minecraftVersion/neoforge/client/config/neoforge-client.toml")
+    doLast {
+        clientConfig.parentFile.mkdirs()
+        val text = if (clientConfig.exists()) clientConfig.readText() else ""
+        val setting = Regex("(?m)^showLoadWarnings = \\w+$")
+        clientConfig.writeText(if (setting.containsMatchIn(text)) text.replace(setting, "showLoadWarnings = false") else "showLoadWarnings = false\n$text")
+    }
+}
+
 tasks.named("createMinecraftArtifacts") {
     dependsOn("stonecutterGenerate")
 }
