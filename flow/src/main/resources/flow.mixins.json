@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "dev.imb11.flow.mixin",
+  "plugin": "dev.imb11.flow.compat.FlowMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "AbstractContainerScreenMixin",
+    "GuiMixin",
+    "GuiRendererMixin",
+    "GuiRenderStateMixin",
+    "GuiTextRenderStateMixin",
+    "KeyboardHandlerMixin",
+    "PictureInPictureRendererMixin"
+  ]
+}

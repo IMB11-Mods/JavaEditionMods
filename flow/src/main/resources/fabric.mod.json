@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "flow",
+  "version": "${version}",
+  "name": "Flow",
+  "description": "Configurable ease in-out inventory UI transitions.",
+  "authors": [
+    "IMB11"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/flow",
+    "sources": "https://github.com/IMB11-Mods/JavaEditionMods",
+    "issues": "https://github.com/IMB11-Mods/JavaEditionMods/issues"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/flow/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.imb11.flow.loaders.fabric.FlowClientFabric"
+    ],
+    "fabric-client-gametest": [
+      "dev.imb11.flow.gametest.client.FlowClientGameTests",
+      "dev.imb11.flow.gametest.client.FlowCompatGameTests"
+    ],
+    "modmenu": [
+      "dev.imb11.flow.compat.ModMenuCompat"
+    ]
+  },
+  "mixins": [
+    "flow.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${target_loader}",
+    "fabric-api": "*",
+    "mru": "${target_mru}",
+    "yet_another_config_lib_v3": "${target_yacl}",
+    "minecraft": "${target_minecraft}",
+    "java": ">=25"
+  },
+  "custom": {
+    "mc-publish": {
+      "dependencies": [
+        "yacl"
+      ]
+    }
+  }
+}

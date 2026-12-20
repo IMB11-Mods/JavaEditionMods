@@ -16,18 +16,18 @@ map-atlases = "6345967"
 modmenu = "20.0.3"
 neoforge = "26.2.0.88"
 ohmega = "1.5.19-mc26.2"
-polytone-fabric = "q9pM3nyE"
-polytone-neoforge = "5ip5zpRo"
+polytone-fabric = "7umVUVy9"
+polytone-neoforge = "TICW4871"
 porting-lib-transfer = "2.3.9+1.20.1"
 rrv = "8.10.9+26.2"
 satchels = "1.7"
 sophisticated-backpacks-fabric = "26.1.2-3.25.55.1739"
-sophisticated-backpacks-neoforge = "26.2-3.25.77.1959"
+sophisticated-backpacks-neoforge = "26.2-3.26.27.2291"
 sophisticated-core-fabric = "26.1.2-1.4.45.1849"
-sophisticated-core-neoforge = "26.2-1.4.75.2101"
+sophisticated-core-neoforge = "26.2-1.5.50.2539"
 trashslot = "Kq3z6gII"
-travelers-backpack-fabric = "26.1.2-11.2.6"
-travelers-backpack-neoforge = "26.1.2-11.2.4-neoforge"
+travelers-backpack-fabric = "PagAM0A0"
+travelers-backpack-neoforge = "26.2-11.3.5"
 trinkets = "4.1.0-beta.1+26.2"
 yacl-fabric = "3.9.6+26.2-fabric"
 yacl-neoforge = "3.9.7+26.2-neoforge"
@@ -50,6 +50,61 @@ entity-model-features-fabric = "3.3.16-fabric-26.2"
 entity-model-features-neoforge = "3.3.16-neoforge-26.2"
 waveycapes-fabric = "qADFZPJi"
 waveycapes-neoforge = "8MermvCp"
+rei-fabric = "26.2.820+fabric"
+rei-neoforge = "26.2.820+neoforge"
+architectury-api-fabric = "21.2.14+fabric"
+architectury-api-neoforge = "21.2.14+neoforge"
+emi-fabric = "WIP"
+emi-neoforge = "WIP"
+trashslot-fabric = "26.2.0.3+fabric-26.2"
+trashslot-neoforge = "26.2.0.3+neoforge-26.2"
+balm-fabric = "26.2.0.10+fabric-26.2"
+balm-neoforge = "26.2.0.10+neoforge-26.2"
+sophisticated-storage-fabric = "WIP"
+sophisticated-storage-neoforge = "26.2-1.5.142.2282"
+packed-up-fabric = "1.1.3-fabric-mc26.2"
+packed-up-neoforge = "1.1.3-neoforge-mc26.2"
+supermartijn642-core-lib-fabric = "1.1.29-fabric-mc26.2"
+supermartijn642-core-lib-neoforge = "1.1.29-neoforge-mc26.2"
+supermartijn642-config-lib-fabric = "1.1.8a-fabric-mc26.2"
+supermartijn642-config-lib-neoforge = "1.1.8a-neoforge-mc26.2"
+storagedrawers-fabric = "26.2.0.1+fabric"
+storagedrawers-neoforge = "26.2.0.1+neoforge"
+colossal-chests-fabric = "GszUpjmI"
+colossal-chests-neoforge = "UPfQ2omP"
+cyclops-core-fabric = "DrLFzBdR"
+cyclops-core-neoforge = "bD7eR4iR"
+blur-plus-fabric = "6.3.1+26.2-fabric"
+blur-plus-neoforge = "6.3.1+26.2-neoforge"
+stylish-effects-fabric = "4N3i08sB"
+stylish-effects-neoforge = "w2Q5VCal"
+puzzles-lib-fabric = "TXPuVSH3"
+puzzles-lib-neoforge = "XkWV0WSp"
+wthit-fabric = "fabric-20.1.0"
+wthit-neoforge = "neo-20.1.0"
+badpackets-fabric = "fabric-0.12.3"
+badpackets-neoforge = "neo-0.12.3"
+inventory-tabs = "26.2-1.0.1+fabric+neoforge"
+inventory-blur-fabric = "1.3.1+26.2-fabric"
+inventory-blur-neoforge = "1.3.1+26.2-neoforge"
+immersive-ui-fabric = "iTiSzeE9"
+immersive-ui-neoforge = "7yGQ8ruC"
+shatterbyte-lib-fabric = "V7etoqpZ"
+shatterbyte-lib-neoforge = "0.7.0-beta.2+26.2"
+rechiseled-fabric = "1.3.0-fabric-mc26.2"
+rechiseled-neoforge = "1.3.0-neoforge-mc26.2"
+fusion-fabric = "1.3.18-fabric-mc26.2"
+fusion-neoforge = "1.3.18-neoforge-mc26.2"
+advancement-plaques-fabric = "EULg1tpY"
+advancement-plaques-neoforge = "Tl7N8BOp"
+iceberg-fabric = "c69GepxX"
+iceberg-neoforge = "a9lfJkkL"
+legendary-tooltips-fabric = "1.6.2.1"
+legendary-tooltips-neoforge = "Sdm37JVS"
+prism-lib-fabric = "aqZytbKT"
+prism-lib-neoforge = "cte0JcFF"
+wynntils-fabric = "WIP"
+wynntils-neoforge = "WIP"
 
 [libraries]
 iris-fabric = { module = "maven.modrinth:iris", version.ref = "iris-fabric" }
@@ -108,3 +163,58 @@ travelers-backpack-neoforge = { module = "maven.modrinth:travelersbackpack", ver
 trinkets = { module = "eu.pb4:trinkets", version.ref = "trinkets" }
 yacl-fabric = { module = "dev.isxander:yet-another-config-lib", version.ref = "yacl-fabric" }
 yacl-neoforge = { module = "dev.isxander:yet-another-config-lib", version.ref = "yacl-neoforge" }
+rei-fabric = { module = "maven.modrinth:rei", version.ref = "rei-fabric" }
+rei-neoforge = { module = "maven.modrinth:rei", version.ref = "rei-neoforge" }
+architectury-api-fabric = { module = "maven.modrinth:architectury-api", version.ref = "architectury-api-fabric" }
+architectury-api-neoforge = { module = "maven.modrinth:architectury-api", version.ref = "architectury-api-neoforge" }
+emi-fabric = { module = "maven.modrinth:emi", version.ref = "emi-fabric" }
+emi-neoforge = { module = "maven.modrinth:emi", version.ref = "emi-neoforge" }
+trashslot-fabric = { module = "maven.modrinth:trashslot", version.ref = "trashslot-fabric" }
+trashslot-neoforge = { module = "maven.modrinth:trashslot", version.ref = "trashslot-neoforge" }
+balm-fabric = { module = "maven.modrinth:balm", version.ref = "balm-fabric" }
+balm-neoforge = { module = "maven.modrinth:balm", version.ref = "balm-neoforge" }
+sophisticated-storage-fabric = { module = "maven.modrinth:sophisticated-storage", version.ref = "sophisticated-storage-fabric" }
+sophisticated-storage-neoforge = { module = "maven.modrinth:sophisticated-storage", version.ref = "sophisticated-storage-neoforge" }
+packed-up-fabric = { module = "maven.modrinth:packed-up-backpacks", version.ref = "packed-up-fabric" }
+packed-up-neoforge = { module = "maven.modrinth:packed-up-backpacks", version.ref = "packed-up-neoforge" }
+supermartijn642-core-lib-fabric = { module = "maven.modrinth:supermartijn642s-core-lib", version.ref = "supermartijn642-core-lib-fabric" }
+supermartijn642-core-lib-neoforge = { module = "maven.modrinth:supermartijn642s-core-lib", version.ref = "supermartijn642-core-lib-neoforge" }
+supermartijn642-config-lib-fabric = { module = "maven.modrinth:supermartijn642s-config-lib", version.ref = "supermartijn642-config-lib-fabric" }
+supermartijn642-config-lib-neoforge = { module = "maven.modrinth:supermartijn642s-config-lib", version.ref = "supermartijn642-config-lib-neoforge" }
+storagedrawers-fabric = { module = "maven.modrinth:storagedrawers", version.ref = "storagedrawers-fabric" }
+storagedrawers-neoforge = { module = "maven.modrinth:storagedrawers", version.ref = "storagedrawers-neoforge" }
+colossal-chests-fabric = { module = "maven.modrinth:colossal-chests", version.ref = "colossal-chests-fabric" }
+colossal-chests-neoforge = { module = "maven.modrinth:colossal-chests", version.ref = "colossal-chests-neoforge" }
+cyclops-core-fabric = { module = "maven.modrinth:cyclops-core", version.ref = "cyclops-core-fabric" }
+cyclops-core-neoforge = { module = "maven.modrinth:cyclops-core", version.ref = "cyclops-core-neoforge" }
+blur-plus-fabric = { module = "maven.modrinth:blur-plus", version.ref = "blur-plus-fabric" }
+blur-plus-neoforge = { module = "maven.modrinth:blur-plus", version.ref = "blur-plus-neoforge" }
+stylish-effects-fabric = { module = "maven.modrinth:stylish-effects", version.ref = "stylish-effects-fabric" }
+stylish-effects-neoforge = { module = "maven.modrinth:stylish-effects", version.ref = "stylish-effects-neoforge" }
+puzzles-lib-fabric = { module = "maven.modrinth:puzzles-lib", version.ref = "puzzles-lib-fabric" }
+puzzles-lib-neoforge = { module = "maven.modrinth:puzzles-lib", version.ref = "puzzles-lib-neoforge" }
+wthit-fabric = { module = "maven.modrinth:wthit", version.ref = "wthit-fabric" }
+wthit-neoforge = { module = "maven.modrinth:wthit", version.ref = "wthit-neoforge" }
+badpackets-fabric = { module = "maven.modrinth:badpackets", version.ref = "badpackets-fabric" }
+badpackets-neoforge = { module = "maven.modrinth:badpackets", version.ref = "badpackets-neoforge" }
+inventory-tabs = { module = "maven.modrinth:inventory-tabs-next", version.ref = "inventory-tabs" }
+inventory-blur-fabric = { module = "maven.modrinth:inventory-blur", version.ref = "inventory-blur-fabric" }
+inventory-blur-neoforge = { module = "maven.modrinth:inventory-blur", version.ref = "inventory-blur-neoforge" }
+immersive-ui-fabric = { module = "maven.modrinth:immersive-ui", version.ref = "immersive-ui-fabric" }
+immersive-ui-neoforge = { module = "maven.modrinth:immersive-ui", version.ref = "immersive-ui-neoforge" }
+shatterbyte-lib-fabric = { module = "maven.modrinth:shatterbyte-lib", version.ref = "shatterbyte-lib-fabric" }
+shatterbyte-lib-neoforge = { module = "maven.modrinth:shatterbyte-lib", version.ref = "shatterbyte-lib-neoforge" }
+rechiseled-fabric = { module = "maven.modrinth:rechiseled", version.ref = "rechiseled-fabric" }
+rechiseled-neoforge = { module = "maven.modrinth:rechiseled", version.ref = "rechiseled-neoforge" }
+fusion-fabric = { module = "maven.modrinth:fusion-connected-textures", version.ref = "fusion-fabric" }
+fusion-neoforge = { module = "maven.modrinth:fusion-connected-textures", version.ref = "fusion-neoforge" }
+advancement-plaques-fabric = { module = "maven.modrinth:advancement-plaques", version.ref = "advancement-plaques-fabric" }
+advancement-plaques-neoforge = { module = "maven.modrinth:advancement-plaques", version.ref = "advancement-plaques-neoforge" }
+iceberg-fabric = { module = "maven.modrinth:iceberg", version.ref = "iceberg-fabric" }
+iceberg-neoforge = { module = "maven.modrinth:iceberg", version.ref = "iceberg-neoforge" }
+legendary-tooltips-fabric = { module = "maven.modrinth:legendary-tooltips", version.ref = "legendary-tooltips-fabric" }
+legendary-tooltips-neoforge = { module = "maven.modrinth:legendary-tooltips", version.ref = "legendary-tooltips-neoforge" }
+prism-lib-fabric = { module = "maven.modrinth:prism-lib", version.ref = "prism-lib-fabric" }
+prism-lib-neoforge = { module = "maven.modrinth:prism-lib", version.ref = "prism-lib-neoforge" }
+wynntils-fabric = { module = "maven.modrinth:wynntils", version.ref = "wynntils-fabric" }
+wynntils-neoforge = { module = "maven.modrinth:wynntils", version.ref = "wynntils-neoforge" }
