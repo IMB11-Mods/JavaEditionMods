@@ -15,6 +15,9 @@ on:
       baseline:
         description: baseline
         type: string
+      notes:
+        description: notes
+        type: string
       dry_run:
         description: dry_run
         type: boolean
@@ -54,9 +57,11 @@ jobs:
           RELEASE_PROJECT: ${{ inputs.project }}
           RELEASE_VERSION: ${{ inputs.version }}
           RELEASE_BASELINE: ${{ inputs.baseline }}
+          RELEASE_NOTES: ${{ inputs.notes }}
         run: |
           args=(--project "$RELEASE_PROJECT" --version "$RELEASE_VERSION" --write)
           if [[ -n "$RELEASE_BASELINE" ]]; then args+=(--from "$RELEASE_BASELINE"); fi
+          if [[ -n "$RELEASE_NOTES" ]]; then args+=(--notes "$RELEASE_NOTES"); fi
           node .github/scripts/prepare-release.mjs "${args[@]}"
           git diff --check
           git diff -- "$RELEASE_PROJECT/mod.properties" "$RELEASE_PROJECT/CHANGELOG.md"

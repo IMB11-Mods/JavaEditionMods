@@ -11,7 +11,7 @@ const git = (...values) => run('git', values);
 const project = option('project');
 const version = option('version');
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
-if (!['sounds', 'mru', 'shields', 'fog', 'glass', 'snow', 'skinshuffle', 'inventory-animations'].includes(project) || !versionPattern.test(version ?? '')) throw new Error('Provide --project sounds|mru|shields|fog|glass|snow|skinshuffle|inventory-animations and --version X.Y.Z. Optional: --from REF, --write.');
+if (!['sounds', 'mru', 'shields', 'fog', 'glass', 'snow', 'skinshuffle', 'inventory-animations'].includes(project) || !versionPattern.test(version ?? '')) throw new Error('Provide --project sounds|mru|shields|fog|glass|snow|skinshuffle|inventory-animations and --version X.Y.Z. Optional: --from REF, --notes MARKDOWN, --write.');
 const suffix = version.match(/^[^-+]+(?:-([^+]+))?(?:\+(.+))?$/);
 if ([suffix?.[1], suffix?.[2]].filter(Boolean).some(value => value.split('.').some(part => !part)) || suffix?.[1]?.split('.').some(part => /^0\d+$/.test(part))) throw new Error('Invalid semantic version suffix');
 const head = git('rev-parse', 'HEAD');
@@ -62,6 +62,25 @@ const pulls = api('pulls?state=closed&base=main&per_page=100')
   .sort((a, b) => a.merged_at.localeCompare(b.merged_at) || a.number - b.number);
 const categories = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security'];
 const sections = new Map(categories.map(category => [category, []]));
+const addNotes = (body, source, suffix) => {
+  let category;
+  let entries = 0;
+  for (const line of body.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const heading = line.match(/^### (\w+)\s*$/);
+    if (heading) {
+      category = heading[1];
+      if (!sections.has(category)) throw new Error(`${source}: unknown category ${category}`);
+    } else if (category && /^- \S/.test(line)) {
+      sections.get(category).push(`${line}${suffix}`);
+      entries++;
+    } else if (category && /^ {2,}\S/.test(line) && sections.get(category).length) {
+      const values = sections.get(category);
+      values[values.length - 1] += `\n${line}`;
+    } else throw new Error(`${source}: use ### category headings and Markdown bullet entries`);
+  }
+  if (!entries) throw new Error(`${source}: empty changelog`);
+};
 for (const pr of pulls) {
   const comments = api(`issues/${pr.number}/comments?per_page=100`);
   const marker = `[release-changelog-${project}]: #`;
@@ -70,24 +89,10 @@ for (const pr of pulls) {
   const body = matches[0].body.split(/\r?\n/).filter(line => line !== marker).join('\n').trim();
   if (body === 'No changelog needed.') continue;
   if (!body || /\bTODO\b/.test(body)) throw new Error(`PR #${pr.number}: unfinished changelog`);
-  let category;
-  let entries = 0;
-  for (const line of body.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const heading = line.match(/^### (\w+)\s*$/);
-    if (heading) {
-      category = heading[1];
-      if (!sections.has(category)) throw new Error(`PR #${pr.number}: unknown category ${category}`);
-    } else if (category && /^- \S/.test(line)) {
-      sections.get(category).push(`${line} ([#${pr.number}](${pr.html_url}))`);
-      entries++;
-    } else if (category && /^ {2,}\S/.test(line) && sections.get(category).length) {
-      const values = sections.get(category);
-      values[values.length - 1] += `\n${line}`;
-    } else throw new Error(`PR #${pr.number}: use ### category headings and Markdown bullet entries`);
-  }
-  if (!entries) throw new Error(`PR #${pr.number}: empty changelog`);
+  addNotes(body, `PR #${pr.number}`, ` ([#${pr.number}](${pr.html_url}))`);
 }
+const extraNotes = option('notes');
+if (extraNotes?.trim()) addNotes(extraNotes, 'Release notes', '');
 const notes = [...sections].filter(([, entries]) => entries.length).map(([category, entries]) => `### ${category}\n\n${entries.join('\n')}`).join('\n\n') || 'No changelog provided.';
 const changelogPath = `${project}/CHANGELOG.md`;
 const changelog = readFileSync(changelogPath, 'utf8').replace(/\r\n/g, '\n');
