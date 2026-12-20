@@ -12,36 +12,36 @@ _Note: Flow is now **Inventory Animations**!_
 
 By default, inventories will slide upwards when you open them.
 
-![Inventory sliding up when opened and down when closed](IMAGE_URL)
+![Inventory sliding up when opened and down when closed](https://cdn.modrinth.com/data/Eoxi2LJd/images/3c71eb01284bf980d67fac080db808d8e2a143d3.webp)
 
 ## Animation types
 
-There are 13 animations to choose from: 
+There are 13 animations to choose from:
 
 - Slide Up, Slide Down, Slide Left and Slide Right
 - Expand In/Out (from sides or corners of the screen)
 
-![Different animation types side by side](IMAGE_URL)
+![Different animation types side by side](https://cdn.modrinth.com/data/Eoxi2LJd/images/b3c8f80d03614ed44ddc78829c2a8418107f2a20.webp)
 
 ## Easings
 
 There are 9 easings you can use: Sine, Quad, Cubic, Quart, Quint, Expo, Circ, Back and Elastic. Check out [easings.dev](https://easings.dev) to see what they look like.
 
-![Different easings side by side](IMAGE_URL)
+![Different easings side by side](https://cdn.modrinth.com/data/Eoxi2LJd/images/41fb5764db608e05a666b23bd945a8e1654021d3.webp)
 
 ## Background tint
 
 *Inventory Animations* animates the background tints as well. You can configure it as you like! Blur from [Blur+](https://modrinth.com/mod/blur-plus) and [Inventory Blur](https://modrinth.com/mod/inventory-blur) works out of the box.
 
-![Background tint fading in with the inventory](IMAGE_URL)
+![Background tint fading in with the inventory](https://cdn.modrinth.com/data/Eoxi2LJd/images/0543db00eacec38aa2962d637412fe25f31f90cd.png)
 
 ## Works with your other mods
 
 Anything other mods add to an inventory screen, like extra slots, tabs and widgets, work out of the box! [REI](https://modrinth.com/mod/rei) and [JEI](https://modrinth.com/mod/jei) item lists fade in with the background.
 
-Any mods which have their own inventory screens, like Sophisticated Backpacks, 
+Any mods which have their own inventory screens, like Sophisticated Backpacks should work out of the box as well.
 
-![Inventory with REI animating in](IMAGE_URL)
+![Inventory with REI animating in](https://cdn.modrinth.com/data/Eoxi2LJd/images/040df6934f5fee8a3a78213411f55d6645c4453f.webp)
 
 ## Configuration
 
