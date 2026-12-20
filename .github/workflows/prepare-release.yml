@@ -7,7 +7,7 @@ on:
         description: project
         type: choice
         required: true
-        options: [sounds, mru, shields, fog, glass, snow, skinshuffle, flow]
+        options: [sounds, mru, shields, fog, glass, snow, skinshuffle, inventory-animations]
       version:
         description: version
         type: string

@@ -25,7 +25,7 @@ val modTargets = mapOf(
     "glass" to listOf("26.2", "26.4"),
     "snow" to listOf("26.2", "26.4"),
     "skinshuffle" to listOf("26.2", "26.4"),
-    "flow" to listOf("26.2", "26.4")
+    "inventory-animations" to listOf("26.2", "26.4")
 )
 
 dependencyResolutionManagement {
