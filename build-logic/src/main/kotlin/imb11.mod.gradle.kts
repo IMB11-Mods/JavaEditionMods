@@ -72,6 +72,7 @@ val requiredModVersion = requiredMod?.let { mod ->
 }.orEmpty()
 val targetMinecraft = when {
     minecraftVersion == "26.1.2" -> if (loader == "fabric") ">=26.1 <=26.1.2" else "[26.1,26.1.2]"
+    supportedMinecraftVersions.size > 1 -> supportedMinecraftVersions.let { if (loader == "fabric") ">=${it.first()} <=${it.last()}" else "[${it.first()},${it.last()}]" }
     loader == "fabric" -> "=$minecraftVersion"
     else -> "[$minecraftVersion]"
 }

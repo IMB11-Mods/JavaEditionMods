@@ -10,6 +10,9 @@ import org.gradle.api.tasks.SourceSetContainer
 val Project.minecraftVersion: String
     get() = name.substringBeforeLast('-')
 
+val Project.supportedMinecraftVersions: List<String>
+    get() = if (minecraftVersion == "26.4") listOf("26.4", "26.4.1") else listOf(minecraftVersion)
+
 val Project.minecraftCatalog: VersionCatalog
     get() = extensions.getByType(VersionCatalogsExtension::class.java)
         .named("mc${minecraftVersion.replace('.', 'x')}")
