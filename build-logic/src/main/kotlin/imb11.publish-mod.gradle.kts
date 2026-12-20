@@ -7,7 +7,7 @@ plugins {
 
 val modData = readModMetadata(layout.projectDirectory)
 val clientOnly = modData.optional("mod.environment") == "client" || modData.id == "sounds"
-val releaseTag = "${modData.id}/v${modData.version}"
+val releaseTag = "${project.name}/v${modData.version}"
 val curseforgeProject = modData.optional("publish.curseforge")
 val publishDryRun = providers.gradleProperty("publishDryRun").map(String::toBoolean).orElse(false)
 val releaseChangelog = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText.map { contents ->
