@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.1] - 2026-12-20
+
+### Added
+
+- Added support for 26.4.1
+
 ## [3.0.0] - 2026-12-20
 
 ### Added
