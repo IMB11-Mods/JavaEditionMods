@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.2.0] - 2026-12-24
+
+No changelog provided.
+
 ## [3.1.1] - 2026-12-20
 
 ### Added
