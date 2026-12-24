@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.8.0] - 2026-12-24
+
+No changelog provided.
+
 ## [2.7.1] - 2026-12-20
 
 ### Added
