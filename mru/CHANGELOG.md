@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.48] - 2026-12-24
+
+No changelog provided.
+
 ## [1.0.47] - 2026-12-20
 
 ### Added
