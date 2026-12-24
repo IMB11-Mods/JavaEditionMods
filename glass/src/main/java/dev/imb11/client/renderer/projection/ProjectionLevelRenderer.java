@@ -126,7 +126,7 @@ public class ProjectionLevelRenderer extends LevelRenderer {
         access.glass$featureRenderDispatcher(features);
         access.glass$levelRenderState(state.levelRenderState);
         access.glass$optionsRenderState(state.optionsRenderState);
-        //~ if >=26.4 ', new ProjectionSkyTarget()))' -> '))'
+        //~ if >=26.4 'getAtlasManager(), new ProjectionSkyTarget())' -> 'getAtlasManager())'
         access.glass$skyRenderer(new SkyRenderer(minecraft.getTextureManager(), minecraft.getAtlasManager()));
     }
 
