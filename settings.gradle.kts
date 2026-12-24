@@ -51,6 +51,6 @@ stonecutter {
                 }
             }
         }
-        vcsVersion.set("26.2-fabric")
+        vcsVersion.set("26.4-fabric")
     }
 }
