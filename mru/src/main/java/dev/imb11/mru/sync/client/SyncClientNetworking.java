@@ -50,6 +50,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+//~ if >26 'network.PacketDistributor'->'client.network.ClientPacketDistributor'
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 @EventBusSubscriber(modid = "mru", value = Dist.CLIENT)
@@ -80,6 +81,7 @@ public final class SyncClientNetworking {
     public static <T> void requestUpdate(SyncedConfig<T> config, T value) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection != null && connection.hasChannel(config.updateType().id())) {
+            //~ if >26 'PacketDistributor'->'ClientPacketDistributor'
             ClientPacketDistributor.sendToServer(new SyncedConfig.Payload(config.updateType(), config.serialize(value)));
         }
     }

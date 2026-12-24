@@ -12,6 +12,7 @@ forge-config-api-port-fabric = "26.4.1"
 forgified-fabric-api = "0.154.0+3.2.6+26.1.2"
 jade-fabric = "26.4.1+fabric"
 jei = "32.2.0.2"
+mezz-config = "0.7.5"
 map-atlases = "6345967"
 modmenu = "22.0.0-rc.1"
 neoforge = "26.4.0.2-beta"
@@ -132,6 +133,8 @@ forgified-fabric-api = { module = "org.sinytra.forgified-fabric-api:forgified-fa
 jade-fabric = { module = "maven.modrinth:jade", version.ref = "jade-fabric" }
 jei-fabric = { module = "mezz.jei:jei-26.4-fabric", version.ref = "jei" }
 jei-neoforge = { module = "mezz.jei:jei-26.4-neoforge", version.ref = "jei" }
+mezz-config-fabric = { module = "net.mezzdev.config:mezz_config-26.4-fabric", version.ref = "mezz-config" }
+mezz-config-neoforge = { module = "net.mezzdev.config:mezz_config-26.4-neoforge", version.ref = "mezz-config" }
 map-atlases = { module = "curse.maven:map-atlases-forge-519759", version.ref = "map-atlases" }
 modmenu = { module = "com.terraformersmc:modmenu", version.ref = "modmenu" }
 neoforge = { module = "net.neoforged:neoforge", version.ref = "neoforge" }

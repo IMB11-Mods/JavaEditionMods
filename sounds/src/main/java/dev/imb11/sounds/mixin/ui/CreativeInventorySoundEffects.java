@@ -11,14 +11,14 @@ import dev.imb11.sounds.sound.context.ItemStackSoundContext;
 import dev.imb11.sounds.util.MixinStatics;
 import net.minecraft.world.inventory.ContainerInput;
 //? if >=26.4 {
-/*import net.minecraft.client.gui.components.inventory.SlotWidget;
-*///?}
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+//?}
 import org.jetbrains.annotations.Nullable;
 //? if <26.3 {
-import org.lwjgl.glfw.GLFW;
-//?} else {
-/*import net.minecraft.util.Util;
-*///?}
+/*import org.lwjgl.glfw.GLFW;
+*///?} else {
+import net.minecraft.util.Util;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -52,12 +52,12 @@ public abstract class CreativeInventorySoundEffects extends net.minecraft.client
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = false)
     //? if >=26.4 {
-    /*public void $pre_item_delete_sound_effect(SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
+    public void $pre_item_delete_sound_effect(SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
         MixinStatics.CURRENT_SLOT = slotWidget == null ? null : slotWidget.slot();
-    *///?} else {
-    public void $pre_item_delete_sound_effect(Slot slot, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
+    //?} else {
+    /*public void $pre_item_delete_sound_effect(Slot slot, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
         MixinStatics.CURRENT_SLOT = slot;
-    //?}
+    *///?}
         MixinStatics.DELETE_ITEM_SLOT = destroyItemSlot;
     }
 
@@ -75,6 +75,7 @@ public abstract class CreativeInventorySoundEffects extends net.minecraft.client
     @Definition(id = "actionType", local = @Local(type = ContainerInput.class, argsOnly = true))
     @Definition(id = "SWAP", field = "Lnet/minecraft/world/inventory/ContainerInput;SWAP:Lnet/minecraft/world/inventory/ContainerInput;")
     @Expression("actionType == SWAP")
+    //~ if <26 '@At("MIXINEXTRAS:EXPRESSION")' -> '@At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0)'
     @ModifyExpressionValue(method = "slotClicked", at = @At("MIXINEXTRAS:EXPRESSION"))
     public boolean $creative_tab_item_swap(boolean original) {
         if (original) {
@@ -85,12 +86,12 @@ public abstract class CreativeInventorySoundEffects extends net.minecraft.client
 
     @Inject(method = "slotClicked", at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;handleCreativeModeItemAdd(Lnet/minecraft/world/item/ItemStack;I)V"), cancellable = false)
     //~ if >=26.4 'Slot slot' -> 'SlotWidget slotWidget'
-    public void $mass_item_delete_sound_effect(Slot slot, int slotId, int button, ContainerInput actionType, CallbackInfo ci) {
+    public void $mass_item_delete_sound_effect(SlotWidget slotWidget, int slotId, int button, ContainerInput actionType, CallbackInfo ci) {
         //? if <26.3 {
-        double currentTime = GLFW.glfwGetTime();
-        //?} else {
-        /*double currentTime = Util.getMillis() / 1000.0;
-        *///?}
+        /*double currentTime = GLFW.glfwGetTime();
+        *///?} else {
+        double currentTime = Util.getMillis() / 1000.0;
+        //?}
         double timeElapsed = currentTime - sounds$prevDeleteAllTime;
         if (this.originalSlots != null && originalSlots.stream().anyMatch(Slot::hasItem) && timeElapsed >= 0.1)
             SoundsConfig.get(UISoundsConfig.class).itemDeleteSoundEffect.playSound(true);
@@ -99,7 +100,7 @@ public abstract class CreativeInventorySoundEffects extends net.minecraft.client
 
     @Inject(method = "slotClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$ItemPickerMenu;setCarried(Lnet/minecraft/world/item/ItemStack;)V", shift = At.Shift.AFTER, ordinal = 4))
     //~ if >=26.4 'Slot slot' -> 'SlotWidget slotWidget'
-    public void $choose_item_sound_effect(Slot slot, int slotId, int button, ContainerInput actionType, CallbackInfo ci) {
+    public void $choose_item_sound_effect(SlotWidget slotWidget, int slotId, int button, ContainerInput actionType, CallbackInfo ci) {
         ItemStack stack = this.menu.getCarried();
         SoundsConfig.get(UISoundsConfig.class).itemClickSoundEffect.playDynamicSound(stack, ItemStackSoundContext.of(DynamicSoundHelper.BlockSoundType.PLACE));
     }

@@ -1,21 +1,28 @@
 package dev.imb11.snow.gametest.support;
 
+//? if >=26 {
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.snow.Snow;
+//?}
 import dev.imb11.snow.config.SnowConfig;
+import net.minecraft.server.level.ServerLevel;
+//? if >=26 {
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.gamerules.GameRuleMap;
 import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.Map;
+//?} else {
+/*import net.minecraft.world.level.GameRules;
+*///?}
 
 public class SnowTestEnvironments {
+    //? if >=26 {
     public static final Identifier CONFIG_TYPE = Snow.id("config");
     public static final ResourceKey<TestEnvironmentDefinition<?>> SNOWFALL = key("snowfall");
     public static final ResourceKey<TestEnvironmentDefinition<?>> SNOWFALL_CAPPED = key("snowfall_capped");
@@ -53,8 +60,28 @@ public class SnowTestEnvironments {
         rules.set(GameRules.MAX_SNOW_ACCUMULATION_HEIGHT, maxSnowAccumulationHeight);
         return new TestEnvironmentDefinition.SetGameRules(rules);
     }
+    //?} else {
+    /*public static final TestEnvironment SNOWFALL = new TestEnvironment("snowfall", true, 1, ConfigEnvironment.DEFAULT);
+    public static final TestEnvironment SNOWFALL_CAPPED = new TestEnvironment("snowfall_capped", true, 5, ConfigEnvironment.DEFAULT);
+    public static final TestEnvironment CANOPY_OFF = new TestEnvironment("canopy_off", true, 1, ConfigEnvironment.DEFAULT.withSnowUnderTrees(false));
+    public static final TestEnvironment MELTING = new TestEnvironment("melting", false, 1, ConfigEnvironment.DEFAULT);
+    public static final TestEnvironment WARM_MELTING = new TestEnvironment("warm_melting", false, 1, ConfigEnvironment.DEFAULT.withMeltInWarmBiomes(true));
+    public static final TestEnvironment HARVESTING_OFF = new TestEnvironment("harvesting_off", false, 1, ConfigEnvironment.DEFAULT.withShovelHarvesting(false));
+    public static final TestEnvironment SNOWLOGGING_OFF = new TestEnvironment("snowlogging_off", false, 1, ConfigEnvironment.DEFAULT.withSnowlogging(false));
 
+    public record TestEnvironment(String name, boolean rain, int maxSnowAccumulationHeight, ConfigEnvironment config) {
+        public void setup(ServerLevel level) {
+            level.setWeatherParameters(this.rain ? 0 : 100000, this.rain ? 100000 : 0, this.rain, false);
+            level.getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(0, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT).set(this.maxSnowAccumulationHeight, level.getServer());
+            this.config.setup(level);
+        }
+    }
+    *///?}
+
+    //~ if >=26 'boolean snowlogging) {'->'boolean snowlogging) implements TestEnvironmentDefinition<ConfigEnvironment> {'
     public record ConfigEnvironment(boolean accumulation, boolean generation, boolean snowUnderTrees, boolean gradualMelting, boolean meltInWarmBiomes, boolean shovelHarvesting, boolean snowlogging) implements TestEnvironmentDefinition<ConfigEnvironment> {
+        //? if >=26 {
         public static final MapCodec<ConfigEnvironment> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.BOOL.fieldOf("accumulation").forGetter(ConfigEnvironment::accumulation),
                 Codec.BOOL.fieldOf("generation").forGetter(ConfigEnvironment::generation),
@@ -64,6 +91,7 @@ public class SnowTestEnvironments {
                 Codec.BOOL.fieldOf("shovel_harvesting").forGetter(ConfigEnvironment::shovelHarvesting),
                 Codec.BOOL.fieldOf("snowlogging").forGetter(ConfigEnvironment::snowlogging)
         ).apply(instance, ConfigEnvironment::new));
+        //?}
         public static final ConfigEnvironment DEFAULT = new ConfigEnvironment(true, true, true, true, false, true, true);
 
         public ConfigEnvironment withSnowUnderTrees(boolean snowUnderTrees) {
@@ -82,6 +110,7 @@ public class SnowTestEnvironments {
             return new ConfigEnvironment(this.accumulation, this.generation, this.snowUnderTrees, this.gradualMelting, this.meltInWarmBiomes, this.shovelHarvesting, snowlogging);
         }
 
+        //? if >=26
         @Override
         public ConfigEnvironment setup(ServerLevel level) {
             SnowConfig config = SnowConfig.get();
@@ -96,6 +125,7 @@ public class SnowTestEnvironments {
             return previous;
         }
 
+        //? if >=26 {
         @Override
         public void teardown(ServerLevel level, ConfigEnvironment previous) {
             previous.setup(level);
@@ -105,5 +135,6 @@ public class SnowTestEnvironments {
         public MapCodec<ConfigEnvironment> codec() {
             return CODEC;
         }
+        //?}
     }
 }

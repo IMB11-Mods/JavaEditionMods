@@ -1,6 +1,6 @@
 package dev.imb11.mixins;
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -52,14 +52,14 @@ public interface ProjectionRendererAccessor {
     void glass$submitFeatures(LevelRenderState state, SubmitNodeCollector collector, boolean outline);
 
     //? if >=26.4 {
-    /*@Invoker("addSkyPass")
+    @Invoker("addSkyPass")
     void glass$skyPass(FrameGraphBuilder frame, GpuBufferSlice fog);
 
     @Invoker("addMainPass")
     void glass$mainPass(FrameGraphBuilder frame, FeatureRenderDispatcher.PreparedFrame features, GpuBufferSlice fog,
                         ChunkSectionsToRender chunks, boolean consistentDepthRequired);
-    *///?} else {
-    @Invoker("addSkyPass")
+    //?} else {
+    /*@Invoker("addSkyPass")
     void glass$skyPass(FrameGraphBuilder frame, CameraRenderState camera, GpuBufferSlice fog);
 
     @Invoker("addMainPass")
@@ -72,5 +72,5 @@ public interface ProjectionRendererAccessor {
 
     @Invoker("addWeatherPass")
     void glass$weatherPass(FrameGraphBuilder frame, GpuBufferSlice fog);
-    //?}
+    *///?}
 }

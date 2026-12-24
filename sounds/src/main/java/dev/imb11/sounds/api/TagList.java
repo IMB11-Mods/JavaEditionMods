@@ -42,6 +42,7 @@ public class TagList<T> {
             } else if (o1.right().isPresent() && o2.left().isPresent()) {
                 return 1;
             } else if (o1.left().isPresent() && o2.left().isPresent()) {
+                //~ if >=26 'location()' -> 'identifier()'
                 return o1.left().get().identifier().compareTo(o2.left().get().identifier());
             } else {
                 return o1.right().get().location().compareTo(o2.right().get().location());
@@ -53,15 +54,18 @@ public class TagList<T> {
         for (Either<ResourceKey<T>, TagKey<T>> either : _list) {
             if (either.left().isPresent()) {
                 var key = either.left().get();
+                //~ if >=26 '.get(' -> '.getValue('
                 Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(key.registry());
 
                 assert registry != null;
                 var entry = registry.getKey(value);
+                //~ if >=26 'location()' -> 'identifier()'
                 if (either.left().get().identifier().equals(entry)) {
                     return true;
                 }
             } else if (either.right().isPresent()) {
                 TagKey<T> tagKey = either.right().get();
+                //~ if >=26 '.get(tagKey.registry().location())' -> '.getValue(tagKey.registry().identifier())'
                 Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(tagKey.registry().identifier());
                 assert registry != null;
                 var entry = registry.wrapAsHolder(value);

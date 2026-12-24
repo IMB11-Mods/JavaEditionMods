@@ -63,13 +63,13 @@ public final class TerminalBlockEntityRenderer implements BlockEntityRenderer<Te
         matrices.pushPose();
         matrices.translate(0.5D, 0.5D, 0.5D);
         switch (state.facing) {
-            case NORTH -> matrices.mulPose(Axis.YP.rotationDegrees(-180.0F));
-            case WEST -> matrices.mulPose(Axis.YP.rotationDegrees(-90.0F));
-            case EAST -> matrices.mulPose(Axis.YP.rotationDegrees(-270.0F));
-            case UP -> matrices.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            case NORTH -> matrices.rotate(Axis.YP.rotationDegrees(-180.0F));
+            case WEST -> matrices.rotate(Axis.YP.rotationDegrees(-90.0F));
+            case EAST -> matrices.rotate(Axis.YP.rotationDegrees(-270.0F));
+            case UP -> matrices.rotate(Axis.XP.rotationDegrees(-90.0F));
             case DOWN -> {
-                matrices.mulPose(Axis.YP.rotationDegrees(-180.0F));
-                matrices.mulPose(Axis.XP.rotationDegrees(-270.0F));
+                matrices.rotate(Axis.YP.rotationDegrees(-180.0F));
+                matrices.rotate(Axis.XP.rotationDegrees(-270.0F));
             }
             default -> {}
         }
@@ -77,7 +77,7 @@ public final class TerminalBlockEntityRenderer implements BlockEntityRenderer<Te
         submitQuads(state.frame, matrices, collector, state.lightCoords);
         matrices.translate(state.eyeCenter.x(), state.eyeCenter.y(), state.eyeCenter.z());
         //~ if >=26.4 'mulPose(' -> 'rotate('
-        matrices.mulPose(state.rotation);
+        matrices.rotate(state.rotation);
         matrices.translate(-state.eyeCenter.x(), -state.eyeCenter.y(), -state.eyeCenter.z());
         submitQuads(state.eye, matrices, collector, state.lightCoords);
         matrices.popPose();

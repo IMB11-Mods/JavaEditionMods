@@ -1,8 +1,8 @@
 package dev.imb11.client.compat;
 
 //? if <26.4 {
-import com.mojang.blaze3d.opengl.GlStateManager;
-//?}
+/*import com.mojang.renderpearl.backend.opengl.GlStateManager;
+*///?}
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.imb11.client.renderer.projection.ProjectionCamera;
 import dev.imb11.client.renderer.projection.ProjectionLevelRenderer;
@@ -11,10 +11,10 @@ import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.blending.BlendModeStorage;
 //? if <26.4 {
-import net.irisshaders.iris.gl.blending.DepthColorStorage;
+/*import net.irisshaders.iris.gl.blending.DepthColorStorage;
 import net.irisshaders.iris.gl.program.ProgramSamplers;
 import net.irisshaders.iris.gl.program.ProgramUniforms;
-//?}
+*///?}
 import net.irisshaders.iris.helpers.MatrixUtils;
 import net.irisshaders.iris.mixin.CloudRendererAccessor;
 import net.irisshaders.iris.mixin.LevelRendererAccessor;
@@ -159,7 +159,7 @@ final class IrisProjectionRenderer implements IrisCompatibility.ShaderView {
             modelView.set(previousModelView);
             RenderSystem.setProjectionMatrix(previousProjection, previousProjectionType);
             //? if >=26.4 {
-            /*BlendModeStorage.restoreBlend();
+            BlendModeStorage.restoreBlend();
             IrisRenderSystem.unbindAllSamplers();
             IrisRenderSystem.useProgram(0);
             GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
@@ -168,8 +168,8 @@ final class IrisProjectionRenderer implements IrisCompatibility.ShaderView {
             glState._glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
             glState._glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER, readFramebuffer);
             GL33C.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-            *///?} else {
-            ProgramUniforms.clearActiveUniforms();
+            //?} else {
+            /*ProgramUniforms.clearActiveUniforms();
             ProgramSamplers.clearActiveSamplers();
             DepthColorStorage.unlockDepthColor();
             BlendModeStorage.restoreBlend();
@@ -178,7 +178,7 @@ final class IrisProjectionRenderer implements IrisCompatibility.ShaderView {
             GlStateManager._glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
             GlStateManager._glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER, readFramebuffer);
             GlStateManager._viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-            //?}
+            *///?}
             this.renderer = null;
             this.camera = null;
         }

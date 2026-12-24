@@ -1,5 +1,6 @@
 package dev.imb11.sounds.mixin.ui;
 
+//? if >=26 {
 import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.UISoundsConfig;
 import dev.imb11.sounds.dynamic.DynamicSoundHelper;
@@ -26,3 +27,4 @@ public abstract class BundleMouseActionsMixin {
         SoundsConfig.get(UISoundsConfig.class).hotbarScrollSoundEffect.playDynamicSound(itemStack, ItemStackSoundContext.of(DynamicSoundHelper.BlockSoundType.PLACE));
     }
 }
+//?}

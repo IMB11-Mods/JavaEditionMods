@@ -22,10 +22,7 @@
     "client": [
       "dev.imb11.inventoryanimations.loaders.fabric.InventoryAnimationsClientFabric"
     ],
-    "fabric-client-gametest": [
-      "dev.imb11.inventoryanimations.gametest.client.InventoryAnimationsClientGameTests",
-      "dev.imb11.inventoryanimations.gametest.client.InventoryAnimationsCompatGameTests"
-    ],
+    "fabric-client-gametest": ["dev.imb11.inventoryanimations.gametest.client.InventoryAnimationsClientGameTests", "dev.imb11.inventoryanimations.gametest.client.InventoryAnimationsCompatGameTests"],
     "modmenu": [
       "dev.imb11.inventoryanimations.compat.ModMenuCompat"
     ]
@@ -39,7 +36,7 @@
     "mru": "${target_mru}",
     "yet_another_config_lib_v3": "${target_yacl}",
     "minecraft": "${target_minecraft}",
-    "java": ">=25"
+    "java": ">=${java}"
   },
   "custom": {
     "mc-publish": {

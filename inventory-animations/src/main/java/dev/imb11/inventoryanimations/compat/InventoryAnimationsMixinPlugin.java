@@ -12,6 +12,7 @@ import java.util.Set;
 
 public class InventoryAnimationsMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, List<String>> MIXINS = Map.of(
+            "emi", List.of("EmiScreenManagerMixin"),
             "jei", List.of("GuiEventHandlerMixin"),
             "polytone", List.of("SlotifyScreenMixin"),
             "rei", List.of("ScreenOverlayImplMixin")

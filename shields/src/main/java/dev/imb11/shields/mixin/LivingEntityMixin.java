@@ -28,17 +28,17 @@ public class LivingEntityMixin {
 					value = "INVOKE",
 					shift = At.Shift.AFTER,
 					//? if >=26.4 {
-					/*target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)Ljava/util/Optional;",
+					target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)Ljava/util/Optional;",
 					ordinal = 1
-					*///?} else {
-					target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)F"
-					//?}
+					//?} else {
+					/*target = "Lnet/minecraft/world/item/component/BlocksAttacks;resolveBlockedDamage(Lnet/minecraft/world/damagesource/DamageSource;FD)F"
+					*///?}
 			),
 			//? if >=26.4 {
-			/*method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"
-			*///?} else {
-			method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"
-			//?}
+			method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"
+			//?} else {
+			/*method = "applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"
+			*///?}
 	)
 	private void triggerBlockEvent(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<?> cir) {
 		LivingEntity self = (LivingEntity) (Object) this;
@@ -54,7 +54,7 @@ public class LivingEntityMixin {
 										//? if >=26.2
 										DamageSource source, float damage,
 										//? if >26.2
-										//boolean fullyBlocked,
+										boolean fullyBlocked,
 									  	CallbackInfo ci) {
 
 		LivingEntity self = (LivingEntity) (Object) this;

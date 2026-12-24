@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.snow.mixin.frost.client;
 
 import dev.imb11.snow.client.frost.FrostedLeafTintSource;
@@ -33,3 +34,25 @@ public class BlockColorsMixin {
         }
     }
 }
+//?} else {
+/*package dev.imb11.snow.mixin.frost.client;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.imb11.snow.client.frost.LeafFrost;
+import dev.imb11.snow.frost.FrostableLeaves;
+import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(BlockColors.class)
+public class BlockColorsMixin {
+    @ModifyReturnValue(method = "getColor(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;I)I", at = @At("RETURN"))
+    private int snow$frostLeaves(int color, BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {
+        return level == null || pos == null || !FrostableLeaves.contains(state) ? color : LeafFrost.color(color, level, state, pos);
+    }
+}
+*///?}

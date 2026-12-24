@@ -54,11 +54,11 @@ public class DynamicTagPairs extends TagPairProvider {
 
         provider.accept("barrel", TagPair.Builder.create()
                 .addKey(Blocks.BARREL)
-                .group(1.0F, 1.0F, SoundEvents.WOOD_BREAK, CustomSounds.BLOCK_BARREL_STEP, CustomSounds.BLOCK_BARREL_PLACE, CustomSounds.BLOCK_BARREL_HIT, SoundEvents.WOOD_FALL));
+                .group(1.0F, 1.0F, SoundEvents.WOOD.breakSound().orElseThrow().value(), CustomSounds.BLOCK_BARREL_STEP, CustomSounds.BLOCK_BARREL_PLACE, CustomSounds.BLOCK_BARREL_HIT, SoundEvents.WOOD.fallSound().orElseThrow().value()));
 
         provider.accept("beehive", TagPair.Builder.create()
                 .addKey(Blocks.BEEHIVE)
-                .group(1.5F, 1.0F, CustomSounds.BLOCK_BEEHIVE_BREAK, CustomSounds.BLOCK_BOOKSHELF_STEP, CustomSounds.BLOCK_BEEHIVE_PLACE, CustomSounds.BLOCK_BEEHIVE_HIT, SoundEvents.WOOD_FALL));
+                .group(1.5F, 1.0F, CustomSounds.BLOCK_BEEHIVE_BREAK, CustomSounds.BLOCK_BOOKSHELF_STEP, CustomSounds.BLOCK_BEEHIVE_PLACE, CustomSounds.BLOCK_BEEHIVE_HIT, SoundEvents.WOOD.fallSound().orElseThrow().value()));
 
         provider.accept("birch_leaves", TagPair.Builder.create()
                 .addKey(Blocks.BIRCH_LEAVES)
@@ -90,22 +90,22 @@ public class DynamicTagPairs extends TagPairProvider {
 
         provider.accept("bookshelf", TagPair.Builder.create()
                 .addKey(Blocks.BOOKSHELF)
-                .group(1.5F, 1.0F, CustomSounds.BLOCK_BOOKSHELF_BREAK, CustomSounds.BLOCK_BOOKSHELF_STEP, CustomSounds.BLOCK_BOOKSHELF_PLACE, CustomSounds.BLOCK_BOOKSHELF_HIT, SoundEvents.WOOD_FALL));
+                .group(1.5F, 1.0F, CustomSounds.BLOCK_BOOKSHELF_BREAK, CustomSounds.BLOCK_BOOKSHELF_STEP, CustomSounds.BLOCK_BOOKSHELF_PLACE, CustomSounds.BLOCK_BOOKSHELF_HIT, SoundEvents.WOOD.fallSound().orElseThrow().value()));
 
         provider.accept("chest", TagPair.Builder.create()
                 .addKey(Blocks.CHEST)
-                .group(1.5F, 1.0F, SoundEvents.WOOD_BREAK, CustomSounds.BLOCK_CHEST_STEP, CustomSounds.BLOCK_BARREL_PLACE, CustomSounds.BLOCK_CHEST_HIT, SoundEvents.WOOD_FALL));
+                .group(1.5F, 1.0F, SoundEvents.WOOD.breakSound().orElseThrow().value(), CustomSounds.BLOCK_CHEST_STEP, CustomSounds.BLOCK_BARREL_PLACE, CustomSounds.BLOCK_CHEST_HIT, SoundEvents.WOOD.fallSound().orElseThrow().value()));
 
         provider.accept("clay", TagPair.Builder.create()
                 .addKey(Blocks.CLAY)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_CLAY_BREAK, CustomSounds.BLOCK_CLAY_STEP, CustomSounds.BLOCK_CLAY_PLACE, CustomSounds.BLOCK_CLAY_HIT, SoundEvents.MUD_FALL));
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_CLAY_BREAK, CustomSounds.BLOCK_CLAY_STEP, CustomSounds.BLOCK_CLAY_PLACE, CustomSounds.BLOCK_CLAY_HIT, SoundEvents.MUD.fallSound().orElseThrow().value()));
 
         provider.accept("clay_bricks", TagPair.Builder.create()
                 .addKey(Blocks.BRICKS)
                 .addKey(Blocks.BRICK_SLAB)
                 .addKey(Blocks.BRICK_STAIRS)
                 .addKey(Blocks.BRICK_WALL)
-                .group(1.0F, 1.3F, SoundEvents.NETHER_BRICKS_BREAK, SoundEvents.NETHER_BRICKS_STEP, SoundEvents.NETHER_BRICKS_PLACE, SoundEvents.NETHER_BRICKS_HIT, SoundEvents.NETHER_BRICKS_FALL));
+                .group(1.0F, 1.3F, SoundEvents.NETHER_BRICKS.breakSound().orElseThrow().value(), SoundEvents.NETHER_BRICKS.stepSound().orElseThrow().value(), SoundEvents.NETHER_BRICKS.placeSound().orElseThrow().value(), SoundEvents.NETHER_BRICKS.hitSound().orElseThrow().value(), SoundEvents.NETHER_BRICKS.fallSound().orElseThrow().value()));
 
         provider.accept("cobblestone", TagPair.Builder.create()
                 .addKey(Blocks.COBBLESTONE)
@@ -127,7 +127,7 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.DARK_PRISMARINE)
                 .addKey(Blocks.DARK_PRISMARINE_STAIRS)
                 .addKey(Blocks.DARK_PRISMARINE_SLAB)
-                .group(1.0F, 1.0F, SoundEvents.DEEPSLATE_TILES_BREAK, SoundEvents.DEEPSLATE_TILES_STEP, SoundEvents.DEEPSLATE_TILES_PLACE, SoundEvents.DEEPSLATE_TILES_HIT, SoundEvents.DEEPSLATE_TILES_FALL));
+                .group(1.0F, 1.0F, SoundEvents.DEEPSLATE_TILES.breakSound().orElseThrow().value(), SoundEvents.DEEPSLATE_TILES.stepSound().orElseThrow().value(), SoundEvents.DEEPSLATE_TILES.placeSound().orElseThrow().value(), SoundEvents.DEEPSLATE_TILES.hitSound().orElseThrow().value(), SoundEvents.DEEPSLATE_TILES.fallSound().orElseThrow().value()));
 
         provider.accept("deepslate_copper_ore", TagPair.Builder.create()
                 .addKey(Blocks.DEEPSLATE_COPPER_ORE)
@@ -143,27 +143,28 @@ public class DynamicTagPairs extends TagPairProvider {
 
         provider.accept("emerald_block", TagPair.Builder.create()
                 .addKey(Blocks.EMERALD_BLOCK)
-                .group(1.0F, 1.2F, SoundEvents.BONE_BLOCK_BREAK, SoundEvents.BONE_BLOCK_STEP, CustomSounds.BLOCK_QUARTZ_PLACE, SoundEvents.BONE_BLOCK_HIT, SoundEvents.BONE_BLOCK_FALL));
+                .group(1.0F, 1.2F, SoundEvents.BONE_BLOCK.breakSound().orElseThrow().value(), SoundEvents.BONE_BLOCK.stepSound().orElseThrow().value(), CustomSounds.BLOCK_QUARTZ_PLACE, SoundEvents.BONE_BLOCK.hitSound().orElseThrow().value(), SoundEvents.BONE_BLOCK.fallSound().orElseThrow().value()));
 
         provider.accept("end_stone", TagPair.Builder.create()
                 .addKey(Blocks.END_STONE)
-                .group(0.9F, 0.8F, CustomSounds.BLOCK_QUARTZ_BREAK, CustomSounds.BLOCK_QUARTZ_STEP, CustomSounds.BLOCK_QUARTZ_PLACE, SoundEvents.STONE_HIT, SoundEvents.STONE_FALL));
+                .group(0.9F, 0.8F, CustomSounds.BLOCK_QUARTZ_BREAK, CustomSounds.BLOCK_QUARTZ_STEP, CustomSounds.BLOCK_QUARTZ_PLACE, SoundEvents.STONE.hitSound().orElseThrow().value(), SoundEvents.STONE.fallSound().orElseThrow().value()));
 
         provider.accept("end_stone_bricks", TagPair.Builder.create()
                 .addKey(Blocks.END_STONE_BRICKS)
                 .addKey(Blocks.END_STONE_BRICK_STAIRS)
                 .addKey(Blocks.END_STONE_BRICK_SLAB)
                 .addKey(Blocks.END_STONE_BRICK_WALL)
-                .group(1.0F, 1.0F, SoundEvents.DEEPSLATE_BRICKS_BREAK, CustomSounds.BLOCK_QUARTZ_STEP, SoundEvents.DEEPSLATE_BRICKS_PLACE, SoundEvents.DEEPSLATE_BRICKS_HIT, SoundEvents.DEEPSLATE_BRICKS_FALL));
+                .group(1.0F, 1.0F, SoundEvents.DEEPSLATE_BRICKS.breakSound().orElseThrow().value(), CustomSounds.BLOCK_QUARTZ_STEP, SoundEvents.DEEPSLATE_BRICKS.placeSound().orElseThrow().value(), SoundEvents.DEEPSLATE_BRICKS.hitSound().orElseThrow().value(), SoundEvents.DEEPSLATE_BRICKS.fallSound().orElseThrow().value()));
 
         var glass = TagPair.Builder.create()
                 .addKey(Blocks.GLOWSTONE)
                 .addKey(Blocks.BEACON)
                 .addKey(Blocks.REDSTONE_LAMP)
                 .addKey(Blocks.SEA_LANTERN)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_GLASS_BREAK, CustomSounds.BLOCK_GLASS_STEP, CustomSounds.BLOCK_GLASS_PLACE, SoundEvents.GLASS_HIT, SoundEvents.GLASS_FALL);
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_GLASS_BREAK, CustomSounds.BLOCK_GLASS_STEP, CustomSounds.BLOCK_GLASS_PLACE, SoundEvents.GLASS.hitSound().orElseThrow().value(), SoundEvents.GLASS.fallSound().orElseThrow().value());
 
         for (ResourceKey<Block> block : BuiltInRegistries.BLOCK.registryKeySet().stream().toList()) {
+            //~ if >=26 'location()' -> 'identifier()'
             if (block.identifier().getPath().contains("glass")) {
                 //? if <1.21.2 {
                 /*var val = BuiltInRegistries.BLOCK.get(block);
@@ -179,7 +180,7 @@ public class DynamicTagPairs extends TagPairProvider {
         provider.accept("gold", TagPair.Builder.create()
                 .addKey(Blocks.GOLD_BLOCK)
                 .addKey(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE)
-                .group(1.0F, 1.6F, SoundEvents.NETHERITE_BLOCK_BREAK, CustomSounds.BLOCK_GOLD_BLOCK_STEP, SoundEvents.NETHERITE_BLOCK_PLACE, SoundEvents.NETHERITE_BLOCK_HIT, SoundEvents.NETHERITE_BLOCK_FALL));
+                .group(1.0F, 1.6F, SoundEvents.NETHERITE_BLOCK.breakSound().orElseThrow().value(), CustomSounds.BLOCK_GOLD_BLOCK_STEP, SoundEvents.NETHERITE_BLOCK.placeSound().orElseThrow().value(), SoundEvents.NETHERITE_BLOCK.hitSound().orElseThrow().value(), SoundEvents.NETHERITE_BLOCK.fallSound().orElseThrow().value()));
 
         provider.accept("gold_ore", TagPair.Builder.create()
                 .addKey(Blocks.GOLD_ORE)
@@ -187,11 +188,11 @@ public class DynamicTagPairs extends TagPairProvider {
 
         provider.accept("gravel", TagPair.Builder.create()
                 .addKey(Blocks.GRAVEL)
-                .group(1.0F, 1.2F, CustomSounds.BLOCK_GRAVEL_BREAK, CustomSounds.BLOCK_GRAVEL_STEP, CustomSounds.BLOCK_GRAVEL_PLACE, CustomSounds.BLOCK_GRAVEL_HIT, SoundEvents.GRAVEL_FALL));
+                .group(1.0F, 1.2F, CustomSounds.BLOCK_GRAVEL_BREAK, CustomSounds.BLOCK_GRAVEL_STEP, CustomSounds.BLOCK_GRAVEL_PLACE, CustomSounds.BLOCK_GRAVEL_HIT, SoundEvents.GRAVEL.fallSound().orElseThrow().value()));
 
         provider.accept("hay_block", TagPair.Builder.create()
                 .addKey(Blocks.HAY_BLOCK)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_HAY_BLOCK_BREAK, CustomSounds.BLOCK_HAY_BLOCK_STEP, CustomSounds.BLOCK_HAY_BLOCK_PLACE, CustomSounds.BLOCK_HAY_BLOCK_HIT, SoundEvents.TUFF_FALL));
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_HAY_BLOCK_BREAK, CustomSounds.BLOCK_HAY_BLOCK_STEP, CustomSounds.BLOCK_HAY_BLOCK_PLACE, CustomSounds.BLOCK_HAY_BLOCK_HIT, SoundEvents.TUFF.fallSound().orElseThrow().value()));
 
         provider.accept("ice", TagPair.Builder.create()
                 .addKey(Blocks.ICE)
@@ -202,7 +203,7 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.IRON_DOOR)
                 .addKey(Blocks.IRON_BLOCK)
                 .addKey(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE)
-                .group(1.0F, 1.2F, SoundEvents.NETHERITE_BLOCK_BREAK, CustomSounds.BLOCK_IRON_BLOCK_STEP, SoundEvents.NETHERITE_BLOCK_PLACE, SoundEvents.NETHERITE_BLOCK_HIT, SoundEvents.NETHERITE_BLOCK_FALL));
+                .group(1.0F, 1.2F, SoundEvents.NETHERITE_BLOCK.breakSound().orElseThrow().value(), CustomSounds.BLOCK_IRON_BLOCK_STEP, SoundEvents.NETHERITE_BLOCK.placeSound().orElseThrow().value(), SoundEvents.NETHERITE_BLOCK.hitSound().orElseThrow().value(), SoundEvents.NETHERITE_BLOCK.fallSound().orElseThrow().value()));
 
         provider.accept("iron_ore", TagPair.Builder.create()
                 .addKey(Blocks.IRON_ORE)
@@ -235,12 +236,16 @@ public class DynamicTagPairs extends TagPairProvider {
 
         provider.accept("lapis_block", TagPair.Builder.create()
                 .addKey(Blocks.LAPIS_BLOCK)
+                //? if >=26 {
                 .addMultipleKeys(Blocks.GLAZED_TERRACOTTA.asList())
-                .group(1.0F, 1.2F, SoundEvents.BONE_BLOCK_BREAK, SoundEvents.BONE_BLOCK_STEP, SoundEvents.BONE_BLOCK_PLACE, SoundEvents.BONE_BLOCK_HIT, SoundEvents.BONE_BLOCK_FALL));
+                //?} else {
+                /*.addMultipleKeys(Blocks.WHITE_GLAZED_TERRACOTTA, Blocks.ORANGE_GLAZED_TERRACOTTA, Blocks.MAGENTA_GLAZED_TERRACOTTA, Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA, Blocks.YELLOW_GLAZED_TERRACOTTA, Blocks.LIME_GLAZED_TERRACOTTA, Blocks.PINK_GLAZED_TERRACOTTA, Blocks.GRAY_GLAZED_TERRACOTTA, Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA, Blocks.CYAN_GLAZED_TERRACOTTA, Blocks.PURPLE_GLAZED_TERRACOTTA, Blocks.BLUE_GLAZED_TERRACOTTA, Blocks.BROWN_GLAZED_TERRACOTTA, Blocks.GREEN_GLAZED_TERRACOTTA, Blocks.RED_GLAZED_TERRACOTTA, Blocks.BLACK_GLAZED_TERRACOTTA)
+                *///?}
+                .group(1.0F, 1.2F, SoundEvents.BONE_BLOCK.breakSound().orElseThrow().value(), SoundEvents.BONE_BLOCK.stepSound().orElseThrow().value(), SoundEvents.BONE_BLOCK.placeSound().orElseThrow().value(), SoundEvents.BONE_BLOCK.hitSound().orElseThrow().value(), SoundEvents.BONE_BLOCK.fallSound().orElseThrow().value()));
 
         provider.accept("loom", TagPair.Builder.create()
                 .addKey(Blocks.LOOM)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_LOOM_BREAK, CustomSounds.BLOCK_LOOM_STEP, CustomSounds.BLOCK_LOOM_PLACE, CustomSounds.BLOCK_LOOM_HIT, SoundEvents.WOOD_FALL));
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_LOOM_BREAK, CustomSounds.BLOCK_LOOM_STEP, CustomSounds.BLOCK_LOOM_PLACE, CustomSounds.BLOCK_LOOM_HIT, SoundEvents.WOOD.fallSound().orElseThrow().value()));
 
         provider.accept("magma_block", TagPair.Builder.create()
                 .addKey(Blocks.MAGMA_BLOCK)
@@ -284,22 +289,24 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.MOSSY_STONE_BRICK_SLAB)
                 .addKey(Blocks.MOSSY_STONE_BRICK_STAIRS)
                 .addKey(Blocks.MOSSY_STONE_BRICK_WALL)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_MOSSY_COBBLESTONE_BREAK, CustomSounds.BLOCK_MOSSY_STONE_BRICKS_STEP, SoundEvents.DEEPSLATE_BRICKS_PLACE, CustomSounds.BLOCK_MOSSY_STONE_BRICKS_HIT, CustomSounds.BLOCK_MOSSY_STONE_BRICKS_FALL));
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_MOSSY_COBBLESTONE_BREAK, CustomSounds.BLOCK_MOSSY_STONE_BRICKS_STEP, SoundEvents.DEEPSLATE_BRICKS.placeSound().orElseThrow().value(), CustomSounds.BLOCK_MOSSY_STONE_BRICKS_HIT, CustomSounds.BLOCK_MOSSY_STONE_BRICKS_FALL));
 
         provider.accept("oak_log", TagPair.Builder.create()
                 .addKey(Blocks.OAK_LOG)
                 .addKey(Blocks.OAK_WOOD)
                 .addKey(Blocks.DARK_OAK_LOG)
                 .addKey(Blocks.DARK_OAK_WOOD)
+                //? if >=26 {
                 .addKey(Blocks.PALE_OAK_LOG)
                 .addKey(Blocks.PALE_OAK_WOOD)
+                //?}
                 .group(1.0F, 1.0F, CustomSounds.BLOCK_OAK_LOG_BREAK, CustomSounds.BLOCK_OAK_LOG_STEP, CustomSounds.BLOCK_OAK_LOG_PLACE, CustomSounds.BLOCK_OAK_LOG_HIT, CustomSounds.BLOCK_OAK_LOG_FALL));
 
         provider.accept("obsidian", TagPair.Builder.create()
                 .addKey(Blocks.RESPAWN_ANCHOR)
                 .addKey(Blocks.ENCHANTING_TABLE)
                 .addKey(Blocks.ENDER_CHEST)
-                .group(1.0F, 0.7F, SoundEvents.DEEPSLATE_BREAK, SoundEvents.DEEPSLATE_STEP, SoundEvents.DEEPSLATE_PLACE, SoundEvents.DEEPSLATE_HIT, SoundEvents.DEEPSLATE_FALL));
+                .group(1.0F, 0.7F, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), SoundEvents.DEEPSLATE.stepSound().orElseThrow().value(), SoundEvents.DEEPSLATE.placeSound().orElseThrow().value(), SoundEvents.DEEPSLATE.hitSound().orElseThrow().value(), SoundEvents.DEEPSLATE.fallSound().orElseThrow().value()));
 
         provider.accept("packed_ice", TagPair.Builder.create()
                 .addKey(Blocks.FROSTED_ICE)
@@ -313,7 +320,7 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.PRISMARINE_SLAB)
                 .addKey(Blocks.PRISMARINE_WALL)
                 .addKey(Blocks.END_STONE)
-                .group(1.0F, 1.0F, SoundEvents.DEEPSLATE_BREAK, SoundEvents.DEEPSLATE_STEP, SoundEvents.DEEPSLATE_PLACE, SoundEvents.DEEPSLATE_HIT, SoundEvents.DEEPSLATE_FALL));
+                .group(1.0F, 1.0F, SoundEvents.DEEPSLATE.breakSound().orElseThrow().value(), SoundEvents.DEEPSLATE.stepSound().orElseThrow().value(), SoundEvents.DEEPSLATE.placeSound().orElseThrow().value(), SoundEvents.DEEPSLATE.hitSound().orElseThrow().value(), SoundEvents.DEEPSLATE.fallSound().orElseThrow().value()));
 
         provider.accept("quartz", TagPair.Builder.create()
                 .addKey(Blocks.QUARTZ_BLOCK)
@@ -329,7 +336,7 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.DIAMOND_BLOCK)
                 .addKey(Blocks.OBSIDIAN)
                 .addKey(Blocks.CRYING_OBSIDIAN)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_QUARTZ_BREAK, CustomSounds.BLOCK_QUARTZ_STEP, SoundEvents.DEEPSLATE_PLACE, SoundEvents.STONE_HIT, SoundEvents.DEEPSLATE_FALL));
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_QUARTZ_BREAK, CustomSounds.BLOCK_QUARTZ_STEP, SoundEvents.DEEPSLATE.placeSound().orElseThrow().value(), SoundEvents.STONE.hitSound().orElseThrow().value(), SoundEvents.DEEPSLATE.fallSound().orElseThrow().value()));
 
         provider.accept("raw_gold_block", TagPair.Builder.create()
                 .addKey(Blocks.RAW_GOLD_BLOCK)
@@ -356,14 +363,14 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.SMOOTH_SANDSTONE_SLAB)
                 .addKey(Blocks.SMOOTH_RED_SANDSTONE_STAIRS)
                 .addKey(Blocks.SMOOTH_RED_SANDSTONE_SLAB)
-                .group(1.0F, 1.0F, SoundEvents.TUFF_BREAK, CustomSounds.BLOCK_SANDSTONE_STEP, SoundEvents.TUFF_PLACE, SoundEvents.TUFF_HIT, SoundEvents.TUFF_FALL));
+                .group(1.0F, 1.0F, SoundEvents.TUFF.breakSound().orElseThrow().value(), CustomSounds.BLOCK_SANDSTONE_STEP, SoundEvents.TUFF.placeSound().orElseThrow().value(), SoundEvents.TUFF.hitSound().orElseThrow().value(), SoundEvents.TUFF.fallSound().orElseThrow().value()));
 
         provider.accept("sheet_metal", TagPair.Builder.create()
                 .addKey(Blocks.IRON_BARS)
                 .addKey(Blocks.IRON_TRAPDOOR)
                 .addKey(Blocks.HOPPER)
                 .addKey(BlockTags.CAULDRONS)
-                .group(1.0F, 1.2F, CustomSounds.BLOCK_SHEET_METAL_BREAK, CustomSounds.BLOCK_SHEET_METAL_STEP, SoundEvents.NETHERITE_BLOCK_PLACE, SoundEvents.NETHERITE_BLOCK_HIT, SoundEvents.NETHERITE_BLOCK_FALL));
+                .group(1.0F, 1.2F, CustomSounds.BLOCK_SHEET_METAL_BREAK, CustomSounds.BLOCK_SHEET_METAL_STEP, SoundEvents.NETHERITE_BLOCK.placeSound().orElseThrow().value(), SoundEvents.NETHERITE_BLOCK.hitSound().orElseThrow().value(), SoundEvents.NETHERITE_BLOCK.fallSound().orElseThrow().value()));
 
         provider.accept("spruce_leaves", TagPair.Builder.create()
                 .addKey(Blocks.SPRUCE_LEAVES)
@@ -403,13 +410,17 @@ public class DynamicTagPairs extends TagPairProvider {
                 .addKey(Blocks.STONE_BRICK_SLAB)
                 .addKey(Blocks.STONE_BRICK_STAIRS)
                 .addKey(Blocks.STONE_BRICK_WALL)
-                .group(1.0F, 1.0F, CustomSounds.BLOCK_COBBLESTONE_BREAK, CustomSounds.BLOCK_STONE_BRICKS_STEP, SoundEvents.DEEPSLATE_BRICKS_PLACE, CustomSounds.BLOCK_STONE_BRICKS_HIT, CustomSounds.BLOCK_STONE_BRICKS_FALL));
+                .group(1.0F, 1.0F, CustomSounds.BLOCK_COBBLESTONE_BREAK, CustomSounds.BLOCK_STONE_BRICKS_STEP, SoundEvents.DEEPSLATE_BRICKS.placeSound().orElseThrow().value(), CustomSounds.BLOCK_STONE_BRICKS_HIT, CustomSounds.BLOCK_STONE_BRICKS_FALL));
 
         provider.accept("terracotta", TagPair.Builder.create()
+                //? if >=26 {
                 .addMultipleKeys(Blocks.DYED_TERRACOTTA.asList())
+                //?} else {
+                /*.addMultipleKeys(Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA)
+                *///?}
                 .addKey(Blocks.TERRACOTTA)
                 .addKey(Blocks.BEDROCK)
-                .group(1.0F, 0.6F, SoundEvents.CALCITE_BREAK, SoundEvents.CALCITE_STEP, SoundEvents.CALCITE_PLACE, SoundEvents.CALCITE_HIT, SoundEvents.CALCITE_FALL));
+                .group(1.0F, 0.6F, SoundEvents.CALCITE.breakSound().orElseThrow().value(), SoundEvents.CALCITE.stepSound().orElseThrow().value(), SoundEvents.CALCITE.placeSound().orElseThrow().value(), SoundEvents.CALCITE.hitSound().orElseThrow().value(), SoundEvents.CALCITE.fallSound().orElseThrow().value()));
     }
 }
 /*?}*/

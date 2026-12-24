@@ -1,9 +1,9 @@
 package dev.imb11.sounds.gui;
 
 //? if >=26.3 {
-/*import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.Blaze3D;
 import java.net.URI;
-*///?}
+//?}
 import dev.imb11.mru.RenderUtils;
 import dev.imb11.sounds.SoundsClient;
 import dev.imb11.sounds.config.*;
@@ -38,14 +38,14 @@ public class SoundsConfigScreen extends Screen {
     public int supporterIndex = -1;
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractRenderState(GuiGraphicsExtractor context) {
         super.extractRenderState(context);
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         super.extractRenderState(context, mouseX, mouseY, delta);
-    //?}
+    *///?}
 
         assert this.minecraft != null;
         context.centeredText(this.minecraft.font, Component.translatable("sounds.config.title"), this.width / 2, 10, 0xFFFFFFFF);
@@ -147,15 +147,15 @@ public class SoundsConfigScreen extends Screen {
         int doneButtonWidth = this.width - discordAndKoFiButtonsWidth;
         Button buttonWidget = new GreyButton(180, this.height - 30, doneButtonWidth, 20, CommonComponents.GUI_DONE, (btn) -> this.minecraft.gui.setScreen(this.parent), Supplier::get);
         //? if <26.3 {
-        Button koFiButton = new GreyButton(10, this.height - 30, 80, 20, Component.literal("Donate").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD), (btn) -> Util.getPlatform().openUri("https://ko-fi.com/imb11"), Supplier::get);
-        //?} else {
-        /*Button koFiButton = new GreyButton(10, this.height - 30, 80, 20, Component.literal("Donate").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD), (btn) -> Blaze3D.openUri(URI.create("https://ko-fi.com/imb11")), Supplier::get);
-        *///?}
+        /*Button koFiButton = new GreyButton(10, this.height - 30, 80, 20, Component.literal("Donate").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD), (btn) -> Util.getPlatform().openUri("https://ko-fi.com/imb11"), Supplier::get);
+        *///?} else {
+        Button koFiButton = new GreyButton(10, this.height - 30, 80, 20, Component.literal("Donate").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD), (btn) -> Blaze3D.openUri(URI.create("https://ko-fi.com/imb11")), Supplier::get);
+        //?}
         //? if <26.3 {
-        Button discordButton = new GreyButton(95, this.height - 30, 80, 20, Component.literal("Discord").withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD), (btn) -> Util.getPlatform().openUri("https://discord.imb11.dev/"), Supplier::get);
-        //?} else {
-        /*Button discordButton = new GreyButton(95, this.height - 30, 80, 20, Component.literal("Discord").withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD), (btn) -> Blaze3D.openUri(URI.create("https://discord.imb11.dev/")), Supplier::get);
-        *///?}
+        /*Button discordButton = new GreyButton(95, this.height - 30, 80, 20, Component.literal("Discord").withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD), (btn) -> Util.getPlatform().openUri("https://discord.imb11.dev/"), Supplier::get);
+        *///?} else {
+        Button discordButton = new GreyButton(95, this.height - 30, 80, 20, Component.literal("Discord").withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD), (btn) -> Blaze3D.openUri(URI.create("https://discord.imb11.dev/")), Supplier::get);
+        //?}
         this.addRenderableWidget(buttonWidget);
         this.addRenderableWidget(koFiButton);
         this.addRenderableWidget(discordButton);

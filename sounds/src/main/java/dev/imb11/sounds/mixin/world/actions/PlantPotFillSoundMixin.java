@@ -7,6 +7,8 @@ import dev.imb11.sounds.sound.context.ItemStackSoundContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <26
+//import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +38,7 @@ public class PlantPotFillSoundMixin {
     }
 
     @Inject(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;consume(ILnet/minecraft/world/entity/LivingEntity;)V"))
+    //~ if <26 '<InteractionResult>' -> '<ItemInteractionResult>'
     public void playPlantPotFillSound(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> cir) {
         if(level.isClientSide()) {
             SoundsConfig.get(WorldSoundsConfig.class).plantPotFillSoundEffect.playDynamicSound(stack, new ItemStackSoundContext());

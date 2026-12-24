@@ -6,8 +6,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 //? if >=26.3 {
-/*import net.minecraft.world.level.levelgen.synth.Noise;
-*///?}
+import net.minecraft.world.level.levelgen.synth.Noise;
+//?}
 
 public class SnowNoise {
     public static final SnowNoise DEPTH = new SnowNoise("snow_depth", -7, 1.0, 1.0, 0.5);
@@ -38,27 +38,27 @@ public class SnowNoise {
     private final class Sampler {
         private final long seed;
         //? if >=26.3 {
-        /*private final Noise noise;
-        *///?} else {
-        private final NormalNoise noise;
-        //?}
+        private final Noise noise;
+        //?} else {
+        /*private final NormalNoise noise;
+        *///?}
 
         private Sampler(long seed) {
             this.seed = seed;
             RandomSource random = new XoroshiroRandomSource(seed).forkPositional().fromHashOf(SnowNoise.this.name);
             //? if >=26.3 {
-            /*this.noise = NormalNoise.createParity(SnowNoise.this.firstOctave, SnowNoise.this.amplitudes).create(random);
-            *///?} else {
-            this.noise = NormalNoise.create(random, new NormalNoise.NoiseParameters(SnowNoise.this.firstOctave, SnowNoise.this.amplitudes));
-            //?}
+            this.noise = NormalNoise.createParity(SnowNoise.this.firstOctave, SnowNoise.this.amplitudes).create(random);
+            //?} else {
+            /*this.noise = NormalNoise.create(random, new NormalNoise.NoiseParameters(SnowNoise.this.firstOctave, SnowNoise.this.amplitudes));
+            *///?}
         }
 
         private float value(int x, int z) {
             //? if >=26.3 {
-            /*return this.noise.get(x, 0, z);
-            *///?} else {
-            return (float) this.noise.getValue(x, 0, z);
-            //?}
+            return this.noise.get(x, 0, z);
+            //?} else {
+            /*return (float) this.noise.getValue(x, 0, z);
+            *///?}
         }
     }
 }

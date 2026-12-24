@@ -1,4 +1,4 @@
-//? fabric {
+//? fabric && >=26 {
 package dev.imb11.snow.fabric;
 
 import dev.imb11.snow.gametest.SnowGameTests;
@@ -21,4 +21,15 @@ public class SnowFabricGameTests {
         }));
     }
 }
-//?}
+//?} else if fabric {
+/*package dev.imb11.snow.fabric;
+
+import dev.imb11.snow.gametest.SnowGameTests;
+import net.minecraft.gametest.framework.GameTestRegistry;
+
+public class SnowFabricGameTests {
+    public static void register() {
+        GameTestRegistry.register(SnowGameTests.class);
+    }
+}
+*///?}

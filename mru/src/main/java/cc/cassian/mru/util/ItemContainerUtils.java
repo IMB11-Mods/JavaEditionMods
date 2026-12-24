@@ -1,5 +1,6 @@
 package cc.cassian.mru.util;
 
+//? if >26
 import cc.cassian.mru.compat.SatchelsCompat;
 import cc.cassian.mru.compat.*;
 import net.minecraft.world.entity.player.Inventory;
@@ -158,9 +159,11 @@ public class ItemContainerUtils {
 		else if (components.has(DataComponents.CONTAINER)) {
 			return true;
 		}
+		//? if >26 {
 		else if (ModCompat.SATCHELS && SatchelsCompat.isSatchel(components)) {
 			return true;
 		}
+		//?}
 		return true;
 	}
 
@@ -175,24 +178,26 @@ public class ItemContainerUtils {
 			BundleContents bundleContents = components.get(DataComponents.BUNDLE_CONTENTS);
 			if (bundleContents != null) {
 				//~ if >26.2 'itemCopyStream'->'itemCopies'
-				return bundleContents.itemCopyStream();
+				return bundleContents.itemCopies();
 			}
 		}
 		else if (components.has(DataComponents.CONTAINER)) {
 			ItemContainerContents containerContents = components.get(DataComponents.CONTAINER);
 			if (containerContents != null) {
 				//? >26.2 {
-				/*return containerContents.itemCopies();
-				*///?} else if >26 {
-				return containerContents.allItemsCopyStream();
-				 //?} else {
+				return containerContents.itemCopies();
+				//?} else if >26 {
+				/*return containerContents.allItemsCopyStream();
+				 *///?} else {
 				/*return containerContents.stream();
 				*///?}
 			}
 		}
+		//? if >26 {
 		else if (ModCompat.SATCHELS) {
 			return SatchelsCompat.getContents(components);
 		}
+		//?}
 		return Stream.empty();
 	}
 

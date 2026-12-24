@@ -1,6 +1,6 @@
 #version 330
 //? if >=26.4 {
-/*#extension GL_ARB_separate_shader_objects : require
+#extension GL_ARB_separate_shader_objects : require
 
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
@@ -13,18 +13,18 @@ layout(location = 0) noperspective out vec2 screenUv;
 layout(location = 1) out vec3 surfacePosition;
 layout(location = 2) flat out vec4 revealDistances;
 layout(location = 3) flat out vec4 projectionMask;
-*///?} else {
-in vec3 Position;
-in vec2 UV0;
-in vec4 Color;
-
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
-
-noperspective out vec2 screenUv;
-out vec3 surfacePosition;
-flat out vec4 revealDistances;
-flat out vec4 projectionMask;
+//?} else {
+//in vec3 Position;
+//in vec2 UV0;
+//in vec4 Color;
+//
+//#moj_import <minecraft:dynamictransforms.glsl>
+//#moj_import <minecraft:projection.glsl>
+//
+//noperspective out vec2 screenUv;
+//out vec3 surfacePosition;
+//flat out vec4 revealDistances;
+//flat out vec4 projectionMask;
 //?}
 
 void main() {

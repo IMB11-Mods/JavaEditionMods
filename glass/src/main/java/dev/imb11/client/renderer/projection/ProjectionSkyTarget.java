@@ -1,10 +1,10 @@
 package dev.imb11.client.renderer.projection;
 
 //? if <26.4 {
-import com.mojang.blaze3d.GpuFormat;
+/*import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 
 final class ProjectionSkyTarget extends RenderTarget {
@@ -36,4 +36,4 @@ final class ProjectionSkyTarget extends RenderTarget {
         return current().getDepthTextureView();
     }
 }
-//?}
+*///?}

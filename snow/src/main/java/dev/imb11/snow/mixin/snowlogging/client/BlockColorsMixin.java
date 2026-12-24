@@ -14,6 +14,7 @@ import java.util.List;
 public class BlockColorsMixin {
     @Inject(method = "createDefault", at = @At("RETURN"))
     private static void snow$tintSnowloggedPlants(CallbackInfoReturnable<BlockColors> cir) {
+        //~ if >=26 'new SnowloggedTintSource()'->'List.of(new SnowloggedTintSource())'
         cir.getReturnValue().register(List.of(new SnowloggedTintSource()), Blocks.SNOW);
     }
 }

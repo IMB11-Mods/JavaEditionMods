@@ -37,19 +37,19 @@ public class CompactPresetWidget extends PresetWidget<CompactCarouselScreen> {
         setChildOffset(copyButton, (getWidth() / 2) + 4, getHeight() - 48);
         copyButton.setSize(getWidth() / 2 - (4 * 2), 20);
         //? if >=26.4 {
-        /*copyButton.setVisible(false);
-        *///?} else {
-        copyButton.visible = false;
-        //?}
+        copyButton.setVisible(false);
+        //?} else {
+        /*copyButton.visible = false;
+        *///?}
 
         setChildOffset(deleteButton, (getWidth() / 2) + 4, getHeight() - 24);
         deleteButton.setSize(getWidth() / 2 - (4 * 2), 20);
         deleteButton.setMessage(Component.translatable("skinshuffle.carousel.preset_widget.delete").withStyle(ChatFormatting.RED));
         //? if >=26.4 {
-        /*deleteButton.setVisible(false);
-        *///?} else {
-        deleteButton.visible = false;
-        //?}
+        deleteButton.setVisible(false);
+        //?} else {
+        /*deleteButton.visible = false;
+        *///?}
     }
 
     @Override
@@ -57,16 +57,16 @@ public class CompactPresetWidget extends PresetWidget<CompactCarouselScreen> {
         var editMode = parent.isEditMode();
 
         //? if >=26.4 {
-        /*selectButton.setVisible(!editMode);
+        selectButton.setVisible(!editMode);
         editButton.setVisible(!editMode);
         copyButton.setVisible(editMode);
         deleteButton.setVisible(editMode);
-        *///?} else {
-        selectButton.visible = !editMode;
+        //?} else {
+        /*selectButton.visible = !editMode;
         editButton.visible = !editMode;
         copyButton.visible = editMode;
         deleteButton.visible = editMode;
-        //?}
+        *///?}
     }
 
     @Override

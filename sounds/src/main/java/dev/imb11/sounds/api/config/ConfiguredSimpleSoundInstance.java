@@ -32,11 +32,13 @@ public class ConfiguredSimpleSoundInstance extends SimpleSoundInstance {
     }
 
     public static ConfiguredSimpleSoundInstance forUI(final SoundEvent sound, final float pitch, final float volume) {
+        //~ if >=26 'getLocation()' -> 'location()'
         return forUI(sound.location(), pitch, volume);
     }
 
     public static ConfiguredSimpleSoundInstance forUI(final Identifier sound, final float pitch, final float volume) {
         return new ConfiguredSimpleSoundInstance(
+                //~ if >=26 'SoundSource.MASTER' -> 'SoundSource.UI'
                 sound, SoundSource.UI, volume, pitch, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true,
                 false);
     }

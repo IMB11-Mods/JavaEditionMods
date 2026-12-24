@@ -15,6 +15,7 @@ public class SnowProfiles {
     public static final ResourceKey<Registry<SnowProfile>> KEY = ResourceKey.createRegistryKey(Snow.id("snow_profile"));
 
     public static Optional<SnowProfile> get(LevelReader level, Holder<Biome> biome) {
+        //~ if >=26 'registry(KEY)'->'lookup(KEY)'
         return level.registryAccess().lookup(KEY).flatMap(registry -> resolve(registry.stream(), biome));
     }
 

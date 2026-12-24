@@ -1,6 +1,6 @@
 package dev.imb11.client.renderer.projection;
 
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -28,19 +28,19 @@ import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SectionBufferBuilderPool;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.Frustum;
 //? if >=26.4 {
-/*import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureHandle;
-*///?} else {
-import net.minecraft.client.renderer.texture.AbstractTexture;
-//?}
+//?} else {
+/*import net.minecraft.client.renderer.texture.AbstractTexture;
+*///?}
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -744,7 +744,7 @@ public final class ProjectionRenderManager {
         feed.terrainReadyFrames = 0;
         if (feed.target == null) {
             //~ if >=26.4 'true, GpuFormat.RGBA8_UNORM' -> 'GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT'
-            feed.target = new TextureTarget("GLASS feed", portalView.targetWidth(), portalView.targetHeight(), true, GpuFormat.RGBA8_UNORM);
+            feed.target = new TextureTarget("GLASS feed", portalView.targetWidth(), portalView.targetHeight(), GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
         } else {
             resizeTarget(feed, portalView.targetWidth(), portalView.targetHeight());
         }
@@ -774,10 +774,10 @@ public final class ProjectionRenderManager {
             feed.textureProxy = new ProjectionTargetTexture(feed);
             feed.textureManager = minecraft.getTextureManager();
             //? if >=26.4 {
-            /*feed.textureManager.registerProvider(feed.textureLocation, new ExternalTextureProvider(feed.textureProxy, (id, directory) -> {}));
-            *///?} else {
-            feed.textureManager.register(feed.textureLocation, feed.textureProxy);
-            //?}
+            feed.textureManager.registerProvider(feed.textureLocation, new ExternalTextureProvider(feed.textureProxy, (id, directory) -> {}));
+            //?} else {
+            /*feed.textureManager.register(feed.textureLocation, feed.textureProxy);
+            *///?}
         }
         return !created;
     }
@@ -1075,7 +1075,7 @@ public final class ProjectionRenderManager {
             Vec3 sample = camera.add(offset.x, offset.y, offset.z);
             pos.set(sample.x, sample.y, sample.z);
             //~ if >=26.4 'blocksView(level, pos)' -> 'blocksView(level, pos, new AABB(sample, sample))'
-            if (blocksView(level, pos)) {
+            if (blocksView(level, pos, new AABB(sample, sample))) {
                 return true;
             }
         }
@@ -1083,7 +1083,7 @@ public final class ProjectionRenderManager {
     }
 
     //~ if >=26.4 'BlockPos pos)' -> 'BlockPos pos, AABB nearPlane)'
-    private static boolean blocksView(ClientLevel level, BlockPos pos) {
+    private static boolean blocksView(ClientLevel level, BlockPos pos, AABB nearPlane) {
         if (level.isOutsideBuildHeight(pos.getY())) {
             return false;
         }
@@ -1093,7 +1093,7 @@ public final class ProjectionRenderManager {
         }
         BlockState state = level.getBlockState(pos);
         //~ if >=26.4 'state.isViewBlocking(level, pos)' -> 'state.isViewBlocking(level, pos, nearPlane)'
-        return state.getRenderShape() != RenderShape.INVISIBLE && state.isViewBlocking(level, pos);
+        return state.getRenderShape() != RenderShape.INVISIBLE && state.isViewBlocking(level, pos, nearPlane);
     }
 
     private static Vec3 directionVector(Direction direction) {
@@ -1448,7 +1448,7 @@ public final class ProjectionRenderManager {
     }
 
     //? if >=26.4 {
-    /*private static final class ProjectionTargetTexture implements TextureHandle {
+    private static final class ProjectionTargetTexture implements TextureHandle {
         private ProjectionFeed feed;
 
         private ProjectionTargetTexture(ProjectionFeed feed) {
@@ -1469,8 +1469,8 @@ public final class ProjectionRenderManager {
             feed = null;
         }
     }
-    *///?} else {
-    private static final class ProjectionTargetTexture extends AbstractTexture {
+    //?} else {
+    /*private static final class ProjectionTargetTexture extends AbstractTexture {
         private ProjectionFeed feed;
 
         private ProjectionTargetTexture(ProjectionFeed feed) {
@@ -1492,5 +1492,5 @@ public final class ProjectionRenderManager {
             feed = null;
         }
     }
-    //?}
+    *///?}
 }

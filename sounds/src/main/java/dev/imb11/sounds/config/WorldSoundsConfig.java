@@ -1,9 +1,9 @@
 package dev.imb11.sounds.config;
 
 //? if >=26.3 {
-/*import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.Blaze3D;
 import java.net.URI;
-*///?}
+//?}
 import dev.imb11.mru.yacl.EntryType;
 import dev.imb11.sounds.api.config.ConfiguredSound;
 import dev.imb11.sounds.api.config.DynamicConfiguredSound;
@@ -41,13 +41,14 @@ public class WorldSoundsConfig extends ConfigGroup<WorldSoundsConfig> implements
     @SerialEntry
     public ConfiguredSound swordSwooshSoundEffect = new ConfiguredSound("swordSwoosh", CustomSounds.ITEM_SWORD_SWOOSH, true, 1.3F, 0.3F);
     @SerialEntry
-    public ConfiguredSound frostWalkerSoundEffect = new ConfiguredSound("frostWalker", SoundEvents.POWDER_SNOW_FALL, true, 2.0F, 0.5F);
+    public ConfiguredSound frostWalkerSoundEffect = new ConfiguredSound("frostWalker", SoundEvents.POWDER_SNOW.fallSound().orElseThrow().value(), true, 2.0F, 0.5F);
     @SerialEntry
+    //~ if >=26 'LEASH_KNOT_BREAK' -> 'LEAD_BREAK'
     public ConfiguredSound leadSnappingSoundEffect = new ConfiguredSound("leadSnapping", SoundEvents.LEAD_BREAK, true, 1.0F, 0.5F);
     @SerialEntry
     public ConfiguredSound bowPullSoundEffect = new ConfiguredSound("bowPull", SoundEvents.CROSSBOW_LOADING_MIDDLE, true, 1.0F, 0.25F);
     @SerialEntry
-    public DynamicConfiguredSound<ItemStack, ItemStackSoundContext> plantPotFillSoundEffect = new DynamicConfiguredSound<>("plantPotFill", SoundEvents.GRASS_PLACE, true, 1.1F, 0.4F, true);
+    public DynamicConfiguredSound<ItemStack, ItemStackSoundContext> plantPotFillSoundEffect = new DynamicConfiguredSound<>("plantPotFill", SoundEvents.GRASS.placeSound().orElseThrow().value(), true, 1.1F, 0.4F, true);
     @SerialEntry
     public ConfiguredSound cakeEatSoundEffect = new ConfiguredSound("cakeEat", SoundEvents.GENERIC_EAT, true, 1.2F, 0.7F);
     @SerialEntry
@@ -99,10 +100,10 @@ public class WorldSoundsConfig extends ConfigGroup<WorldSoundsConfig> implements
                         .name(Component.literal("Open Wiki"))
                         .description(OptionDescription.EMPTY)
                         //? if <26.3 {
-                        .action((screen, option) -> Util.getPlatform().openUri("https://github.com/IMB11-Mods/JavaEditionMods/wiki"))
-                        //?} else {
-                        /*.action((screen, option) -> Blaze3D.openUri(URI.create("https://github.com/IMB11-Mods/JavaEditionMods/wiki")))
-                        *///?}
+                        /*.action((screen, option) -> Util.getPlatform().openUri("https://github.com/IMB11-Mods/JavaEditionMods/wiki"))
+                        *///?} else {
+                        .action((screen, option) -> Blaze3D.openUri(URI.create("https://github.com/IMB11-Mods/JavaEditionMods/wiki")))
+                        //?}
                         .build())
                 .option(LabelOption.create(Component.empty()))
                 .option(ListOption.<String>createBuilder()

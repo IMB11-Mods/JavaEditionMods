@@ -14,7 +14,7 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
 //? if >=26.3
-/*import java.net.URI;*/
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,10 +48,10 @@ public class WelcomeGuideScreen extends Screen {
                         new ConfirmLinkScreen(
                                 ignored -> onClose(),
                                 //? if >=26.3 {
-                                /*URI.create("https://youtu.be/CNMASU7GQBs"),
-                                *///?} else {
-                                "https://youtu.be/CNMASU7GQBs",
-                                //?}
+                                URI.create("https://youtu.be/CNMASU7GQBs"),
+                                //?} else {
+                                /*"https://youtu.be/CNMASU7GQBs",
+                                *///?}
                                 true
                         )
                 )
@@ -59,14 +59,14 @@ public class WelcomeGuideScreen extends Screen {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         super.extractRenderState(graphics);
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-    //?}
+    *///?}
 
         graphics.text(
                 this.minecraft.font,
@@ -137,12 +137,12 @@ public class WelcomeGuideScreen extends Screen {
         }
 
         //? if >=26.4 {
-        /*@Override
-        protected void extractContents(GuiGraphicsExtractor graphics) {
-        *///?} else {
         @Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+        //?} else {
+        /*@Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        //?}
+        *///?}
             int currentY = this.getInnerTop();
             for (FormattedCharSequence line : this.wrappedLines) {
                 graphics.text(this.font, line, this.getX() + 10, currentY, 0xFFFFFFFF);

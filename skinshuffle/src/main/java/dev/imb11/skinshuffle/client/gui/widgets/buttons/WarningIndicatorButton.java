@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
@@ -35,17 +35,17 @@ public class WarningIndicatorButton extends IconButtonWidget {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractContents(GuiGraphicsExtractor context) {
         boolean hovered = context.containsPointInScissor(context.mouseX(), context.mouseY()) && this.areCoordinatesInRectangle(context.mouseX(), context.mouseY());
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         boolean hovered = this.isHovered;
-    //?}
+    *///?}
         this.extractDefaultSprite(context);
         context.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.iconTexture,
                 this.getIconX(),
                 this.getIconY(),

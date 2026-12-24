@@ -50,6 +50,7 @@ import java.util.function.Supplier;
 public class SnowloggingAttachment {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Snow.MOD_ID);
     public static final Supplier<AttachmentType<SnowloggedPlants>> TYPE = ATTACHMENT_TYPES.register("snowlogged_plants", () -> AttachmentType.builder(() -> SnowloggedPlants.EMPTY)
+            //~ if >=26 'SnowloggedPlants.CODEC'->'SnowloggedPlants.MAP_CODEC'
             .serialize(SnowloggedPlants.MAP_CODEC, plants -> !plants.isEmpty())
             .sync(new SyncHandler())
             .build());

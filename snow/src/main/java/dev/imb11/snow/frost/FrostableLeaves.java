@@ -24,6 +24,7 @@ public final class FrostableLeaves {
     private static final Set<Block> DEFAULT_SET = Set.copyOf(DEFAULTS);
 
     public static boolean contains(BlockState state) {
+        //~ if >=26 'getTag(TAG)'->'get(TAG)'
         return BuiltInRegistries.BLOCK.get(TAG).isPresent() ? state.is(TAG) : DEFAULT_SET.contains(state.getBlock());
     }
 }

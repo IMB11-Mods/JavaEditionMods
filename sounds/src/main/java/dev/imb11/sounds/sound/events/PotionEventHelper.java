@@ -32,6 +32,7 @@ public class PotionEventHelper {
             removedEffects.keySet().removeAll(currentEffects.keySet());
 
             for (Identifier effectId : removedEffects.keySet()) {
+                //~ if >=26 '.get(' -> '.getValue('
                 MobEffect statusEffect = BuiltInRegistries.MOB_EFFECT.getValue(effectId);
 
                 if (statusEffect == null) continue;
@@ -47,6 +48,7 @@ public class PotionEventHelper {
             addedEffects.keySet().removeAll(previousEffects.get().keySet());
 
             for (Identifier effectId : addedEffects.keySet()) {
+                //~ if >=26 '.get(' -> '.getValue('
                 MobEffect statusEffect = BuiltInRegistries.MOB_EFFECT.getValue(effectId);
 
                 if (statusEffect == null) continue;

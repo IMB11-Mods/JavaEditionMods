@@ -32,6 +32,7 @@ public final class FrostWeather {
     }
 
     public float interpolatedProgress() {
+        //~ if >=26 'getTimer'->'getDeltaTracker'
         return Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), this.previousProgress, this.progress);
     }
 }

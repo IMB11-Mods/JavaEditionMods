@@ -6,8 +6,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+//~ if >=26 'vehicle.' -> 'vehicle.minecart.' {
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+//~}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,6 +24,7 @@ public abstract class FurnaceMinecartEntityMixin extends AbstractMinecart {
     }
 
     @Inject(method = "interact", at = @At(value = "TAIL"))
+    //~ if >=26 'InteractionHand hand,' -> 'InteractionHand hand, Vec3 location,'
     public void $furnace_minecart_fuel_sound_effect(Player player, InteractionHand hand, Vec3 location, CallbackInfoReturnable<InteractionResult> cir) {
         if (this.level().isClientSide()) {
             SoundsConfig.get(WorldSoundsConfig.class).furnaceMinecartFuelSoundEffect.playSound(true);

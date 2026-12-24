@@ -39,6 +39,7 @@ public class TagPairHelper {
             var val = entry.getValue();
             for (Either<ResourceKey<Block>, TagKey<Block>> registryKeyTagKeyEither : val.getKeys().getInternalList()) {
                 if(registryKeyTagKeyEither.left().isPresent()) {
+                    //~ if >=26 'location()' -> 'identifier()'
                     BLOCK_CACHE.put(registryKeyTagKeyEither.left().get().identifier(), id);
                 } else if(registryKeyTagKeyEither.right().isPresent()) {
                     //? fabric {
@@ -46,9 +47,11 @@ public class TagPairHelper {
                         BLOCK_CACHE.put(identifier, id);
                     });
                     //?} else {
-                    /*var vals = BuiltInRegistries.BLOCK.get(registryKeyTagKeyEither.right().get());
+                    /*//~ if >=26 'BLOCK.getTag(' -> 'BLOCK.get('
+                    var vals = BuiltInRegistries.BLOCK.get(registryKeyTagKeyEither.right().get());
                     if(vals.isPresent()) {
                         for (Holder<Block> block : vals.get()) {
+                            //~ if >=26 'location()' -> 'identifier()'
                             BLOCK_CACHE.put(block.unwrapKey().get().identifier(), id);
                         }
                     } else {

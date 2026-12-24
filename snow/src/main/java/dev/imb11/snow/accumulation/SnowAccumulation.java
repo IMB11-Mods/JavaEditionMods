@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+//~ if >=26 'level.GameRules'->'level.gamerules.GameRules'
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -45,6 +46,7 @@ public class SnowAccumulation {
 
     public static int target(ServerLevel level, BlockPos pos) {
         Optional<SnowProfile> profile = SnowProfiles.get(level, level.getBiome(pos));
+        //~ if >=26 'getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT)'->'get(GameRules.MAX_SNOW_ACCUMULATION_HEIGHT)'
         int gamerule = level.getGameRules().get(GameRules.MAX_SNOW_ACCUMULATION_HEIGHT);
         int cap = Math.min(gamerule, SnowColumn.MAX_LAYERS);
         if (profile.isEmpty()) {
@@ -52,6 +54,7 @@ public class SnowAccumulation {
         }
 
         int shaped = SnowGeneration.layers(level, pos, profile.get());
+        //~ if >=26 'gamerule != 1'->'gamerule != GameRules.MAX_SNOW_ACCUMULATION_HEIGHT.defaultValue()'
         return gamerule != GameRules.MAX_SNOW_ACCUMULATION_HEIGHT.defaultValue() ? Math.min(shaped, cap) : shaped;
     }
 

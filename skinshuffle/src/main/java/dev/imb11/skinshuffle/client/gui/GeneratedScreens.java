@@ -5,10 +5,10 @@ import dev.imb11.skinshuffle.client.gui.widgets.OpenCarouselButton;
 import dev.imb11.skinshuffle.client.gui.widgets.SkinPreviewWidget;
 import dev.imb11.skinshuffle.client.gui.widgets.buttons.WarningIndicatorButton;
 //? if >=26.4 {
-/*import net.minecraft.client.gui.screens.reporting.DraftIconButton;
-*///?} else {
-import dev.imb11.skinshuffle.mixin.accessor.GameMenuScreenAccessor;
-//?}
+import net.minecraft.client.gui.screens.reporting.DraftIconButton;
+//?} else {
+/*import dev.imb11.skinshuffle.mixin.accessor.GameMenuScreenAccessor;
+*///?}
 import dev.imb11.skinshuffle.networking.ClientSkinHandling;
 import dev.imb11.skinshuffle.util.NetworkingUtil;
 import dev.imb11.skinshuffle.util.ToastHelper;
@@ -38,15 +38,15 @@ public class GeneratedScreens {
 
             if (!SkinShuffleConfig.get().displayInPauseMenu) return widgets;
             //? if >=26.4 {
-            /*for (var child : gameMenuScreen.children()) {
+            for (var child : gameMenuScreen.children()) {
                 if (child instanceof DraftIconButton disconnectButton) {
                     y = disconnectButton.getY();
                     break;
                 }
             }
-            *///?} else {
-            y = ((GameMenuScreenAccessor) gameMenuScreen).getDisconnectButton().getY();
-            //?}
+            //?} else {
+            /*y = ((GameMenuScreenAccessor) gameMenuScreen).getDisconnectButton().getY();
+            *///?}
             x -= 25 / 2;
 
             widgets.add(new WarningIndicatorButton(x + 72, y, gameMenuScreen));

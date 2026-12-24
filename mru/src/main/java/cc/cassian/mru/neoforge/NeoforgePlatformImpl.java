@@ -54,7 +54,11 @@ public class NeoforgePlatformImpl implements Platform {
 
     @Override
     public boolean isClient() {
+        //? if >1.21.9 {
         return FMLEnvironment.getDist().isClient();
+        //?} else {
+        /^return FMLEnvironment.dist.isClient();
+        ^///?}
     }
 }
 *///?}

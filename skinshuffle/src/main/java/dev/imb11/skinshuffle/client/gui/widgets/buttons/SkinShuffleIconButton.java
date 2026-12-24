@@ -4,7 +4,7 @@ import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -23,17 +23,17 @@ public class SkinShuffleIconButton extends Button {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractContents(GuiGraphicsExtractor graphics) {
         boolean hovered = graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && this.areCoordinatesInRectangle(graphics.mouseX(), graphics.mouseY());
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         boolean hovered = this.isHovered();
-    //?}
+    *///?}
         this.extractDefaultSprite(graphics);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 iconTexture.apply(this),
                 this.getX() + this.getWidth() / 2 - (16 / 2),
                 this.getY() + this.getHeight() / 2 - (16 / 2),

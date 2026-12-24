@@ -11,7 +11,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
+//~ if >=26 'EntityType'->'EntityTypes'
 import net.minecraft.world.entity.EntityTypes;
+//~ if >=26 'animal.Pig'->'animal.pig.Pig'
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -93,6 +95,7 @@ public class AccumulationTests {
 
     private static void pushesEntities(GameTestHelper helper) {
         SnowTestHelper.setBiome(helper, SnowTestHelper.biome(helper, Biomes.ICE_SPIKES));
+        //~ if >=26 'EntityType.PIG'->'EntityTypes.PIG'
         Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, SURFACE);
         fill(helper);
         double surface = SnowTestHelper.surfaceY(helper, SURFACE);

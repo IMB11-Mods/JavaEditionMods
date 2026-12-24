@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -201,26 +201,26 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
     private void updateActions() {
         Channel selected = selected();
         //? if >=26.4 {
-        /*choose.setVisible(selected != null && !isCurrent(selected) && !confirmingDelete);
-        *///?} else {
-        choose.visible = selected != null && !isCurrent(selected) && !confirmingDelete;
-        //?}
+        choose.setVisible(selected != null && !isCurrent(selected) && !confirmingDelete);
+        //?} else {
+        /*choose.visible = selected != null && !isCurrent(selected) && !confirmingDelete;
+        *///?}
         choose.active = selected != null && canChoose(selected);
         if (manage) {
             //? if >=26.4 {
-            /*unlink.setVisible(current() != null);
+            unlink.setVisible(current() != null);
             delete.setVisible(selected != null);
-            *///?} else {
-            unlink.visible = current() != null;
+            //?} else {
+            /*unlink.visible = current() != null;
             delete.visible = selected != null;
-            //?}
+            *///?}
             delete.active = selected != null && !ChannelManagerPersistence.DEFAULT_CHANNEL.equals(selected.name());
             delete.setTooltip(delete.active ? null : Tooltip.create(Component.literal("The Default channel cannot be deleted.")));
             //? if >=26.4 {
-            /*cancel.setVisible(selected != null && confirmingDelete);
-            *///?} else {
-            cancel.visible = selected != null && confirmingDelete;
-            //?}
+            cancel.setVisible(selected != null && confirmingDelete);
+            //?} else {
+            /*cancel.visible = selected != null && confirmingDelete;
+            *///?}
         }
     }
 
@@ -287,7 +287,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
     @Override
     //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)' -> 'GuiGraphicsExtractor graphics)'
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         InventoryPanels.panel(graphics, leftPos, topPos, panelWidth, panelHeight);
         Channel selected = selected();
         int previewTop = topPos + 38;
@@ -297,7 +297,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
             boolean ready = preview != null && selected.source() != null && selected.source().equals(preview.source())
                     && ProjectionRenderManager.isReady(preview);
             if (ready) {
-                graphics.blit(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, preview.textureLocation(), detailX + 1, previewTop + 1,
+                graphics.blit(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, preview.textureLocation(), detailX + 1, previewTop + 1,
                         0.0F, 1.0F, detailWidth - 2, previewBottom - previewTop - 2, 1, -1, 1, 1);
             } else {
                 String message = selected.source() == null ? "No linked camera"
@@ -314,7 +314,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
                     : "Select a channel to preview it."), detailX, previewBottom + 10, detailWidth, 0xFF404040, false);
         }
         //~ if >=26.4 '(graphics, mouseX, mouseY, partialTick)' -> '(graphics)'
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.extractContents(graphics);
     }
 
     private String fit(String text, int availableWidth) {
@@ -323,12 +323,12 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
     @Override
     //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY)' -> 'GuiGraphicsExtractor graphics)'
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, 10, 12, 0xFF404040, false);
         Channel current = current();
         String status = current == null ? "Not linked" : "Linked to " + current.name();
         //~ if >=26.4 'unlink.visible' -> 'unlink.isVisible()'
-        int right = panelWidth - (unlink != null && unlink.visible ? 72 : 10);
+        int right = panelWidth - (unlink != null && unlink.isVisible() ? 72 : 10);
         status = fit(status, Math.max(0, right - font.width(title) - 30));
         graphics.text(font, status, right - font.width(status), 12, 0xFF404040, false);
         graphics.text(font, "Channels", 10, 63, 0xFF404040, false);
@@ -338,9 +338,9 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
     @Override
     //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)' -> 'GuiGraphicsExtractor graphics)'
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         //~ if >=26.4 '(graphics, mouseX, mouseY, partialTick)' -> '(graphics)'
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -396,9 +396,9 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
         @Override
         //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)' -> 'GuiGraphicsExtractor graphics)'
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             //~ if >=26.4 '(graphics, mouseX, mouseY, partialTick)' -> '(graphics)'
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+            super.extractWidgetRenderState(graphics);
             if (children().isEmpty()) {
                 graphics.textWithWordWrap(font, Component.literal("No matching channels"), getX() + 8, getY() + 8, getWidth() - 16, 0xFFFFFFFF);
             }
@@ -443,7 +443,7 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
 
         @Override
         //~ if >=26.4 'GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick)' -> 'GuiGraphicsExtractor graphics, boolean hovered)'
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int x = getContentX();
             int y = getContentY();
             int width = getContentWidth();
@@ -455,10 +455,10 @@ public abstract class ChannelScreen<M extends ChannelMenu> extends AbstractConta
             graphics.text(font, status, x + width - font.width(status) - 3, y + 6, 0xFFFFFFFF, true);
             if (hovered && atLimit) {
                 //~ if >=26.4 ', mouseX, mouseY)' -> ', graphics.mouseX(), graphics.mouseY())'
-                graphics.setTooltipForNextFrame(Component.literal("Channel limit reached (" + ChannelManagerPersistence.MAX_CHANNELS + ")"), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(Component.literal("Channel limit reached (" + ChannelManagerPersistence.MAX_CHANNELS + ")"), graphics.mouseX(), graphics.mouseY());
             } else if (hovered && !shown.equals(name)) {
                 //~ if >=26.4 ', mouseX, mouseY)' -> ', graphics.mouseX(), graphics.mouseY())'
-                graphics.setTooltipForNextFrame(Component.literal(name), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(Component.literal(name), graphics.mouseX(), graphics.mouseY());
             }
         }
 

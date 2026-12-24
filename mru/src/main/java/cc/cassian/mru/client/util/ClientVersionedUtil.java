@@ -24,10 +24,10 @@ public class ClientVersionedUtil {
 
 	public static void registerOverlay(Identifier id, Overlay overlay) {
 		//? if fabric && >=26.4 {
-		/*HudElementRegistry.addFirst(id, guiGraphics -> overlay.render(guiGraphics, Minecraft.getInstance().getDeltaTracker()));
-		*///?} else if >1.21.5 {
-		HudElementRegistry.addFirst(id, overlay::render);
-		 //?} else {
+		HudElementRegistry.addFirst(id, guiGraphics -> overlay.render(guiGraphics, Minecraft.getInstance().getDeltaTracker()));
+		//?} else if >1.21.5 {
+		/*HudElementRegistry.addFirst(id, overlay::render);
+		 *///?} else {
 		/*HudRenderCallback.EVENT.register(overlay::render);
 		*///?}
 	}

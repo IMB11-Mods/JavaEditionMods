@@ -68,7 +68,7 @@ class ClientTestSupport {
 
     static void clickTab(ClientGameTestContext context, String translationKey) {
         //~ if >=26.4 'tab.tab().getTabTitle()'->'tab.getMessage()'
-        click(context, translationKey, client -> client.gui.screen(), element -> element instanceof TabButton tab && Component.translatable(translationKey).getString().equals(tab.tab().getTabTitle().getString()));
+        click(context, translationKey, client -> client.gui.screen(), element -> element instanceof TabButton tab && Component.translatable(translationKey).getString().equals(tab.getMessage().getString()));
     }
 
     static void clickEditBox(ClientGameTestContext context) {
@@ -130,7 +130,7 @@ class ClientTestSupport {
 
     private static double @Nullable [] centre(Object element) {
         //~ if >=26.4 'widget.visible &&'->'widget.isVisible() &&'
-        if (element instanceof AbstractWidget widget && widget.visible && widget.active) {
+        if (element instanceof AbstractWidget widget && widget.isVisible() && widget.active) {
             return new double[]{widget.getX() + widget.getWidth() / 2.0, widget.getY() + widget.getHeight() / 2.0};
         }
         return null;

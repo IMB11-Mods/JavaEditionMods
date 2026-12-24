@@ -715,7 +715,7 @@ public final class RemoteSceneServerManager {
                 level.getDifficulty(),
                 server.isHardcore(),
                 //~ if >=26.4 'level.isDebug()' -> 'false'
-                level.isDebug(),
+                false,
                 level.isFlat(),
                 BiomeManager.obfuscateSeed(level.getSeed()),
                 level.getSeaLevel(),

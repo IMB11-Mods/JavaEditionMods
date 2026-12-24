@@ -11,6 +11,7 @@
     "melting.compat.RandomUpdateHandlerMixin",
     "snowlogging.BlockBehaviourMixin",
     "snowlogging.BlockItemMixin",
+    "snowlogging.ChunkSerializerMixin",
     "snowlogging.LevelMixin",
     "snowlogging.SerializableChunkDataMixin",
     "snowlogging.SnowLayerBlockMixin"
@@ -21,11 +22,18 @@
     "client.MinecraftMixin",
     "frost.client.BlockColorsMixin",
     "frost.client.GlobalSettingsUniformMixin",
+    "frost.client.ModelBlockRendererMixin",
+    "frost.client.ProgramMixin",
     "frost.client.SectionBufferBuilderMixin",
+    "frost.client.ShaderInstanceMixin",
+    "frost.compat.IndigoBlockRenderInfoMixin",
     "frost.compat.ShaderIncludeMixin",
     "frost.compat.ShaderManagerMixin",
     "frost.compat.SodiumColorProviderRegistryMixin",
     "frost.compat.SodiumGlobalUniformsMixin",
+    "frost.compat.SodiumShaderInterfaceMixin",
+    "frost.compat.SodiumShaderLoaderMixin",
+    "snowlogging.client.LevelChunkMixin",
     "snowlogging.client.BlockColorsMixin"
   ],
   "injectors": {

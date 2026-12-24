@@ -39,6 +39,7 @@ public class SnowHarvesting {
             level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
             level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state));
             if (player != null) {
+                //~ if >=26 'Player.getSlotForHand(context.getHand())'->'context.getHand().asEquipmentSlot()'
                 tool.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
             }
         }

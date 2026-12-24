@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.inventoryanimations.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -16,3 +17,4 @@ public abstract class PictureInPictureRendererMixin {
         return InventoryAnimator.picturePose(state, original.call(state));
     }
 }
+//?}

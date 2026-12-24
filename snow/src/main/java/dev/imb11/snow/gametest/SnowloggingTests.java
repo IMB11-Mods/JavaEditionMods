@@ -3,11 +3,13 @@ package dev.imb11.snow.gametest;
 import dev.imb11.snow.accumulation.SnowAccumulation;
 import dev.imb11.snow.gametest.SnowGameTests.TestDefinition;
 import dev.imb11.snow.gametest.support.SnowTestHelper;
+//? if >=26
 import dev.imb11.snow.snowlogging.SnowloggedChunkData;
 import dev.imb11.snow.snowlogging.Snowlogging;
 import dev.imb11.snow.snowlogging.SnowloggingStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=26
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -23,8 +25,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=26 {
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.storage.SerializableChunkData;
+//?} else {
+/*import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+*///?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -143,6 +150,7 @@ public class SnowloggingTests {
         snowlog(helper, Blocks.POPPY, 5);
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(SURFACE);
+        //? if >=26 {
         SerializableChunkData data = SerializableChunkData.copyOf(level, level.getChunkAt(pos));
         helper.assertValueEqual(sectionState(data, pos), Blocks.POPPY.defaultBlockState(), "saved block");
         SnowTestHelper.assertLayers(helper, SURFACE, 5);
@@ -153,6 +161,14 @@ public class SnowloggingTests {
         helper.assertTrue(loaded != null, "Saved chunk should parse");
         SnowloggingStorage.restore(loaded, ((SnowloggedChunkData) (Object) loaded).snow$getLayers());
         helper.assertValueEqual(sectionState(loaded, pos), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 5), "loaded block");
+        //?} else {
+        /*CompoundTag tag = ChunkSerializer.write(level, level.getChunkAt(pos));
+        SnowTestHelper.assertLayers(helper, SURFACE, 5);
+        helper.assertTrue(tag.contains(SnowloggingStorage.TAG), "Saved chunk should store snow layers");
+        helper.assertValueEqual(loadedState(level, pos, tag), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 5), "loaded block");
+        tag.remove(SnowloggingStorage.TAG);
+        helper.assertValueEqual(loadedState(level, pos, tag), Blocks.POPPY.defaultBlockState(), "saved block");
+        *///?}
         helper.succeed();
     }
 
@@ -183,6 +199,7 @@ public class SnowloggingTests {
         helper.assertTrue(Objects.equals(actual, expected), "Expected snowlogged plant " + expected + " but found " + actual);
     }
 
+    //? if >=26 {
     private static BlockState sectionState(SerializableChunkData data, BlockPos pos) {
         LevelChunkSection section = data.sectionData().stream()
                 .filter(sectionData -> sectionData.y() == SectionPos.blockToSectionCoord(pos.getY()))
@@ -191,6 +208,11 @@ public class SnowloggingTests {
                 .chunkSection();
         return section.getBlockState(SectionPos.sectionRelative(pos.getX()), SectionPos.sectionRelative(pos.getY()), SectionPos.sectionRelative(pos.getZ()));
     }
+    //?} else {
+    /*private static BlockState loadedState(ServerLevel level, BlockPos pos, CompoundTag tag) {
+        return ChunkSerializer.read(level, level.getPoiManager(), new RegionStorageInfo("gametest", level.dimension(), "chunk"), level.getChunkAt(pos).getPos(), tag).getBlockState(pos);
+    }
+    *///?}
 
     private static void use(GameTestHelper helper, Item item) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);

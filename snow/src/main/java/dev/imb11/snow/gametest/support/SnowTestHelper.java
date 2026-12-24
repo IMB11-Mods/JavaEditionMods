@@ -21,9 +21,11 @@ import java.util.List;
 public class SnowTestHelper {
     public static final Identifier PLATFORM = Snow.id("gametest/platform");
     public static final Identifier CHUNK_PLATFORM = Snow.id("gametest/chunk_platform");
+    //~ if >=26 '4, 2, 4'->'4, 1, 4'
     public static final BlockPos SURFACE = new BlockPos(4, 1, 4);
 
     public static List<Holder<Biome>> profiledBiomes(GameTestHelper helper) {
+        //~ if >=26 'registryOrThrow'->'lookupOrThrow'
         List<Holder<Biome>> biomes = helper.getLevel().registryAccess().lookupOrThrow(SnowProfiles.KEY).stream()
                 .flatMap(profile -> profile.biomes().stream())
                 .distinct()
@@ -61,6 +63,12 @@ public class SnowTestHelper {
     public static void assertLayers(GameTestHelper helper, BlockPos pos, int expected) {
         helper.assertValueEqual(layers(helper, pos), expected, "snow layers");
     }
+
+    //? if <26 {
+    /*public static <N extends Comparable<N>> void assertValueInBetween(GameTestHelper helper, N lowerBound, N value, N upperBound, String valueName) {
+        helper.assertTrue(value.compareTo(lowerBound) >= 0 && value.compareTo(upperBound) <= 0, "Expected " + valueName + " to be between " + lowerBound + " and " + upperBound + ", but was " + value);
+    }
+    *///?}
 
     public static void place(GameTestHelper helper, BlockPos pos, int layers) {
         SnowColumn.place(helper.getLevel(), helper.absolutePos(pos), layers, Block.UPDATE_ALL, false);

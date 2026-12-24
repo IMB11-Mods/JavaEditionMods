@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=26.3 {
-/*import net.minecraft.world.level.levelgen.feature.SnowAndFreezeFeature;
-*///?} else {
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.SnowAndFreezeFeature;
+//?} else {
+/*import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-//?}
+*///?}
 
 import java.util.List;
 
@@ -28,6 +28,7 @@ import static dev.imb11.snow.gametest.support.SnowTestHelper.PLATFORM;
 import static dev.imb11.snow.gametest.support.SnowTestHelper.SURFACE;
 
 public class CanopyTests {
+    //~ if >=26 '8, 2, 8'->'8, 1, 8'
     private static final BlockPos CHUNK_SURFACE = new BlockPos(8, 1, 8);
 
     public static List<TestDefinition> all() {
@@ -56,10 +57,10 @@ public class CanopyTests {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         //? if >=26.3 {
-        /*new SnowAndFreezeFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
-        *///?} else {
-        Feature.FREEZE_TOP_LAYER.place(NoneFeatureConfiguration.INSTANCE, level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
-        //?}
+        new SnowAndFreezeFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
+        //?} else {
+        /*Feature.FREEZE_TOP_LAYER.place(NoneFeatureConfiguration.INSTANCE, level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
+        *///?}
 
         SnowTestHelper.assertLayers(helper, CHUNK_SURFACE, CanopySnow.MAX_LAYERS);
         helper.assertBlockProperty(CHUNK_SURFACE.below(), SnowyBlock.SNOWY, true);

@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 //~ if >=26.4 'block.SoundType' -> 'block.sounds.BlockSoundSet'
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 public class SoundDefinitionReplacementEvent {
     private static final ArrayList<SoundDefinitionReplacementListener> EVENT_LISTENERS = new ArrayList<>();
@@ -28,7 +28,7 @@ public class SoundDefinitionReplacementEvent {
 
     @ApiStatus.Internal
     //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
-    public static Response fire(SoundType event) {
+    public static Response fire(BlockSoundSet event) {
         for (SoundDefinitionReplacementListener listener : EVENT_LISTENERS) {
             Response response = listener.onSoundDefinitionReplacement(event);
             if (response.response() != ResponseType.PASS) {
@@ -59,13 +59,13 @@ public class SoundDefinitionReplacementEvent {
      * @param override The new block sound group to use, if the response is {@link ResponseType#OVERRIDE}.
      */
     //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
-    public record Response(ResponseType response, @Nullable SoundType override) {
+    public record Response(ResponseType response, @Nullable BlockSoundSet override) {
         public static Response pass() {
             return new Response(ResponseType.PASS, null);
         }
 
         //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
-        public static Response override(SoundType override) {
+        public static Response override(BlockSoundSet override) {
             return new Response(ResponseType.OVERRIDE, override);
         }
 
@@ -82,6 +82,6 @@ public class SoundDefinitionReplacementEvent {
          * @return The response to the event - see the {@link Response} class for more information.
          */
         //~ if >=26.4 'SoundType' -> 'BlockSoundSet'
-        Response onSoundDefinitionReplacement(@Nullable SoundType plannedSoundGroup);
+        Response onSoundDefinitionReplacement(@Nullable BlockSoundSet plannedSoundGroup);
     }
 }

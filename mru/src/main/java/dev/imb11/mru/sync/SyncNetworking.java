@@ -16,7 +16,9 @@ public final class SyncNetworking {
 
     static void register(SyncedConfig<?> config) {
         init();
+        //~ if >26 'playS2C'->'clientboundPlay'
         PayloadTypeRegistry.clientboundPlay().register(config.syncType(), config.syncCodec());
+        //~ if >26 'playC2S'->'serverboundPlay'
         PayloadTypeRegistry.serverboundPlay().register(config.updateType(), config.updateCodec());
         ServerPlayNetworking.registerGlobalReceiver(config.updateType(), (payload, context) -> config.receiveUpdate(context.player(), payload.json()));
     }

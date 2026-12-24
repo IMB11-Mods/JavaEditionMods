@@ -1,3 +1,4 @@
+//? if >26 {
 package cc.cassian.mru.compat;
 
 import net.minecraft.core.component.DataComponentMap;
@@ -18,3 +19,4 @@ public class SatchelsCompat {
 		return stack.has(ModDataComponents.SATCHEL_CONTENTS);
 	}
 }
+//?}

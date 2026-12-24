@@ -1,26 +1,43 @@
+import net.fabricmc.loom.api.LoomGradleExtensionAPI
+import net.fabricmc.loom.api.fabricapi.FabricApiExtension
 import org.gradle.language.jvm.tasks.ProcessResources
 
 plugins {
-    id("net.fabricmc.fabric-loom")
     id("imb11.mod")
 }
 
 val targetMinecraftVersion = project.minecraftVersion
 val metadata = modMetadata
 
-dependencies {
-    "minecraft"("com.mojang:minecraft:$targetMinecraftVersion")
-    implementation(mcLibrary("fabric-loader"))
-    implementation(mcLibrary("fabric-api"))
+if (isObfuscatedMinecraft) {
+    apply(plugin = "net.fabricmc.fabric-loom-remap")
+    dependencies {
+        "mappings"(project.the<LoomGradleExtensionAPI>().officialMojangMappings())
+    }
+} else {
+    apply(plugin = "net.fabricmc.fabric-loom")
+    listOf("implementation", "compileOnly", "runtimeOnly", "localRuntime").forEach { target ->
+        val modConfiguration = configurations.create("mod${target.replaceFirstChar { it.titlecase() }}") {
+            isCanBeConsumed = false
+            isCanBeResolved = false
+        }
+        configurations.named(target) { extendsFrom(modConfiguration) }
+    }
 }
 
-addCompatCompileOnly()
-addCompatRuntime("localRuntime")
+dependencies {
+    "minecraft"("com.mojang:minecraft:$targetMinecraftVersion")
+    "modImplementation"(mcLibrary("fabric-loader"))
+    "modImplementation"(mcLibrary("fabric-api"))
+}
 
-loom {
+addCompatCompileOnly("modCompileOnly")
+addCompatRuntime("modLocalRuntime")
+
+configure<LoomGradleExtensionAPI> {
     mods {
         register(metadata.id) {
-            sourceSet(sourceSets["main"])
+            sourceSet(project.the<SourceSetContainer>()["main"])
         }
     }
     runs {
@@ -38,7 +55,7 @@ loom {
 
 if (metadata.optional("mod.datagen").toBoolean()) {
     // Generated data is shared by both loaders of a Minecraft version, see imb11.mod
-    fabricApi {
+    configure<FabricApiExtension> {
         configureDataGeneration {
             outputDirectory = requireNotNull(project.parent).file("src/generated/$targetMinecraftVersion")
             addToResources = false
@@ -46,13 +63,13 @@ if (metadata.optional("mod.datagen").toBoolean()) {
         }
     }
 
-    loom.runs.named("datagen") {
+    the<LoomGradleExtensionAPI>().runs.named("datagen") {
         configName = "${metadata.required("mod.name")} - $targetMinecraftVersion - Fabric - Data Generation"
     }
 }
 
 if (providers.gradleProperty("gametest").isPresent && metadata.optional("mod.gametest").toBoolean()) {
-    fabricApi {
+    configure<FabricApiExtension> {
         configureTests {
             createSourceSet = false
             enableGameTests = metadata.optional("mod.environment") != "client"

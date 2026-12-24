@@ -19,6 +19,7 @@ public class SnowSurface {
             return true;
         }
 
+        //~ if >=26 'level.isOutsideBuildHeight(pos.getY())'->'!level.isInsideBuildHeight(pos.getY())'
         if (SeasonCompat.precipitationAt(level, biome, pos) != Biome.Precipitation.SNOW || !level.isInsideBuildHeight(pos.getY()) || level.getBrightness(LightLayer.BLOCK, pos) >= 10) {
             return false;
         }

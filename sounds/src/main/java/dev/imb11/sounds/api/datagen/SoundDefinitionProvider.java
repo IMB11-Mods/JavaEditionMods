@@ -29,10 +29,12 @@ public abstract class SoundDefinitionProvider<T> extends FabricCodecDataProvider
     }
 
     public SoundDefinition.Builder<T> create(SoundEvent event) {
+        //~ if >=26 'getLocation()' -> 'location()'
         return this.create(event.location());
     }
 
     public SoundDefinition.Builder<T> create(Holder<SoundEvent> event) {
+        //~ if >=26 'location()' -> 'identifier()'
         return this.create(event.unwrapKey().get().identifier());
     }
 
@@ -45,6 +47,7 @@ public abstract class SoundDefinitionProvider<T> extends FabricCodecDataProvider
 
     @Override
     public @NotNull String getName() {
+        //~ if >=26 'location()' -> 'identifier()'
         return "SoundDefinition[" + this.registry.key().identifier() + "]Provider";
     }
 }

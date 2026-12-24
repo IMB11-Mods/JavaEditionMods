@@ -1,12 +1,12 @@
 package dev.imb11.client.renderer.projection;
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -14,8 +14,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.imb11.client.compat.IrisCompatibility;
 import net.minecraft.client.Minecraft;
 //? if >=26.4 {
-/*import net.minecraft.client.renderer.RenderPassLayouts;
-*///?}
+import net.minecraft.client.renderer.RenderPassLayouts;
+//?}
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -52,17 +52,17 @@ public final class ProjectionMesh implements AutoCloseable {
         var transforms = RenderSystem.getDynamicUniforms().writeTransform(pose, new Vector4f(1), new Vector3f(), new Matrix4f());
         try (var ignored = IrisCompatibility.preserveSamplers(textures.size());
              //~ if >=26.4 '"GLASS projection surface",' -> '"GLASS projection surface", RenderPassLayouts.COLOR_DEPTH,'
-             var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "GLASS projection surface",
+             var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "GLASS projection surface", RenderPassLayouts.COLOR_DEPTH,
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
             //~ if >=26.4 'setPipeline(pipeline)' -> 'setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()))'
-            pass.setPipeline(pipeline);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
             if (parameters != null) {
                 pass.setUniform("SurfaceParameters", parameters);
             }
             //~ if >=26.4 'pass.bindTexture(' -> 'pass.setUniform('
-            textures.forEach((name, texture) -> pass.bindTexture(name, texture,
+            textures.forEach((name, texture) -> pass.setUniform(name, texture,
                     samplers.getOrDefault(name, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))));
             pass.setVertexBuffer(0, vertices.slice());
             pass.setIndexBuffer(indexBuffer, indices.type());

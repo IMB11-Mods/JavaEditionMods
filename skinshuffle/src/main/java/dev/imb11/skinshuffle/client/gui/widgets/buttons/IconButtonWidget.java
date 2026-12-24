@@ -4,7 +4,7 @@ import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -35,17 +35,17 @@ public class IconButtonWidget extends Button {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractContents(GuiGraphicsExtractor context) {
         boolean hovered = context.containsPointInScissor(context.mouseX(), context.mouseY()) && this.areCoordinatesInRectangle(context.mouseX(), context.mouseY());
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         boolean hovered = this.isHovered;
-    //?}
+    *///?}
         this.extractDefaultSprite(context);
         context.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.iconTexture,
                 this.getIconX(),
                 this.getIconY(),

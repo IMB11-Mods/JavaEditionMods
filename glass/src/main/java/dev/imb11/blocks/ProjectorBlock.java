@@ -38,11 +38,11 @@ public class ProjectorBlock extends BaseEntityBlock {
     }
 
     //? if <26.4 {
-    @Override
+    /*@Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(ProjectorBlock::new);
     }
-    //?}
+    *///?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

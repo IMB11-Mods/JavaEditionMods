@@ -1,7 +1,7 @@
 package dev.imb11.sounds.mixin;
 
 //? if >=26.4 {
-/*import dev.imb11.sounds.util.MixinStatics;
+import dev.imb11.sounds.util.MixinStatics;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.LevelReader;
@@ -24,4 +24,4 @@ public abstract class BlockStateSoundMixin {
         cir.setReturnValue(MixinStatics.applyPendingBlockSounds(cir.getReturnValue()));
     }
 }
-*///?}
+//?}

@@ -37,8 +37,8 @@ public record S2CRemoteEntitiesPacket(RemoteSubscriptionId subscription, long se
             new Entry<>(ClientboundRemoveMobEffectPacket.class, ClientboundRemoveMobEffectPacket.STREAM_CODEC),
             new Entry<>(ClientboundRemoveEntitiesPacket.class, ClientboundRemoveEntitiesPacket.STREAM_CODEC)
             //? if >=26.4 {
-            /*, new Entry<>(ClientboundSwingAnimationPacket.class, ClientboundSwingAnimationPacket.STREAM_CODEC)
-            *///?}
+            , new Entry<>(ClientboundSwingAnimationPacket.class, ClientboundSwingAnimationPacket.STREAM_CODEC)
+            //?}
     );
 
     public S2CRemoteEntitiesPacket {

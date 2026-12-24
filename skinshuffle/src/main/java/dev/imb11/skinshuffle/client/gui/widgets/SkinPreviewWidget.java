@@ -22,14 +22,14 @@ public class SkinPreviewWidget extends AbstractWidget {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         int mouseX = context.mouseX();
         int mouseY = context.mouseY();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-    //?}
+    *///?}
         if (selectedPreset == null) return;
 
         renderer.renderSkinPreview(

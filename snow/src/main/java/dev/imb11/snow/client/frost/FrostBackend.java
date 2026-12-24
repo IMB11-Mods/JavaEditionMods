@@ -65,7 +65,9 @@ public final class FrostBackend {
             int x = SectionPos.x(section);
             int y = SectionPos.y(section);
             int z = SectionPos.z(section);
+            //~ if >=26 'level.getMinSection() && y < level.getMaxSection()'->'level.getMinSectionY() && y <= level.getMaxSectionY()'
             if (Math.abs(x - centre.x()) <= distance && Math.abs(z - centre.z()) <= distance && y >= level.getMinSectionY() && y <= level.getMaxSectionY()) {
+                //~ if >=26 'levelRenderer'->'levelExtractor'
                 minecraft.levelExtractor.setSectionDirty(x, y, z);
             }
         }

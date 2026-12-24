@@ -28,11 +28,20 @@ public abstract class HotbarSoundEffects {
     @Unique
     private int sounds$currentSlot = -1;
 
+    //? if >=26 {
     @Inject(
             method = "setSelectedSlot",
             at = @At("RETURN")
 	)
     public void $hotbar_scroll_sound_effect(int slot, CallbackInfo ci) {
+    //?} else {
+    /*@Shadow
+    public int selected;
+
+    @Inject(method = {"swapPaint", "tick"}, at = @At("RETURN"))
+    public void $hotbar_scroll_sound_effect(CallbackInfo ci) {
+        int slot = this.selected;
+    *///?}
         if (!this.player.level().isClientSide()) return;
         if (!Inventory.isHotbarSlot(slot)) return;
         if (sounds$currentSlot == slot) return;

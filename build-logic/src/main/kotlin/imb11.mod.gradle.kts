@@ -16,7 +16,8 @@ val catalog = minecraftCatalog
 val minecraftVersion = project.minecraftVersion
 val loader = project.name.substringAfterLast('-')
 val moduleDirectory = requireNotNull(project.parent).layout.projectDirectory
-val javaVersion = providers.gradleProperty("javaVersion").get().toInt()
+val javaVersion = catalog.findVersion("java").map { it.requiredVersion }
+    .orElseGet { providers.gradleProperty("javaVersion").get() }.toInt()
 val releaseVersion = "${metadata.version}+$minecraftVersion"
 
 group = metadata.required("mod.group")
@@ -87,6 +88,7 @@ val resourceProperties = mapOf(
     "mod_description" to metadata.required("mod.description"),
     "mod_license" to metadata.required("mod.license"),
     "loader" to loader,
+    "java" to javaVersion,
     "fml_loader" to "[4,)",
     "target_loader" to if (loader == "fabric") catalog.findVersion("fabric-loader").get().requiredVersion
         else "[${catalog.findVersion("neoforge").get().requiredVersion},)",

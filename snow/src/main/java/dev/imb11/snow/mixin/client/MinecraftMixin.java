@@ -11,8 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
+    //? if >=26 {
     @Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("HEAD"))
     private void snow$levelChanged(@Nullable ClientLevel level, boolean stopSound, CallbackInfo ci) {
+    //?} else {
+    /*@Inject(method = "updateLevelInEngines", at = @At("HEAD"))
+    private void snow$levelChanged(@Nullable ClientLevel level, CallbackInfo ci) {
+    *///?}
         SnowClient.levelChanged(level);
     }
 }

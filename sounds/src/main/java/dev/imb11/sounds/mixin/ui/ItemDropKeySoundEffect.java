@@ -1,7 +1,7 @@
 package dev.imb11.sounds.mixin.ui;
 
 //? if >=26.3 {
-/*import dev.imb11.sounds.util.MixinStatics;
+import dev.imb11.sounds.util.MixinStatics;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,4 +16,4 @@ public abstract class ItemDropKeySoundEffect {
         MixinStatics.playItemDropSound(player.getMainHandItem());
     }
 }
-*///?}
+//?}

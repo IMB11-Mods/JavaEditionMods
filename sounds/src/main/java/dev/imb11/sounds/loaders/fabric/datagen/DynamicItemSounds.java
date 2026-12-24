@@ -49,6 +49,7 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.WOODEN_PICKAXE)
                 .addKey(Items.WOODEN_SHOVEL)
                 .addKey(Items.WOODEN_SWORD)
+                //? if >=26
                 .addKey(Items.WOODEN_SPEAR)
                 .addKey(Items.CARROT_ON_A_STICK)
                 .addKey(Items.STICK)
@@ -60,10 +61,12 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.STONE_HOE)
                 .addKey(Items.STONE_PICKAXE)
                 .addKey(Items.STONE_SHOVEL)
+                //? if >=26
                 .addKey(Items.STONE_SPEAR)
                 .addKey(Items.STONE_SWORD));
 
 
+        //? if >=26 {
         provider.accept("copper_equipment", create(CustomSounds.EQUIP_COPPER)
                 .addKey(Items.COPPER_AXE)
                 .addKey(Items.COPPER_HOE)
@@ -77,6 +80,7 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.COPPER_CHESTPLATE)
                 .addKey(Items.COPPER_LEGGINGS)
                 .addKey(Items.COPPER_BOOTS));
+        //?}
 
         provider.accept("chainmail_equipment", create(CustomSounds.CHAIN)
                 .addKey(Items.CHAINMAIL_HELMET)
@@ -91,9 +95,11 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.IRON_HOE)
                 .addKey(Items.IRON_PICKAXE)
                 .addKey(Items.IRON_SHOVEL)
+                //? if >=26
                 .addKey(Items.IRON_SPEAR)
                 .addKey(Items.IRON_SWORD)
                 .addKey(Items.IRON_HORSE_ARMOR)
+                //? if >=26
                 .addKey(Items.IRON_NAUTILUS_ARMOR)
                 .addKey(Items.IRON_HELMET)
                 .addKey(Items.IRON_CHESTPLATE)
@@ -105,10 +111,12 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.GOLDEN_HOE)
                 .addKey(Items.GOLDEN_PICKAXE)
                 .addKey(Items.GOLDEN_SHOVEL)
+                //? if >=26
                 .addKey(Items.GOLDEN_SPEAR)
                 .addKey(Items.GOLDEN_SWORD)
                 .addKey(Items.CLOCK)
                 .addKey(Items.GOLDEN_HORSE_ARMOR)
+                //? if >=26
                 .addKey(Items.GOLDEN_NAUTILUS_ARMOR)
                 .addKey(Items.GOLDEN_HELMET)
                 .addKey(Items.GOLDEN_CHESTPLATE)
@@ -120,9 +128,11 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.DIAMOND_HOE)
                 .addKey(Items.DIAMOND_PICKAXE)
                 .addKey(Items.DIAMOND_SHOVEL)
+                //? if >=26
                 .addKey(Items.DIAMOND_SPEAR)
                 .addKey(Items.DIAMOND_SWORD)
                 .addKey(Items.DIAMOND_HORSE_ARMOR)
+                //? if >=26
                 .addKey(Items.DIAMOND_NAUTILUS_ARMOR)
                 .addKey(Items.DIAMOND_HELMET)
                 .addKey(Items.DIAMOND_CHESTPLATE)
@@ -134,10 +144,13 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .addKey(Items.NETHERITE_HOE)
                 .addKey(Items.NETHERITE_PICKAXE)
                 .addKey(Items.NETHERITE_SHOVEL)
+                //? if >=26
                 .addKey(Items.NETHERITE_SPEAR)
                 .addKey(Items.NETHERITE_SWORD)
+                //? if >=26 {
                 .addKey(Items.NETHERITE_HORSE_ARMOR)
                 .addKey(Items.NETHERITE_NAUTILUS_ARMOR)
+                //?}
                 .addKey(Items.MACE)
                 .addKey(Items.NETHERITE_HELMET)
                 .addKey(Items.NETHERITE_CHESTPLATE)
@@ -277,11 +290,13 @@ public class DynamicItemSounds extends SoundDefinitionProvider<Item> {
                 .setPitch(1.75f)
                 .setVolume(0.75f));
 
+        //? if >=26 {
         provider.accept("pale_oak_boat", create(CustomSounds.WOOD)
                 .addKey(Items.PALE_OAK_BOAT)
                 .addKey(Items.PALE_OAK_CHEST_BOAT)
                 .setPitch(1.75f)
                 .setVolume(0.75f));
+        //?}
 
         provider.accept("cherry_boat", create(CustomSounds.WOOD)
                 .addKey(Items.CHERRY_BOAT)

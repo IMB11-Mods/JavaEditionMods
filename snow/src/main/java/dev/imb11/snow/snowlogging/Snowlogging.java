@@ -83,6 +83,7 @@ public class Snowlogging {
     }
 
     public static BlockState setBlock(Level level, BlockPos pos, BlockState state, int flags) {
+        //~ if >=26 'level.isOutsideBuildHeight(pos)'->'!level.isInValidBounds(pos)'
         if (!level.isInValidBounds(pos)) {
             return state;
         }

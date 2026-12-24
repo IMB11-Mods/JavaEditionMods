@@ -17,11 +17,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 //? if >=26.3 {
-/*import net.minecraft.world.level.levelgen.feature.SnowAndFreezeFeature;
-*///?} else {
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.SnowAndFreezeFeature;
+//?} else {
+/*import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-//?}
+*///?}
 
 import java.util.List;
 
@@ -36,8 +36,11 @@ public class GenerationTests {
     private static final int PLATFORM_SIZE = 9;
     private static final int DRIFT_BASE_LAYERS = 2;
     private static final int STEP_X = 5;
+    //~ if >=26 '2, 2, 4'->'2, 1, 4'
     private static final BlockPos FLAT = new BlockPos(2, 1, 4);
+    //~ if >=26 'STEP_X - 1, 2, 4'->'STEP_X - 1, 1, 4'
     private static final BlockPos BELOW_STEP = new BlockPos(STEP_X - 1, 1, 4);
+    //~ if >=26 '1, 4, 1'->'1, 3, 1'
     private static final BlockPos CANOPY = new BlockPos(1, 3, 1);
 
     public static List<TestDefinition> all() {
@@ -79,13 +82,14 @@ public class GenerationTests {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         //? if >=26.3 {
-        /*new SnowAndFreezeFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
-        *///?} else {
-        Feature.FREEZE_TOP_LAYER.place(NoneFeatureConfiguration.INSTANCE, level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
-        //?}
+        new SnowAndFreezeFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
+        //?} else {
+        /*Feature.FREEZE_TOP_LAYER.place(NoneFeatureConfiguration.INSTANCE, level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
+        *///?}
 
         for (int x = CENTRE_MIN; x <= CENTRE_MAX; x++) {
             for (int z = CENTRE_MIN; z <= CENTRE_MAX; z++) {
+                //~ if >=26 'new BlockPos(x, 2, z)'->'new BlockPos(x, 1, z)'
                 helper.assertValueInBetween(profile.minLayers(), SnowTestHelper.layers(helper, new BlockPos(x, 1, z)), profile.maxLayers(), "generated layers at " + x + ", " + z);
             }
         }
@@ -98,6 +102,7 @@ public class GenerationTests {
         ServerLevel level = helper.getLevel();
         for (int x = STEP_X; x < PLATFORM_SIZE; x++) {
             for (int z = 0; z < PLATFORM_SIZE; z++) {
+                //~ if >=26 'x, 2, z'->'x, 1, z'
                 helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
             }
         }
@@ -106,6 +111,7 @@ public class GenerationTests {
 
         helper.assertValueEqual(SnowDrift.sample(level, helper.absolutePos(FLAT)), 0f, "drift on flat ground");
         helper.assertTrue(SnowDrift.sample(level, helper.absolutePos(BELOW_STEP)) > 0f, "Snow should drift against the foot of a step");
+        //~ if >=26 'STEP_X, 3, 4'->'STEP_X, 2, 4'
         helper.assertTrue(SnowDrift.sample(level, helper.absolutePos(new BlockPos(STEP_X, 2, 4))) < 0f, "Snow should thin on the edge of a step");
         helper.assertValueEqual(SnowDrift.sample(level, helper.absolutePos(CANOPY)), 0f, "drift on leaves");
 

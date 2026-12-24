@@ -36,11 +36,11 @@ public class TerminalBlock extends BaseEntityBlock {
     }
 
     //? if <26.4 {
-    @Override
+    /*@Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return simpleCodec(TerminalBlock::new);
     }
-    //?}
+    *///?}
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty PROJECTING = BooleanProperty.create("projecting");

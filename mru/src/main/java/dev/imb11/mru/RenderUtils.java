@@ -3,7 +3,7 @@ package dev.imb11.mru;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 //?}
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
@@ -18,7 +18,7 @@ public class RenderUtils {
     public static void extractTexture(GuiGraphicsExtractor guiGraphics, Identifier texture, int x, int y, int textureWidth, int textureHeight) {
         guiGraphics.blit(
                 //? if >1.21.6
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight);
     }
 

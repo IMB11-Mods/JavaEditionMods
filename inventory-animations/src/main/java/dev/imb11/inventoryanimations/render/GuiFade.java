@@ -1,10 +1,11 @@
+//? if >=26 {
 package dev.imb11.inventoryanimations.render;
 
 //? if >=26.4 {
-/*import net.minecraft.client.gui.GuiPipeline;
-*///?} else {
-import net.minecraft.client.renderer.RenderPipelines;
-//?}
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -18,10 +19,10 @@ import java.util.Map;
 // for jei/rei shit
 public final class GuiFade {
     //? if >=26.4 {
-    /*private static final Object PREMULTIPLIED = GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA;
-    *///?} else {
-    private static final Object PREMULTIPLIED = RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
-    //?}
+    private static final Object PREMULTIPLIED = GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA;
+    //?} else {
+    /*private static final Object PREMULTIPLIED = RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
+    *///?}
     private static final Map<GuiItemRenderState, Float> ITEMS = new IdentityHashMap<>();
     private static float alpha = 1f;
 
@@ -75,3 +76,41 @@ public final class GuiFade {
         return pipeline == PREMULTIPLIED ? ARGB.scaleRGB(faded, fade) : faded;
     }
 }
+//?} else {
+/*package dev.imb11.inventoryanimations.render;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+
+public final class GuiFade {
+    private static boolean fading;
+    private static float alpha;
+
+    public static void run(float fade, Runnable draw) {
+        if (!InventoryAnimator.isAnimating()) {
+            draw.run();
+            return;
+        }
+
+        fading = true;
+        alpha = fade;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        try {
+            draw.run();
+        } finally {
+            fading = false;
+            RenderSystem.disableBlend();
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        }
+    }
+
+    public static boolean isFading() {
+        return fading;
+    }
+
+    public static float alpha(float shaderAlpha) {
+        return fading ? shaderAlpha * alpha : shaderAlpha;
+    }
+}
+*///?}

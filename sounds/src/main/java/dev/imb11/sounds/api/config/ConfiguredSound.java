@@ -60,10 +60,12 @@ public class ConfiguredSound {
     }
 
     public ConfiguredSound(String id, Holder.Reference<SoundEvent> soundEvent, boolean enabled, float pitch, float volume) {
+        //~ if >=26 'location()' -> 'identifier()'
         this(id, soundEvent.key().identifier(), enabled, pitch, volume);
     }
 
     public ConfiguredSound(String id, SoundEvent soundEvent, boolean enabled, float pitch, float volume) {
+        //~ if >=26 'getLocation()' -> 'location()'
         this(id, soundEvent.location(), enabled, pitch, volume);
     }
 
@@ -211,6 +213,7 @@ public class ConfiguredSound {
         if (LoaderUtils.isModInstalled("sound_physics_perfected") && Minecraft.getInstance().player != null) {
             attenuation = SoundInstance.Attenuation.NONE;  // Disable Attenuation when using SPP
         }
+        //~ if >=26 'SoundSource.MASTER' -> 'SoundSource.UI'
         Minecraft.getInstance().getSoundManager().play(new ConfiguredSimpleSoundInstance(soundEvent, SoundSource.UI, volume, pitch, SoundsClient.RANDOM, false, 0, attenuation, pos.getX(), pos.getY(), pos.getZ(), true, subtitle));
     }
 

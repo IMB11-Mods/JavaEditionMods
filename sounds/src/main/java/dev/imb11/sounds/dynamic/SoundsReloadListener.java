@@ -95,17 +95,20 @@ public class SoundsReloadListener extends SimplePreparableReloadListener<Void> {
             for (Either<ResourceKey<Item>, TagKey<Item>> registryKeyTagKeyEither : definitionCast.getKeys().getInternalList()) {
                 if (registryKeyTagKeyEither.left().isPresent()) {
                     var key = registryKeyTagKeyEither.left().get();
+                    //~ if >=26 '.get(key.location())' -> '.getValue(key.identifier())'
                     var entry = BuiltInRegistries.ITEM.getValue(key.identifier());
 
                     itemsWithLoadedDefinitions.add(entry);
                 } else if (registryKeyTagKeyEither.right().isPresent()) {
                     var tagKey = registryKeyTagKeyEither.right().get();
 
+                    //~ if >=26 '.getTag(' -> '.get('
                     var entriesOpt = BuiltInRegistries.ITEM.get(tagKey);
                     if(entriesOpt.isEmpty()) continue;
                     var entries = entriesOpt.get();
 
                     for (Holder<Item> key : entries) {
+                        //~ if >=26 'ITEM.getHolder(' -> 'ITEM.get('
                         var entry = BuiltInRegistries.ITEM.get(key.unwrapKey().get());
                         itemsWithLoadedDefinitions.add(entry.get().value());
                     }

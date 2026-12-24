@@ -25,16 +25,16 @@ public abstract class GameMenuScreenMixin extends ScreenMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     //? if >=26.4 {
-    /*public void render(GuiGraphicsExtractor context, CallbackInfo ci) {
+    public void render(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (warningIndicator != null) {
             warningIndicator.setVisible(ClientSkinHandling.isReconnectRequired());
         }
-    *///?} else {
-    public void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    //?} else {
+    /*public void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (warningIndicator != null) {
             warningIndicator.visible = ClientSkinHandling.isReconnectRequired();
         }
-    //?}
+    *///?}
     }
 
     @Override

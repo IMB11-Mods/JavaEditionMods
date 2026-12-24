@@ -2,51 +2,49 @@ plugins {
     id("imb11.fabric-mod")
 }
 
-loom {
-    accessWidenerPath = project.parent!!.file("src/main/resources/mru.classtweaker")
-}
-
 dependencies {
     implementation(libs.kaleido)
     implementation(libs.jspecify)
 
-    compileOnly(mcLibrary("cloth-fabric"))
-    compileOnly(mcLibrary("yacl-fabric"))
-    compileOnly(mcLibrary("modmenu"))
-    compileOnly(mcLibrary("map-atlases"))
-    compileOnly(mcLibrary("accessories-fabric")) {
+    modCompileOnly(mcLibrary("cloth-fabric"))
+    modCompileOnly(mcLibrary("yacl-fabric"))
+    modCompileOnly(mcLibrary("modmenu"))
+    modCompileOnly(mcLibrary("map-atlases"))
+    modCompileOnly(mcLibrary("accessories-fabric")) {
         isTransitive = false
     }
     compileOnly(variantOf(mcLibrary("curios-neoforge")) { classifier("api") })
     compileOnly(variantOf(mcLibrary("neoforge")) { classifier("universal") })
-    compileOnly(mcLibrary("travelers-backpack-fabric"))
-    compileOnly(mcLibrary("sophisticated-core-fabric"))
-    compileOnly(mcLibrary("sophisticated-backpacks-fabric"))
-    compileOnly(mcLibrary("porting-lib-transfer"))
-    compileOnly(mcLibrary("jade-fabric"))
-    compileOnly(mcLibrary("cca-entity"))
-    compileOnly(mcLibrary("cca-base"))
-    compileOnly(mcLibrary("trinkets"))
-    compileOnly(mcLibrary("ohmega-fabric"))
-    compileOnly(mcLibrary("forge-config-api-port-fabric"))
-    compileOnly(mcLibrary("satchels"))
+    modCompileOnly(mcLibrary("travelers-backpack-fabric"))
+    modCompileOnly(mcLibrary("sophisticated-core-fabric"))
+    modCompileOnly(mcLibrary("sophisticated-backpacks-fabric"))
+    modCompileOnly(mcLibrary("porting-lib-transfer"))
+    modCompileOnly(mcLibrary("jade-fabric"))
+    modCompileOnly(mcLibrary("cca-entity"))
+    modCompileOnly(mcLibrary("cca-base"))
+    modCompileOnly(mcLibrary("trinkets"))
+    modCompileOnly(mcLibrary("ohmega-fabric"))
+    modCompileOnly(mcLibrary("forge-config-api-port-fabric"))
+    if (!isObfuscatedMinecraft) {
+        modCompileOnly(mcLibrary("satchels"))
+    }
 
-    runtimeOnly(mcLibrary("cloth-fabric"))
-    runtimeOnly(mcLibrary("yacl-fabric"))
-    runtimeOnly(mcLibrary("modmenu"))
+    modRuntimeOnly(mcLibrary("cloth-fabric"))
+    modRuntimeOnly(mcLibrary("yacl-fabric"))
+    modRuntimeOnly(mcLibrary("modmenu"))
 }
 
 stonecutter {
     replacements.string {
-        direction = true
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("ResourceLocation", "Identifier")
     }
     replacements.string {
-        direction = true
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("GuiGraphics", "GuiGraphicsExtractor")
     }
     replacements.string {
-        direction = true
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("guiGraphics.drawString", "guiGraphics.text")
     }
     replacements.string {
@@ -54,4 +52,14 @@ stonecutter {
         replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.gui.GuiPipeline")
         replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
     }
+    replacements.string {
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
+        replace("classTweaker  v1  named", "classTweaker  v1  official")
+    }
+}
+
+loom {
+    val resources = project.parent!!.file("src/main/resources")
+    accessWidenerPath = stonecutter.process(resources.resolve("mru.classtweaker"), "build/loom/mru.classtweaker")
+    fabricModJsonPath = resources.resolve("fabric.mod.json").copyTo(file("build/loom/fabric.mod.json"), overwrite = true)
 }

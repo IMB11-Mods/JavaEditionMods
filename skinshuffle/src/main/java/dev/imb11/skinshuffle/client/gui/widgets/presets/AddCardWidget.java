@@ -5,7 +5,7 @@ import dev.imb11.skinshuffle.client.gui.carousels.CarouselScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +39,7 @@ public class AddCardWidget extends AbstractCardWidget<CarouselScreen> {
         graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, this.active ? 0x7F000000 : 0x0D000000);
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SkinShuffle.id("textures/gui/carousel_add.png"),
                 getX() + (this.getWidth() / 2) - 16,
                 getY() + (this.getHeight() / 2) - 16,

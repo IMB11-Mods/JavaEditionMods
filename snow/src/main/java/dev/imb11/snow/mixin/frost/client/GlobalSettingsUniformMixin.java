@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.snow.mixin.frost.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -21,3 +22,4 @@ public class GlobalSettingsUniformMixin {
         return builder.putFloat(FrostBackend.INSTANCE.useShader() ? FrostWeather.INSTANCE.interpolatedProgress() : 0.0F);
     }
 }
+//?}

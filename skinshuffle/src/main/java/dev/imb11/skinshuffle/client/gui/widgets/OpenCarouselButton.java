@@ -15,12 +15,12 @@ public class OpenCarouselButton extends Button {
     }
 
     //? if >=26.4 {
-    /*@Override
-    protected void extractContents(GuiGraphicsExtractor context) {
-    *///?} else {
     @Override
+    protected void extractContents(GuiGraphicsExtractor context) {
+    //?} else {
+    /*@Override
     protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float f) {
-    //?}
+    *///?}
         this.extractDefaultSprite(context);
         this.extractDefaultLabel(context.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
     }

@@ -12,7 +12,7 @@ public abstract class TabComponent extends GridLayoutTab {
     protected final Font textRenderer;
     protected final SkinPreset preset;
     //? if >=26.4
-    /*private final Component title;*/
+    private final Component title;
 
     /**
      * Constructor for a tab component.
@@ -23,10 +23,10 @@ public abstract class TabComponent extends GridLayoutTab {
      */
     public TabComponent(Component title, Font textRenderer, SkinPreset preset) {
         //? if >=26.4 {
-        /*this.title = title;
-        *///?} else {
-        super(title);
-        //?}
+        this.title = title;
+        //?} else {
+        /*super(title);
+        *///?}
         this.textRenderer = textRenderer;
         this.preset = preset;
     }
@@ -41,8 +41,8 @@ public abstract class TabComponent extends GridLayoutTab {
     public abstract void initialize(int width, int height, int sideMargins);
 
     //? if >=26.4 {
-    /*public Component getTabTitle() {
+    public Component getTabTitle() {
         return this.title;
     }
-    *///?}
+    //?}
 }

@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.snow.mixin.snowlogging;
 
 import com.llamalad7.mixinextras.sugar.Local;
@@ -54,3 +55,4 @@ public class SerializableChunkDataMixin implements SnowloggedChunkData {
         SnowloggingStorage.restore((SerializableChunkData) (Object) this, this.snow$layers);
     }
 }
+//?}

@@ -124,7 +124,7 @@ public class TerminalBlockEntity extends PlatformBlockEntity implements Extended
 
     @Override
     //~ if >=26.4 'HolderLookup' -> 'net.minecraft.core.HolderGetter'
-    public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider lookup) {
         return saveWithoutMetadata(lookup);
     }
 

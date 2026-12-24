@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import dev.imb11.projection.ProjectionSurface;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,20 +15,20 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import org.lwjgl.system.MemoryStack;
 
 import java.util.ArrayList;
@@ -70,23 +70,23 @@ public final class ProjectionSurfaceRenderer {
                 .withVertexShader(SHADER_LOCATION).withFragmentShader(SHADER_LOCATION)
                 .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.PROJECTION)
                 .withBindGroupLayout(BindGroupLayouts.GLOBALS)
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, !loading))
                 .withCull(false);
         var surfaceLayout = BindGroupLayout.builder().withUniform("SurfaceParameters", UniformType.UNIFORM_BUFFER);
         //? if >=26.4 {
-        /*for (String sampler : PROJECTION_SAMPLERS) {
+        for (String sampler : PROJECTION_SAMPLERS) {
             surfaceLayout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
         }
         surfaceLayout.withUniform(PORTAL_SKY_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform(PORTAL_LAYERS_SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER);
-        *///?} else {
-        for (String sampler : PROJECTION_SAMPLERS) {
+        //?} else {
+        /*for (String sampler : PROJECTION_SAMPLERS) {
             surfaceLayout.withSampler(sampler);
         }
         surfaceLayout.withSampler(PORTAL_SKY_SAMPLER).withSampler(PORTAL_LAYERS_SAMPLER);
-        //?}
+        *///?}
         builder.withBindGroupLayout(surfaceLayout.build());
         builder.withColorTargetState(loading ? new ColorTargetState(BlendFunction.TRANSLUCENT) : ColorTargetState.DEFAULT);
         return builder.build();
@@ -198,10 +198,10 @@ public final class ProjectionSurfaceRenderer {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         GpuTextureView fallback = feed == null ? null : feed.colorTextureView();
         if (fallback == null) {
-            fallback = textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
+            fallback = textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
         }
-        textures.put(PORTAL_SKY_SAMPLER, textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION).getTextureView());
-        textures.put(PORTAL_LAYERS_SAMPLER, textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).getTextureView());
+        textures.put(PORTAL_SKY_SAMPLER, textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION).textureView());
+        textures.put(PORTAL_LAYERS_SAMPLER, textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).textureView());
         GpuSampler repeat = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
         Map<String, GpuSampler> samplers = Map.of(PORTAL_SKY_SAMPLER, repeat, PORTAL_LAYERS_SAMPLER, repeat);
         List<Projection> group = GROUPS.getOrDefault(projectorPos, List.of());

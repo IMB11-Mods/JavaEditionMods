@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.snow.mixin.frost.compat;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -16,3 +17,4 @@ abstract class SodiumGlobalUniformsMixin {
         return builder.putFloat(FrostBackend.INSTANCE.useShader() ? FrostWeather.INSTANCE.interpolatedProgress() : 0.0F);
     }
 }
+//?}

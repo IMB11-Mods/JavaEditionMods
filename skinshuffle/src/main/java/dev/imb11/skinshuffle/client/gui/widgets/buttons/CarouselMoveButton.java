@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -40,16 +40,16 @@ public class CarouselMoveButton extends AbstractWidget {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         boolean highlighted = this.isFocused() || graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY()) && this.areCoordinatesInRectangle(graphics.mouseX(), graphics.mouseY());
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         boolean highlighted = this.isHoveredOrFocused();
-    //?}
+    *///?}
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ARROW_TEXTURES,
                 getX(),
                 getY(),

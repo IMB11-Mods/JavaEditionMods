@@ -2,7 +2,7 @@ package dev.imb11.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import com.mojang.math.Axis;
 import dev.imb11.blocks.ProjectorBlock;
@@ -38,11 +38,11 @@ public final class ProjectorBlockEntityRenderer {
             .withFragmentShader(Identifier.fromNamespaceAndPath("glass", "core/projector_lens"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(new com.mojang.renderpearl.api.pipeline.DepthStencilState(com.mojang.renderpearl.api.pipeline.CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.TRANSLUCENT))
             .withCull(false).build();
     private static final long LOADING_FADE_NANOS = 500_000_000L;
     private static final float LOADING_MAX_OPACITY = 0.35F;
@@ -235,10 +235,10 @@ public final class ProjectorBlockEntityRenderer {
         matrices.translate(0.5D, 0.5D, 0.5D);
         Direction facing = entity.getBlockState().getValue(ProjectorBlock.FACING);
         if (facing == Direction.DOWN) {
-            matrices.mulPose(Axis.XP.rotationDegrees(-180.0F));
+            matrices.rotate(Axis.XP.rotationDegrees(-180.0F));
         } else if (facing.getAxis().isHorizontal()) {
-            matrices.mulPose(Axis.YP.rotationDegrees(-facing.get2DDataValue() * 90.0F));
-            matrices.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            matrices.rotate(Axis.YP.rotationDegrees(-facing.get2DDataValue() * 90.0F));
+            matrices.rotate(Axis.XP.rotationDegrees(-90.0F));
         }
         matrices.translate(-0.5D, -0.5D, -0.5D);
         var vertices = dev.imb11.client.renderer.projection.ProjectionMesh.begin(DefaultVertexFormat.POSITION_TEX);
@@ -250,7 +250,7 @@ public final class ProjectorBlockEntityRenderer {
         vertices.addVertex(pose, max, y, min).setUv(1.0F, 0.0F);
         vertices.addVertex(pose, max, y, max).setUv(1.0F, 1.0F);
         vertices.addVertex(pose, min, y, max).setUv(0.0F, 1.0F);
-        var texture = Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png")).getTextureView();
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png")).textureView();
         try (var mesh = new dev.imb11.client.renderer.projection.ProjectionMesh(vertices.buildOrThrow())) {
             mesh.draw(LENS_PIPELINE, new Matrix4f(), Map.of("Sampler0", texture), null);
         }

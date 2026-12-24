@@ -30,14 +30,14 @@ public class ShieldsRecipeProvider extends FabricRecipeProvider {
     }
 
     //? if >=26.3 {
-    /*@Override
+    @Override
     protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, BootstrapContext<Recipe<?>> bootstrapContext, BootstrapContext<Advancement> bootstrapContext1) {
         return new RecipeProvider(bootstrapContext, bootstrapContext1) {
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected RecipeProvider createRecipeProvider(HolderLookup.Provider registryLookup, RecipeOutput recipeOutput) {
         return new RecipeProvider(registryLookup, recipeOutput) {
-    //?}
+    *///?}
             @Override
             public void buildRecipes() {
                 netheriteSmithing(ShieldsItems.DIAMOND.plating(), RecipeCategory.COMBAT, ShieldsItems.NETHERITE.plating());

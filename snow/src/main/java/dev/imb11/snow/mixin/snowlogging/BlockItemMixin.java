@@ -7,17 +7,18 @@ import dev.imb11.snow.snowlogging.Snowlogging;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+//~ if >=26 'entity.player.Player'->'entity.Entity'
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 //? if >=26.4 {
-/*import net.minecraft.core.Holder;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
-*///?} else {
-import net.minecraft.world.level.block.SoundType;
-//?}
+//?} else {
+/*import net.minecraft.world.level.block.SoundType;
+*///?}
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -34,7 +35,7 @@ public class BlockItemMixin {
     }
 
     //? if >=26.4 {
-    /*@WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V"))
+    @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V"))
     private void snow$playPlantSound(Level level, Entity except, BlockPos pos, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, Operation<Void> original, @Local(ordinal = 0) BlockState placementState, @Local(ordinal = 1) BlockState placedState) {
         if (placedState.is(Blocks.SNOW) && placementState.is(Snowlogging.SNOWLOGGABLE)) {
             BlockSoundSet sounds = placementState.getSounds(level);
@@ -44,8 +45,10 @@ public class BlockItemMixin {
 
         original.call(level, except, pos, sound, source, volume, pitch);
     }
-    *///?} else {
+    //?} else {
+    /*//~ if >=26 'entity/player/Player'->'entity/Entity'
     @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
+    //~ if >=26 'Player except'->'Entity except'
     private void snow$playPlantSound(Level level, Entity except, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch, Operation<Void> original, @Local(ordinal = 0) BlockState placementState, @Local(ordinal = 1) BlockState placedState) {
         if (placedState.is(Blocks.SNOW) && placementState.is(Snowlogging.SNOWLOGGABLE)) {
             SoundType soundType = placementState.getSoundType();
@@ -55,5 +58,5 @@ public class BlockItemMixin {
 
         original.call(level, except, pos, sound, source, volume, pitch);
     }
-    //?}
+    *///?}
 }

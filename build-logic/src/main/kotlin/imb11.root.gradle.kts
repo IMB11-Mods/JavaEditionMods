@@ -42,7 +42,7 @@ val collectArtifacts = tasks.register<Sync>("collectArtifacts") {
 targetProjects.forEach { node ->
     node.pluginManager.withPlugin("imb11.mod") {
         collectArtifacts.configure {
-            from(listOf(node.tasks.named("jar"), node.tasks.named("sourcesJar"))) {
+            from(listOf(node.modJar, node.modSourcesJar)) {
                 into(requireNotNull(node.parent).name)
             }
         }

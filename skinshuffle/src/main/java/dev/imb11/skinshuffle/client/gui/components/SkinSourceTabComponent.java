@@ -141,12 +141,12 @@ public class SkinSourceTabComponent extends TabComponent {
         boolean showInputs = currentSourceType != SkinLoader.SourceType.UNCHANGED;
         textFieldWidget.setVisible(showInputs);
         //? if >=26.4 {
-        /*loadButton.setVisible(showInputs);
+        loadButton.setVisible(showInputs);
         skinModelButton.setVisible(showInputs);
-        *///?} else {
-        loadButton.visible = showInputs;
+        //?} else {
+        /*loadButton.visible = showInputs;
         skinModelButton.visible = showInputs;
-        //?}
+        *///?}
         loadButton.active = showInputs && isValid;
 
         // Notify validation status change

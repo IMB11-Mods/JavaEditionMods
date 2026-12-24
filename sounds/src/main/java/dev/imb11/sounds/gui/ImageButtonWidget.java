@@ -5,8 +5,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+//? if >=26 {
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import com.mojang.blaze3d.systems.RenderSystem;
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -29,6 +33,7 @@ public class ImageButtonWidget extends AbstractWidget {
     }
 
     @Override
+    //~ if >=26 'double mouseX, double mouseY' -> 'MouseButtonEvent event, boolean bl'
     public void onClick(MouseButtonEvent event, boolean bl) {
         if (this.onPress != null) {
             this.onPress.accept(this);
@@ -36,15 +41,18 @@ public class ImageButtonWidget extends AbstractWidget {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         int mouseX = context.mouseX();
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
-    *///?} else {
-    @Override
+    //?} else if >=26 {
+    /*@Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-    //?}
+    *///?} else {
+    /*@Override
+    protected void renderWidget(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    *///?}
         this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
 
         if (this.isHovered || this.isFocused()) {
@@ -141,16 +149,29 @@ public class ImageButtonWidget extends AbstractWidget {
     }
 
     private static void extractTexture(GuiGraphicsExtractor drawContext, Identifier texture, int x, int y, int textureWidth, int textureHeight) {
-        drawContext.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight);
+        drawContext.blit(
+                //? if >=26
+                GuiPipeline.TEXTURED,
+                texture, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight);
     }
 
 
     private void extractIcon(GuiGraphicsExtractor context, int x, int y) {
+        //? if >=26 {
         context.pose().pushMatrix();
 
         context.pose().scale(32f / 512f, 32f / 512f);
-        context.blit(RenderPipelines.GUI_TEXTURED, this.imageLocation, (int) (x / (32f / 512f)), (int) (y / (32f / 512f)), 0, 0, 512, 512, 512, 512);
+        context.blit(GuiPipeline.TEXTURED, this.imageLocation, (int) (x / (32f / 512f)), (int) (y / (32f / 512f)), 0, 0, 512, 512, 512, 512);
         context.pose().popMatrix();
+        //?} else {
+        /*context.pose().pushPose();
+
+        context.pose().scale(32f / 512f, 32f / 512f, 1f);
+        RenderSystem.enableBlend();
+        context.blit(this.imageLocation, (int) (x / (32f / 512f)), (int) (y / (32f / 512f)), 0, 0, 512, 512, 512, 512);
+        RenderSystem.disableBlend();
+        context.pose().popPose();
+        *///?}
     }
 
 

@@ -102,26 +102,26 @@ public abstract class AbstractCardWidget<S extends CarouselScreen> extends Abstr
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         this.extractCard(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         this.extractCard(graphics, mouseX, mouseY, delta);
     }
-    //?}
+    *///?}
 
     protected void extractCard(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         this.layoutChildren();
         this.extractBackground(graphics, mouseX, mouseY, delta);
         for (AbstractWidget child : this.children) {
             //? if >=26.4 {
-            /*child.extractRenderState(graphics);
-            *///?} else {
-            child.extractRenderState(graphics, mouseX, mouseY, delta);
-            //?}
+            child.extractRenderState(graphics);
+            //?} else {
+            /*child.extractRenderState(graphics, mouseX, mouseY, delta);
+            *///?}
         }
     }
 

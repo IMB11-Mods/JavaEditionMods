@@ -1,4 +1,4 @@
-//? neoforge {
+//? neoforge && >=26 {
 /*package dev.imb11.snow.neoforge;
 
 import dev.imb11.snow.gametest.SnowGameTests;
@@ -18,6 +18,18 @@ public class SnowNeoForgeGameTests {
         bus.addListener(RegisterGameTestsEvent.class, event -> {
             SnowGameTests.registerInstances((key, environment) -> event.registerEnvironment(key.identifier(), environment), (id, instance) -> event.registerTest(id, instance));
         });
+    }
+}
+*///?} else if neoforge {
+/*package dev.imb11.snow.neoforge;
+
+import dev.imb11.snow.gametest.SnowGameTests;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+
+public class SnowNeoForgeGameTests {
+    public static void register(IEventBus bus) {
+        bus.addListener(RegisterGameTestsEvent.class, event -> event.register(SnowGameTests.class));
     }
 }
 *///?}

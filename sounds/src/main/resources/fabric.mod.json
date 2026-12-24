@@ -39,7 +39,7 @@
   ],
   "depends": {
     "fabricloader": ">=${target_fabricloader}",
-    "java": ">=25",
+    "java": ">=${java}",
     "yet_another_config_lib_v3": "${target_yacl}",
     "fabric-api": "*",
     "mru": "${target_mru}",

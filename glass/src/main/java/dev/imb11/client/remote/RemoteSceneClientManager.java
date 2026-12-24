@@ -304,7 +304,7 @@ public final class RemoteSceneClientManager {
     private static void accept(S2CRemoteChunkPacket packet) {
         enqueue(packet.subscription(), new ChunkUpdate(packet.sequence(),
                 //~ if >=26.4 'packet.data().getX(), packet.data().getZ()' -> 'packet.data().x(), packet.data().z()'
-                new ChunkPos(packet.data().getX(), packet.data().getZ()), packet.data(), packet.encodedBytes()));
+                new ChunkPos(packet.data().x(), packet.data().z()), packet.data(), packet.encodedBytes()));
     }
 
     private static void accept(S2CRemoteUnloadPacket packet) {
@@ -333,9 +333,9 @@ public final class RemoteSceneClientManager {
         enqueue(packet.subscription(), new LightUpdate(
                 packet.sequence(),
                 //~ if >=26.4 'packet.data().getX(), packet.data().getZ()' -> 'packet.data().x(), packet.data().z()'
-                new ChunkPos(packet.data().getX(), packet.data().getZ()),
+                new ChunkPos(packet.data().x(), packet.data().z()),
                 //~ if >=26.4 'getLightData' -> 'lightData'
-                packet.data().getLightData()
+                packet.data().lightData()
         ));
     }
 
@@ -505,7 +505,7 @@ public final class RemoteSceneClientManager {
 
     private static long lightBytes(ClientboundLightUpdatePacketData data) {
         //~ if >=26.4 'data.getSkyYMask().cardinality() + data.getBlockYMask()' -> 'data.skyYMask().cardinality() + data.blockYMask()'
-        return 128L + (long) (data.getSkyYMask().cardinality() + data.getBlockYMask().cardinality()) * 2048;
+        return 128L + (long) (data.skyYMask().cardinality() + data.blockYMask().cardinality()) * 2048;
     }
 
     private record PendingApply(RemoteSceneHandle state, SceneUpdate command) {

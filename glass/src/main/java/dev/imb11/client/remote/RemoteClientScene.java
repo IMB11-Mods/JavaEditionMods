@@ -217,7 +217,7 @@ final class RemoteClientScene implements AutoCloseable {
 
     void applyChunk(RemoteSubscriptionId subscription, ClientboundLevelChunkWithLightPacket packet) {
         //~ if >=26.4 'packet.getX(), packet.getZ()' -> 'packet.x(), packet.z()'
-        ChunkPos pos = new ChunkPos(packet.getX(), packet.getZ());
+        ChunkPos pos = new ChunkPos(packet.x(), packet.z());
         if (closed || !ownedBy(subscription, pos)) {
             return;
         }
@@ -229,10 +229,10 @@ final class RemoteClientScene implements AutoCloseable {
         boolean committed = false;
         try {
             //? if >=26.4 {
-            /*LevelChunk chunk = storage.replace(level, pos.x(), pos.z(), packet.chunkData(), false);
+            LevelChunk chunk = storage.replace(level, pos.x(), pos.z(), packet.chunkData(), false);
             applyLightLayers(pos, packet.lightData());
-            *///?} else {
-            var data = packet.getChunkData();
+            //?} else {
+            /*var data = packet.getChunkData();
             FriendlyByteBuf buffer = data.getReadBuffer();
             LevelChunk chunk;
             try {
@@ -242,7 +242,7 @@ final class RemoteClientScene implements AutoCloseable {
                 buffer.release();
             }
             applyLightLayers(pos, packet.getLightData());
-            //?}
+            *///?}
             LevelChunkSection[] sections = chunk.getSections();
             for (int index = 0; index < sections.length; index++) {
                 lightEngine.updateSectionStatus(SectionPos.of(pos, level.getSectionYFromSectionIndex(index)), sections[index].hasOnlyAir());
@@ -455,13 +455,13 @@ final class RemoteClientScene implements AutoCloseable {
     private void applyLightLayers(ChunkPos pos, ClientboundLightUpdatePacketData light) {
         int sectionCount = lightEngine.getLightSectionCount();
         //~ if >=26.4 '.getSkyYMask()' -> '.skyYMask()'
-        BitSet skyMask = light.getSkyYMask();
+        BitSet skyMask = light.skyYMask();
         //~ if >=26.4 '.getEmptySkyYMask()' -> '.emptySkyYMask()'
-        BitSet emptySkyMask = light.getEmptySkyYMask();
+        BitSet emptySkyMask = light.emptySkyYMask();
         //~ if >=26.4 '.getBlockYMask()' -> '.blockYMask()'
-        BitSet blockMask = light.getBlockYMask();
+        BitSet blockMask = light.blockYMask();
         //~ if >=26.4 '.getEmptyBlockYMask()' -> '.emptyBlockYMask()'
-        BitSet emptyBlockMask = light.getEmptyBlockYMask();
+        BitSet emptyBlockMask = light.emptyBlockYMask();
         if (skyMask.length() > sectionCount
                 || emptySkyMask.length() > sectionCount
                 || blockMask.length() > sectionCount
@@ -469,9 +469,9 @@ final class RemoteClientScene implements AutoCloseable {
             throw new IllegalArgumentException("remote light section count mismatch");
         }
         //~ if >=26.4 '.getSkyUpdates()' -> '.skyUpdates()'
-        applyLightLayer(pos, LightLayer.SKY, skyMask, emptySkyMask, light.getSkyUpdates());
+        applyLightLayer(pos, LightLayer.SKY, skyMask, emptySkyMask, light.skyUpdates());
         //~ if >=26.4 '.getBlockUpdates()' -> '.blockUpdates()'
-        applyLightLayer(pos, LightLayer.BLOCK, blockMask, emptyBlockMask, light.getBlockUpdates());
+        applyLightLayer(pos, LightLayer.BLOCK, blockMask, emptyBlockMask, light.blockUpdates());
         lightEngine.setLightEnabled(pos, true);
     }
 

@@ -42,10 +42,10 @@ public class KeybindManager {
             KeyMapping keyMapping = new KeyMapping(
                     TRANSLATION_KEY_PREFIX + presetId,
                     //? if >=26.3 {
-                    /*InputConstants.Type.KEYBOARD,
-                    *///?} else {
-                    InputConstants.Type.KEYSYM,
-                    //?}
+                    InputConstants.Type.KEYBOARD,
+                    //?} else {
+                    /*InputConstants.Type.KEYSYM,
+                    *///?}
                     InputConstants.UNKNOWN.getValue(), // Initially unbound
                     KEYBIND_CATEGORY
             );

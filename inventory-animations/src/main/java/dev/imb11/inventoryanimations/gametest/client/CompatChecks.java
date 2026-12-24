@@ -139,10 +139,10 @@ public final class CompatChecks {
     public static void bindKey(ClientGameTestContext context, String mapping, int key) {
         context.runOnClient(client -> {
             //? if >=26.4 {
-            /*KeyMapping.get(mapping).setKey(InputConstants.Type.KEYBOARD.getOrCreate(key));
-            *///?} else {
-            KeyMapping.get(mapping).setKey(InputConstants.Type.KEYSYM.getOrCreate(key));
-            //?}
+            KeyMapping.get(mapping).setKey(InputConstants.Type.KEYBOARD.getOrCreate(key));
+            //?} else {
+            /*KeyMapping.get(mapping).setKey(InputConstants.Type.KEYSYM.getOrCreate(key));
+            *///?}
             KeyMapping.resetMapping();
         });
     }

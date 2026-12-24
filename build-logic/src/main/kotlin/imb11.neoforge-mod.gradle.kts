@@ -49,7 +49,7 @@ neoForge {
     }
 }
 
-addCompatCompileOnly()
+addCompatCompileOnly("compileOnly")
 addCompatRuntime("runtimeOnly")
 
 tasks.named("prepareClientRun") {
@@ -68,4 +68,9 @@ tasks.named("createMinecraftArtifacts") {
 
 tasks.named<ProcessResources>("processResources") {
     exclude("fabric.mod.json", "**/*.accesswidener", "**/*.classtweaker", "META-INF/mods.toml")
+    if (isObfuscatedMinecraft) {
+        filesMatching("META-INF/neoforge.mods.toml") {
+            filter { line -> line.replace("iconFile", "logoFile") }
+        }
+    }
 }

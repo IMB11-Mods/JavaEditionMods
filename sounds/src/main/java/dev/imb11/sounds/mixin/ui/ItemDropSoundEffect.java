@@ -5,9 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvent;
 //? if >=26.3 {
-/*import net.minecraft.util.Prediction;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.Entity;
-*///?}
+//?}
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if <26.3 {
-@Pseudo
+/*@Pseudo
 @Mixin(Player.class)
 abstract class PlayerEntityMixin extends LivingEntity {
     protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, Level world) {
@@ -35,27 +35,27 @@ abstract class PlayerEntityMixin extends LivingEntity {
             CallbackInfoReturnable<ItemEntity> cir) {
     }
 }
-//?}
+*///?}
 
 @Pseudo
 //? if <26.3 {
-@Mixin(LocalPlayer.class)
+/*@Mixin(LocalPlayer.class)
 public abstract class ItemDropSoundEffect extends PlayerEntityMixin {
     @Shadow @Final protected Minecraft minecraft;
 
     @Shadow public abstract void playSound(@NotNull SoundEvent sound, float volume, float pitch);
 
     protected ItemDropSoundEffect(EntityType<? extends LivingEntity> entityType, Level world) {
-//?} else {
-/*@Mixin(LivingEntity.class)
+*///?} else {
+@Mixin(LivingEntity.class)
 public abstract class ItemDropSoundEffect extends Entity {
     protected ItemDropSoundEffect(EntityType<? extends Entity> entityType, Level world) {
-*///?}
+//?}
         super(entityType, world);
     }
 
     //? if <26.3 {
-    @Inject(method = "drop", at = @At("HEAD"))
+    /*@Inject(method = "drop", at = @At("HEAD"))
     private void $drop_selected_item_sound_effect(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
         MixinStatics.playItemDropSound(this.getMainHandItem());
     }
@@ -68,13 +68,13 @@ public abstract class ItemDropSoundEffect extends Entity {
         if (!this.level().isClientSide()) return;
         MixinStatics.playItemDropSound(stack);
     }
-    //?} else {
-    /*@Inject(method = "drop", at = @At("HEAD"))
+    *///?} else {
+    @Inject(method = "drop", at = @At("HEAD"))
     private void $drop_selected_item_sound_effect(ItemStack itemStack, boolean thrownFromHand, Prediction prediction, CallbackInfoReturnable<ItemEntity> cir) {
         if (!this.level().isClientSide()) return;
         if ((Object) this instanceof LocalPlayer) {
             MixinStatics.playItemDropSound(itemStack);
         }
     }
-    *///?}
+    //?}
 }

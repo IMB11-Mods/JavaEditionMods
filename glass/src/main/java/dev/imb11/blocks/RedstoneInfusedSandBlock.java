@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class RedstoneInfusedSandBlock extends ColoredFallingBlock {
     public static final ColorRGBA DUST_COLOR = new ColorRGBA(0xCF2929);
     //? if <26.4 {
-    public static final MapCodec<RedstoneInfusedSandBlock> CODEC = simpleCodec(RedstoneInfusedSandBlock::new);
-    //?}
+    /*public static final MapCodec<RedstoneInfusedSandBlock> CODEC = simpleCodec(RedstoneInfusedSandBlock::new);
+    *///?}
     public static final int SIGNAL_STRENGTH = 1;
 
     public RedstoneInfusedSandBlock(Properties properties) {
@@ -20,11 +20,11 @@ public class RedstoneInfusedSandBlock extends ColoredFallingBlock {
     }
 
     //? if <26.4 {
-    @Override
+    /*@Override
     public MapCodec<? extends ColoredFallingBlock> codec() {
         return CODEC;
     }
-    //?}
+    *///?}
 
     @Override
     protected boolean isSignalSource(BlockState state) {

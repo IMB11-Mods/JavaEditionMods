@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.snow.snowlogging;
 
 import java.util.List;
@@ -7,3 +8,4 @@ public interface SnowloggedChunkData {
 
     void snow$setLayers(List<SnowloggingStorage.Layers> layers);
 }
+//?}

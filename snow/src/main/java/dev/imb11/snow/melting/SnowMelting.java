@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=26.3 {
-/*import net.minecraft.world.level.gameevent.GameEvent;
-*///?}
+import net.minecraft.world.level.gameevent.GameEvent;
+//?}
 
 public class SnowMelting {
     public static final int MELT_LIGHT_LEVEL = 11;
@@ -37,8 +37,8 @@ public class SnowMelting {
             Block.dropResources(state, level, pos);
             level.removeBlock(pos, false);
             //? if >=26.3 {
-            /*level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(state));
-            *///?}
+            level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(state));
+            //?}
         }
     }
 

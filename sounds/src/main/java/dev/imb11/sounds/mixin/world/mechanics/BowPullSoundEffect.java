@@ -23,6 +23,7 @@ public class BowPullSoundEffect {
     public ConfiguredSimpleSoundInstance sounds$currentBowPullSound;
 
     @Inject(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;startUsingItem(Lnet/minecraft/world/InteractionHand;)V", shift = At.Shift.AFTER))
+    //~ if <26 '<net.minecraft.world.InteractionResult>' -> '<net.minecraft.world.InteractionResultHolder<ItemStack>>'
     public void $start_bow_pull_sound(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
         if (!world.isClientSide()) return;
         this.sounds$currentBowPullSound = SoundsConfig.get(WorldSoundsConfig.class).bowPullSoundEffect.getSoundInstance();
@@ -32,6 +33,7 @@ public class BowPullSoundEffect {
     }
 
     @Inject(method = "releaseUsing", at = @At(value = "HEAD"))
+    //~ if >=26 'CallbackInfo ci' -> 'CallbackInfoReturnable<Boolean> cir'
     public void $stop_bow_pull_sound(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks, CallbackInfoReturnable<Boolean> cir) {
         if (!world.isClientSide()) return;
         if (this.sounds$currentBowPullSound != null) {

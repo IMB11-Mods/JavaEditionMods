@@ -46,7 +46,9 @@ public final class BiomeTemperatureResolver {
     }
 
     private static Holder<Biome> holder(ClientLevel level, Biome biome) {
+        //~ if >=26 'registryOrThrow'->'lookupOrThrow'
         Registry<Biome> registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
+        //~ if >=26 'registry::getHolder'->'registry::get'
         Optional<Holder.Reference<Biome>> reference = registry.getResourceKey(biome).flatMap(registry::get);
         return reference.isPresent() ? reference.get() : Holder.direct(biome);
     }

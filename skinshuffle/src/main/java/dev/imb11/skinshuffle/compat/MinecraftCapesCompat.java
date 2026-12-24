@@ -10,11 +10,11 @@ public class MinecraftCapesCompat implements CompatHandler {
 
     public static PlayerSkin loadTextures(GameProfile profile, PlayerSkin textures) {
         //? if >=26.4 {
-        /*return PlayerHandler.get(profile.id(), profile.name()).getSkin(textures);
-        *///?} else {
-        PlayerHandler playerHandler = PlayerHandler.get(profile.id());
+        return PlayerHandler.get(profile.id(), profile.name()).getSkin(textures);
+        //?} else {
+        /*PlayerHandler playerHandler = PlayerHandler.get(profile.id());
         return playerHandler.getHasInfo() ? playerHandler.getSkin(textures) : textures;
-        //?}
+        *///?}
     }
 
     @Override

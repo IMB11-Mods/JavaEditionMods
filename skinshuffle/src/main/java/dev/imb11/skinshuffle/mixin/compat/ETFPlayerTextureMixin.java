@@ -4,11 +4,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 //? if >=26.4 {
-/*import dev.imb11.skinshuffle.client.skin.BackedSkin;
+import dev.imb11.skinshuffle.client.skin.BackedSkin;
 import net.minecraft.core.ClientAsset;
-*///?} else {
-import net.minecraft.client.renderer.texture.DynamicTexture;
-//?}
+//?} else {
+/*import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?}
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -31,7 +31,7 @@ public class ETFPlayerTextureMixin {
         }
 
         //? if >=26.4 {
-        /*ClientAsset.Texture body = clientPlayer.getSkin().body();
+        ClientAsset.Texture body = clientPlayer.getSkin().body();
         NativeImage pixels = BackedSkin.getPixels(body.texturePath());
         if (pixels == null) {
             if (body instanceof ClientAsset.DownloadedTexture) {
@@ -40,14 +40,14 @@ public class ETFPlayerTextureMixin {
 
             throw new IllegalStateException("SkinShuffle skin " + body.texturePath() + " has no pixels");
         }
-        *///?} else {
-        Identifier skin = clientPlayer.getSkin().body().texturePath();
+        //?} else {
+        /*Identifier skin = clientPlayer.getSkin().body().texturePath();
         if (!(client.getTextureManager().getTexture(skin) instanceof DynamicTexture texture) || texture.getPixels() == null) {
             throw new IllegalStateException("SkinShuffle skin " + skin + " has no pixels");
         }
 
         NativeImage pixels = texture.getPixels();
-        //?}
+        *///?}
         NativeImage copy = new NativeImage(pixels.format(), pixels.getWidth(), pixels.getHeight(), false);
         copy.copyFrom(pixels);
         cir.setReturnValue(CompletableFuture.completedFuture(new ETFPlayerTexture.LoadedSkin(copy, false)));

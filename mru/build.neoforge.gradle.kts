@@ -19,11 +19,13 @@ dependencies {
     compileOnly(mcLibrary("accessories-neoforge"))
     compileOnly(variantOf(mcLibrary("curios-neoforge")) { classifier("api") })
     compileOnly(mcLibrary("ohmega-neoforge"))
-    compileOnly(mcLibrary("trinkets"))
     compileOnly(mcLibrary("travelers-backpack-neoforge"))
     compileOnly(mcLibrary("sophisticated-core-neoforge"))
     compileOnly(mcLibrary("sophisticated-backpacks-neoforge"))
-    compileOnly(mcLibrary("satchels"))
+    if (!isObfuscatedMinecraft) {
+        compileOnly(mcLibrary("trinkets"))
+        compileOnly(mcLibrary("satchels"))
+    }
     compileOnly(mcLibrary("forgified-fabric-api"))
 
     runtimeOnly(mcLibrary("yacl-neoforge"))
@@ -39,15 +41,15 @@ tasks.processResources {
 
 stonecutter {
     replacements.string {
-        direction = true
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("ResourceLocation", "Identifier")
     }
     replacements.string {
-        direction = true
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("GuiGraphics", "GuiGraphicsExtractor")
     }
     replacements.string {
-        direction = true
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("guiGraphics.drawString", "guiGraphics.text")
     }
     replacements.string {

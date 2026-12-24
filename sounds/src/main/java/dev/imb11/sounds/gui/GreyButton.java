@@ -15,15 +15,18 @@ public class GreyButton extends Button {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         int mouseX = guiGraphics.mouseX();
         int mouseY = guiGraphics.mouseY();
         float delta = guiGraphics.partialTicks();
-    *///?} else {
-    @Override
+    //?} else if >=26 {
+    /*@Override
     protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-    //?}
+    *///?} else {
+    /*@Override
+    protected void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+    *///?}
         this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
 
         if (this.isHovered || this.isFocused()) {
@@ -41,6 +44,7 @@ public class GreyButton extends Button {
         guiGraphics.fill(getX(), getY(), getX() + width, getY() + height, greyColor);
 
         int i = this.active ? 16777215 : 10526880;
+        //~ if >=26 'renderString(guiGraphics, this.minecraft.font,' -> 'extractScrollingStringOverContents(guiGraphics.textRenderer(), this.getMessage(),'
         this.extractScrollingStringOverContents(guiGraphics.textRenderer(), this.getMessage(), i | Mth.ceil(this.alpha * 255.0F) << 24);
 
         guiGraphics.outline(getX(), getY(), width, height, 0x1FFFFFFF);

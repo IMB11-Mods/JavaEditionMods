@@ -13,7 +13,12 @@
     "GuiRendererMixin",
     "GuiRenderStateMixin",
     "GuiTextRenderStateMixin",
-    "KeyboardHandlerMixin",
-    "PictureInPictureRendererMixin"
+    "MinecraftMixin",
+    "PictureInPictureRendererMixin",
+    "RenderSystemMixin",
+    "ScissorStackMixin",
+    "ScreenMixin",
+    "KeyConflictContextMixin",
+    "KeyboardHandlerMixin"
   ]
 }

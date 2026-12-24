@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.inventoryanimations.mixin;
 
 import dev.imb11.inventoryanimations.render.InventoryAnimator;
@@ -34,3 +35,4 @@ public abstract class GuiRenderStateMixin {
         GuiFade.reset();
     }
 }
+//?}

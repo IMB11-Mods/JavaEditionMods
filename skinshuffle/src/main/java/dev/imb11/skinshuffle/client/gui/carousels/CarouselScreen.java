@@ -138,15 +138,15 @@ public abstract class CarouselScreen extends Screen {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
         float delta = graphics.partialTicks();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-    //?}
+    *///?}
         var cardAreaWidth = getCardWidth() + getCardGap();
 
         graphics.fill(0, this.font.lineHeight * 3, this.width, this.height - (this.font.lineHeight * 3), 0x7F000000);
@@ -210,10 +210,10 @@ public abstract class CarouselScreen extends Screen {
         }
 
         //? if >=26.4 {
-        /*super.extractRenderState(graphics);
-        *///?} else {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
-        //?}
+        super.extractRenderState(graphics);
+        //?} else {
+        /*super.extractRenderState(graphics, mouseX, mouseY, delta);
+        *///?}
 
         this.renderTitle(graphics, mouseX, mouseY, delta);
     }

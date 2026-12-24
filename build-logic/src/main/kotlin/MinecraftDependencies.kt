@@ -6,9 +6,23 @@ import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.api.tasks.TaskProvider
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 
 val Project.minecraftVersion: String
     get() = name.substringBeforeLast('-')
+
+val Project.isObfuscatedMinecraft: Boolean
+    get() = minecraftVersion.startsWith("1.")
+
+val Project.modElements: String?
+    get() = if (isObfuscatedMinecraft) "namedElements" else null
+
+val Project.modJar: TaskProvider<AbstractArchiveTask>
+    get() = tasks.named(if ("remapJar" in tasks.names) "remapJar" else "jar", AbstractArchiveTask::class.java)
+
+val Project.modSourcesJar: TaskProvider<AbstractArchiveTask>
+    get() = tasks.named(if ("remapSourcesJar" in tasks.names) "remapSourcesJar" else "sourcesJar", AbstractArchiveTask::class.java)
 
 val Project.supportedMinecraftVersions: List<String>
     get() = if (minecraftVersion == "26.4") listOf("26.4", "26.4.1") else listOf(minecraftVersion)
@@ -36,7 +50,7 @@ val Project.compatRunSuffix: String
 private fun Project.resolveCompat(alias: String): Pair<List<Provider<MinimalExternalModuleDependency>>, String?> {
     val loader = name.substringAfterLast('-')
     val libraries = mutableListOf<Provider<MinimalExternalModuleDependency>>()
-    for (entry in modMetadata.list("compat.$alias") + modMetadata.list("compat.$alias.$loader")) {
+    for (entry in modMetadata.list("compat.$alias") + modMetadata.list("compat.$alias.$loader") + modMetadata.list("compat.$alias.$name")) {
         val library = minecraftCatalog.findLibrary("$entry-$loader").or { minecraftCatalog.findLibrary(entry) }
         if (library.isEmpty) {
             return libraries to "Compat id '$alias' needs '$entry', which is not in the Minecraft $minecraftVersion catalog"
@@ -57,12 +71,12 @@ private fun Project.addNonTransitive(configuration: String, libraries: List<Prov
     }
 }
 
-fun Project.addCompatCompileOnly() {
+fun Project.addCompatCompileOnly(configuration: String) {
     val sources = extensions.getByType(SourceSetContainer::class.java).getByName("main").java
     for (alias in knownCompatAliases) {
         val (libraries, problem) = resolveCompat(alias)
         if (problem == null) {
-            addNonTransitive("compileOnly", libraries)
+            addNonTransitive(configuration, libraries)
         } else {
             sources.exclude("**/compat/$alias/**")
         }
@@ -90,4 +104,13 @@ fun Project.addCompatRuntime(configuration: String) {
         return
     }
     addNonTransitive(configuration, libraries)
+    if (isObfuscatedMinecraft && name.endsWith("-fabric")) {
+        addBundledJars(configuration, libraries)
+    }
+}
+
+private fun Project.addBundledJars(configuration: String, libraries: List<Provider<MinimalExternalModuleDependency>>) {
+    val mods = configurations.detachedConfiguration(*libraries.map { dependencies.create(it.get()) }.toTypedArray())
+    mods.isTransitive = false
+    dependencies.add(configuration, files(mods.map { zipTree(it).matching { include("META-INF/jars/*.jar") } }))
 }

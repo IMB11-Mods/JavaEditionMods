@@ -14,7 +14,7 @@ public abstract class SubtitleOverlayMixin {
 
     @Inject(method = "onPlaySound", at = @At(value = "HEAD"), cancellable = true)
     //~ if >=26.4 'float range,' -> 'float range, boolean soundEngineLoaded,'
-    public void $preventSubtitleFromUiSounds(SoundInstance sound, WeighedSoundEvents soundEvent, float range, CallbackInfo ci) {
+    public void $preventSubtitleFromUiSounds(SoundInstance sound, WeighedSoundEvents soundEvent, float range, boolean soundEngineLoaded, CallbackInfo ci) {
         if (sound instanceof ConfiguredSimpleSoundInstance configuredSimpleSoundInstance && configuredSimpleSoundInstance.shouldPreventSubtitle()) {
             ci.cancel();
         }

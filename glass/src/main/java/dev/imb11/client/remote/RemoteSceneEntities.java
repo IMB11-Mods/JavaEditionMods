@@ -16,8 +16,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PositionMoveRotation;
 //? if >=26.4 {
-/*import net.minecraft.world.entity.PositionPath;
-*///?}
+import net.minecraft.world.entity.PositionPath;
+//?}
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +50,7 @@ final class RemoteSceneEntities {
                 Packet<?> packet = message.packet();
                 if (packet instanceof ClientboundRemoveEntitiesPacket removal) {
                     //~ if >=26.4 'getEntityIds' -> 'entityIds'
-                    for (int removed : removal.getEntityIds()) {
+                    for (int removed : removal.entityIds()) {
                         release(subscription, removed);
                     }
                     continue;
@@ -82,7 +82,7 @@ final class RemoteSceneEntities {
                     continue;
                 }
                 //~ if >=26.4 'packet instanceof ClientboundAnimatePacket ||' -> 'packet instanceof ClientboundAnimatePacket || packet instanceof ClientboundSwingAnimationPacket ||'
-                if ((packet instanceof ClientboundAnimatePacket || packet instanceof ClientboundHurtAnimationPacket
+                if ((packet instanceof ClientboundAnimatePacket || packet instanceof ClientboundSwingAnimationPacket || packet instanceof ClientboundHurtAnimationPacket
                         || packet instanceof ClientboundEntityEventPacket) && !subscriptions.getFirst().equals(subscription)) {
                     continue;
                 }
@@ -91,12 +91,12 @@ final class RemoteSceneEntities {
                 } else if (packet instanceof ClientboundMoveEntityPacket movement) {
                     if (movement.hasPosition()) {
                         //? if >=26.4 {
-                        /*PositionPath position = movement.getPositionDelta().decode(entity.getPositionCodec());
+                        PositionPath position = movement.getPositionDelta().decode(entity.getPositionCodec());
                         entity.getPositionCodec().setBase(position.endPosition());
-                        *///?} else {
-                        Vec3 position = entity.getPositionCodec().decode(movement.getXa(), movement.getYa(), movement.getZa());
+                        //?} else {
+                        /*Vec3 position = entity.getPositionCodec().decode(movement.getXa(), movement.getYa(), movement.getZa());
                         entity.getPositionCodec().setBase(position);
-                        //?}
+                        *///?}
                         if (movement.hasRotation()) {
                             entity.moveOrInterpolateTo(position, movement.getYRot(), movement.getXRot());
                         } else {
@@ -108,7 +108,7 @@ final class RemoteSceneEntities {
                     entity.setOnGround(movement.isOnGround());
                 } else if (packet instanceof ClientboundEntityPositionSyncPacket sync) {
                     //? if >=26.4 {
-                    /*Vec3 position = sync.position().endPosition();
+                    Vec3 position = sync.position().endPosition();
                     entity.getPositionCodec().setBase(position);
                     entity.lerpHeadTo(sync.yHeadRot());
                     if (entity.position().distanceToSqr(position) > 4096.0) {
@@ -116,17 +116,17 @@ final class RemoteSceneEntities {
                     } else {
                         entity.moveOrInterpolateTo(sync.position(), sync.yRot(), sync.xRot());
                     }
-                    *///?} else {
-                    entity.getPositionCodec().setBase(sync.values().position());
+                    //?} else {
+                    /*entity.getPositionCodec().setBase(sync.values().position());
                     applyPosition(entity, sync.values());
-                    //?}
+                    *///?}
                     entity.setOnGround(sync.onGround());
                 } else if (packet instanceof ClientboundTeleportEntityPacket teleport) {
                     applyPosition(entity, PositionMoveRotation.calculateAbsolute(PositionMoveRotation.of(entity), teleport.change(), teleport.relatives()));
                     entity.setOnGround(teleport.onGround());
                 } else if (packet instanceof ClientboundRotateHeadPacket head) {
                     //~ if >=26.4 'head.getYHeadRot(), 3' -> 'head.getYHeadRot()'
-                    entity.lerpHeadTo(head.getYHeadRot(), 3);
+                    entity.lerpHeadTo(head.getYHeadRot());
                 } else if (packet instanceof ClientboundSetEntityMotionPacket motion) {
                     entity.lerpMotion(motion.movement());
                 } else if (packet instanceof ClientboundSetEquipmentPacket equipment && entity instanceof LivingEntity living) {
@@ -146,20 +146,20 @@ final class RemoteSceneEntities {
                     leashable.setDelayedLeashHolderId(leash.getDestId());
                 } else if (packet instanceof ClientboundAnimatePacket animation) {
                     //? if >=26.4 {
-                    /*if (entity instanceof Player player && animation.getAction() == ClientboundAnimatePacket.WAKE_UP) {
+                    if (entity instanceof Player player && animation.getAction() == ClientboundAnimatePacket.WAKE_UP) {
                         player.stopSleepInBed(false, false);
                     }
                 } else if (packet instanceof ClientboundSwingAnimationPacket swing) {
                     if (entity instanceof LivingEntity living) {
                         living.swing(swing.hand(), swing.animation(), false);
                     }
-                    *///?} else {
-                    if (entity instanceof LivingEntity living && (animation.getAction() == 0 || animation.getAction() == 3)) {
+                    //?} else {
+                    /*if (entity instanceof LivingEntity living && (animation.getAction() == 0 || animation.getAction() == 3)) {
                         living.swing(animation.getAction() == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
                     } else if (entity instanceof Player player && animation.getAction() == 2) {
                         player.stopSleepInBed(false, false);
                     }
-                    //?}
+                    *///?}
                 } else if (packet instanceof ClientboundHurtAnimationPacket hurt) {
                     entity.animateHurt(hurt.yaw());
                 } else if (packet instanceof ClientboundEntityEventPacket event) {

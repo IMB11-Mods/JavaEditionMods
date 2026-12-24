@@ -30,6 +30,8 @@ public class SoundsNeoForge {
     private static final PotionEventHelper potionEventHelper = new PotionEventHelper();
 
     public SoundsNeoForge(IEventBus bus) {
+        //? if <26
+        //dev.imb11.sounds.dynamic.DynamicSoundHelper.initialize();
         ModLoadingContext.get().getActiveContainer().registerExtensionPoint(IConfigScreenFactory.class, (client, parent) -> new SoundsConfigScreen(parent));
     }
 
@@ -46,9 +48,15 @@ public class SoundsNeoForge {
         }
 
         @SubscribeEvent
+        //? if >=26 {
         private static void registerResourceReloadListeners(net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event) {
             event.addListener(SoundsClient.id("reload"), new SoundsReloadListener());
         }
+        //?} else {
+        /^private static void registerResourceReloadListeners(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener(new SoundsReloadListener());
+        }
+        ^///?}
     }
 }
 *///?}

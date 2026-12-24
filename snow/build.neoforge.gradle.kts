@@ -18,6 +18,7 @@ dependencies {
     compileOnly(mcLibrary("serene-seasons-neoforge"))
     compileOnly(mcLibrary("glitchcore-neoforge"))
     compileOnly(mcLibrary("nightconfig-core"))
+    compileOnly(libs.jspecify)
     compileOnly(files(provider {
         sodiumDistribution.files.flatMap { zipTree(it).matching { include("META-INF/jarjar/net.caffeinemc.sodium-*-mod.jar") }.files }
     }))
@@ -45,10 +46,52 @@ neoForge {
     }
 }
 
+val modernMinecraft = stonecutter.eval(stonecutter.current.version, ">=26")
+
+stonecutter {
+    replacements.string {
+        direction = modernMinecraft
+        replace("ResourceLocation", "Identifier")
+        replace("SnowyDirtBlock", "SnowyBlock")
+        replace("net.minecraft.world.level.BlockAndTintGetter", "net.minecraft.client.renderer.block.BlockAndTintGetter")
+        replace("net.minecraft.util.FastColor.ARGB32", "net.minecraft.util.ARGB")
+        replace("ARGB32.", "ARGB.")
+        replace("setUnsaved(true)", "markUnsaved()")
+        replace("getPos().toLong()", "getPos().pack()")
+        replace("FabricDataOutput", "FabricPackOutput")
+        replace("SnowTestHelper.assertValueInBetween(helper, ", "helper.assertValueInBetween(")
+    }
+}
+
 val sectionBufferAlphaMixin = stonecutter.eval(stonecutter.current.version, ">=26.4")
+val excludedMixins = buildList {
+    add("frost.compat.IndigoBlockRenderInfoMixin")
+    add("snowlogging.client.LevelChunkMixin")
+    if (!sectionBufferAlphaMixin) {
+        add("frost.client.SectionBufferBuilderMixin")
+    }
+    if (modernMinecraft) {
+        addAll(listOf(
+            "snowlogging.ChunkSerializerMixin",
+            "frost.client.ModelBlockRendererMixin",
+            "frost.client.ProgramMixin",
+            "frost.client.ShaderInstanceMixin",
+            "frost.compat.SodiumShaderInterfaceMixin",
+            "frost.compat.SodiumShaderLoaderMixin"
+        ))
+    } else {
+        addAll(listOf(
+            "snowlogging.SerializableChunkDataMixin",
+            "frost.client.GlobalSettingsUniformMixin",
+            "frost.compat.ShaderIncludeMixin",
+            "frost.compat.ShaderManagerMixin",
+            "frost.compat.SodiumGlobalUniformsMixin"
+        ))
+    }
+}
 tasks.processResources {
-    inputs.property("sectionBufferAlphaMixin", sectionBufferAlphaMixin)
+    inputs.property("excludedMixins", excludedMixins)
     filesMatching("snow.mixins.json") {
-        filter { line -> if (!sectionBufferAlphaMixin && line.trim() == "\"frost.client.SectionBufferBuilderMixin\",") "" else line }
+        filter { line -> if (line.trim().removeSurrounding("\"", "\",") in excludedMixins) "" else line }
     }
 }

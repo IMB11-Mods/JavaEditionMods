@@ -59,8 +59,8 @@ publishMods {
         val loader = node.name.substringAfterLast('-')
         val minecraftVersion = node.minecraftVersion
         val releaseVersion = "${modData.version}+$minecraftVersion"
-        val jar = node.tasks.named<Jar>("jar").flatMap { it.archiveFile }
-        val sources = node.tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile }
+        val jar = node.modJar.flatMap { it.archiveFile }
+        val sources = node.modSourcesJar.flatMap { it.archiveFile }
         val requiredMods = modData.list("publish.dependencies.$loader")
         val loaderName = if (loader == "fabric") "Fabric" else "NeoForge"
         val targetName = "${minecraftVersion.replace('.', '_')}$loaderName"
@@ -104,9 +104,9 @@ publishMods {
         commitish = providers.environmentVariable("GITHUB_SHA")
             .orElse(providers.provider { if (publishDryRun.get()) "HEAD" else null })
         tagName = releaseTag
-        file = targetProjects.first().tasks.named<Jar>("jar").flatMap { it.archiveFile }
-        additionalFiles.from(targetProjects.drop(1).map { it.tasks.named("jar") })
-        additionalFiles.from(targetProjects.map { it.tasks.named("sourcesJar") })
+        file = targetProjects.first().modJar.flatMap { it.archiveFile }
+        additionalFiles.from(targetProjects.drop(1).map { it.modJar })
+        additionalFiles.from(targetProjects.map { it.modSourcesJar })
         modLoaders.addAll(targetProjects.map { it.name.substringAfterLast('-') }.distinct())
     }
 }

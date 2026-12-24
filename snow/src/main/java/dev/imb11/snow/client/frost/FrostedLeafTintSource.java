@@ -1,3 +1,4 @@
+//? if >=26 {
 package dev.imb11.snow.client.frost;
 
 import net.minecraft.client.color.block.BlockTintSource;
@@ -40,3 +41,4 @@ public record FrostedLeafTintSource(BlockTintSource delegate) implements BlockTi
         return FrostColor.apply(color, weight * FrostWeather.INSTANCE.interpolatedProgress());
     }
 }
+//?}

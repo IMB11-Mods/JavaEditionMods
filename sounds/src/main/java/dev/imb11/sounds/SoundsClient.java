@@ -36,6 +36,7 @@ public class SoundsClient implements ClientRegisterEvent, CommonRegisterEvent {
 
     @Override
     public void onInitializeClient() {
+        //? if fabric || >=26
         DynamicSoundHelper.initialize();
         SoundsConfig.loadAll();
         ConfigSetters.init();

@@ -6,8 +6,13 @@ import dev.imb11.sounds.config.ChatSoundsConfig;
 import dev.imb11.sounds.config.SoundsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
+//? if >=26 {
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//?} else {
+/*import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import org.spongepowered.asm.mixin.Final;
@@ -29,15 +34,26 @@ public class MentionSoundEffect {
     @Unique
     private float sounds$cooldownPeriod = 0f;
 
+    //? if >=26 {
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V", at = @At("HEAD"))
     public void $cooldown_period(ChatComponent.ChatGraphicsAccess graphics, int screenHeight, int ticks, ChatComponent.DisplayMode displayMode, CallbackInfo ci) {
+    //?} else {
+    /*@Inject(method = "render", at = @At("HEAD"))
+    public void $cooldown_period(GuiGraphicsExtractor graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
+    *///?}
         if (sounds$cooldownPeriod > 0) {
+            //~ if >=26 'getTimer()' -> 'getDeltaTracker()'
             sounds$cooldownPeriod -= this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         }
     }
 
+    //? if >=26 {
     @Inject(method = "addMessage", at = @At("HEAD"), cancellable = false)
     public void $mention_recieve_sound_effect(Component message, MessageSignature signature, GuiMessageSource source, GuiMessageTag indicator, CallbackInfo ci) {
+    //?} else {
+    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"))
+    public void $mention_recieve_sound_effect(Component message, MessageSignature signature, GuiMessageTag indicator, CallbackInfo ci) {
+    *///?}
         if (sounds$cooldownPeriod > 0 && (SoundsConfig.get(ChatSoundsConfig.class).enableChatSoundCooldown || LoaderUtils.isModInstalled("chatpatches"))) {
             return;
         }

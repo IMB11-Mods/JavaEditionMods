@@ -22,6 +22,7 @@ import java.util.UUID;
 @Mixin(User.class)
 public class UserMixin {
     @Inject(method = "<init>", at = @At("HEAD"))
+    //~ if <26 'Optional clientId,' -> 'Optional clientId, User.Type type,'
 	private static void $sounds_clear_found(String name, UUID uuid, String accessToken, Optional xuid, Optional clientId, CallbackInfo ci) {
         SoundsClient.username = name;
     }

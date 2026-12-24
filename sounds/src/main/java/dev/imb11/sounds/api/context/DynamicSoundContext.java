@@ -17,6 +17,7 @@ public interface DynamicSoundContext<T> {
         if (LoaderUtils.isModInstalled("sound_physics_perfected"))
             attenuation = SoundInstance.Attenuation.NONE;  // Disable Attenuation when using SPP
 
+        //~ if >=26 'SoundSource.MASTER' -> 'SoundSource.UI'
         return new ConfiguredSimpleSoundInstance(event, SoundSource.UI, volume, pitch, SoundsClient.RANDOM, false, 0, attenuation, pos.x, pos.y, pos.z, true, captions);
     }
 }

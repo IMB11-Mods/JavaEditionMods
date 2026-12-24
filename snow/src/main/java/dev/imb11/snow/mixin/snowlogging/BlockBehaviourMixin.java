@@ -2,6 +2,7 @@ package dev.imb11.snow.mixin.snowlogging;
 
 import dev.imb11.snow.snowlogging.Snowlogging;
 import net.minecraft.core.BlockPos;
+//~ if >=26 'world.level.Level'->'server.level.ServerLevel'
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -27,7 +28,9 @@ public class BlockBehaviourMixin {
     }
 
     @Inject(method = "onExplosionHit", at = @At("HEAD"))
+    //~ if >=26 'Level level'->'ServerLevel level'
     private void snow$destroyPlant(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> onHit, CallbackInfo ci) {
+        //~ if >=26 'state.is(Blocks.SNOW) && !level.isClientSide()'->'state.is(Blocks.SNOW)'
         if (state.is(Blocks.SNOW)) {
             Snowlogging.destroy(level, pos);
         }

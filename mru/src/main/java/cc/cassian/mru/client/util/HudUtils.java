@@ -9,7 +9,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 //? if >1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.ARGB;
 //?}
 import cc.cassian.mru.util.CommonUtils;
@@ -41,7 +41,7 @@ public class HudUtils {
 	 */
 	public static void blit(GuiGraphicsExtractor guiGraphics, Identifier texture, int x, int y, int uOffset, int vOffset, int uWidth, int vHeight, int textureWidth, int textureHeight) {
 		//? if >1.21.5 {
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture,
+		guiGraphics.blit(GuiPipeline.TEXTURED, texture,
 		 //?} else {
 		/*guiGraphics.blit(texture,
 				*///?}
@@ -59,7 +59,7 @@ public class HudUtils {
 	public static void blit(GuiGraphicsExtractor guiGraphics, Identifier id, int x, int y, float u, float v, int width, int height, int uWidth, int vHeight, int textureWidth, int textureHeight, int color) {
 		guiGraphics.blit(
 				//? if >1.21.2 {
-				RenderPipelines.GUI_TEXTURED,id, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, color
+				GuiPipeline.TEXTURED,id, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, color
 				//?} else {
 				/*id, x, y, 0, u, v, uWidth, vHeight, textureWidth, textureHeight
 				 *///?}
@@ -73,7 +73,7 @@ public class HudUtils {
 		//? if >1.20.2 {
 		guiGraphics.blitSprite(
 				//? if >1.21.2
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				background, x, y, width, height);
 		//?} else
 		//blitSprite(guiGraphics, CommonUtils.id(background.getNamespace(), "textures/gui/sprites/%s.png".formatted(background.getPath())), x, y, width);
@@ -170,14 +170,14 @@ public class HudUtils {
 
 	public static void blit(GuiGraphicsExtractor graphics, Identifier headerSeparator, int x, int y, float v, float v1, int width, int vHeight, int textureWidth, int textureHeight) {
 		//? if >1.21.2
-		graphics.blit(RenderPipelines.GUI_TEXTURED, headerSeparator, x, y, v, v1, width, vHeight, textureWidth, textureHeight);
+		graphics.blit(GuiPipeline.TEXTURED, headerSeparator, x, y, v, v1, width, vHeight, textureWidth, textureHeight);
 		//? if <1.21.2
 		//graphics.blit(headerSeparator, x, y, v, v1, width, vHeight, textureWidth, textureHeight);
 	}
 
 	public static void blitSprite(GuiGraphicsExtractor guiGraphics, Identifier craftingShapeless, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight) {
 		//? if >1.21.2 {
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, craftingShapeless, x, y, u, v, width, height, textureWidth, textureHeight);
+		guiGraphics.blit(GuiPipeline.TEXTURED, craftingShapeless, x, y, u, v, width, height, textureWidth, textureHeight);
 		 //?} else {
 		/*guiGraphics.blit(craftingShapeless, x, y, u, v, width, height, textureWidth, textureHeight);
 		*///?}

@@ -30,7 +30,7 @@
   "accessWidener": "mru.classtweaker",
   "depends": {
     "fabricloader": ">=${target_fabricloader}",
-    "java": ">=25",
+    "java": ">=${java}",
     "minecraft": "${minecraft}"
   },
   "custom": {
