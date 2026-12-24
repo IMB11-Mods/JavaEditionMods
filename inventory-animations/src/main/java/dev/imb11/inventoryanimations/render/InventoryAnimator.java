@@ -100,9 +100,6 @@ public final class InventoryAnimator {
 
         if (next == null && current instanceof AbstractContainerScreen<?> && canEaseOut(current)) {
             begin(current, true);
-            // The screen stays open while it eases out, so vanilla would keep the cursor
-            // released and ignore mouse movement. Grab it now so the player can look around
-            // during the animation; grabMouse's own setScreen(null) is swallowed above.
             Minecraft.getInstance().mouseHandler.grabMouse();
             return true;
         }
