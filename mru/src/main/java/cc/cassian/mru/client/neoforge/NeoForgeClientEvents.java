@@ -2,11 +2,17 @@
 /*package cc.cassian.mru.client.neoforge;
 
 import cc.cassian.mru.client.events.ClientRegisterEvent;
+//? if >=26
+import dev.imb11.mru.worldconfigs.ScenePicture;
+import dev.imb11.mru.worldconfigs.SceneSession;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+//? if >=26
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,5 +39,17 @@ public class NeoForgeClientEvents {
 			}
 		});
 	}
+
+	@SubscribeEvent
+	public static void tick(ClientTickEvent.Post event) {
+		SceneSession.tick();
+	}
+
+	//? if >=26 {
+	@SubscribeEvent
+	public static void registerPictures(RegisterPictureInPictureRenderersEvent event) {
+		event.register(ScenePicture.class, ScenePicture.Renderer::new);
+	}
+	//?}
 }
 *///?}

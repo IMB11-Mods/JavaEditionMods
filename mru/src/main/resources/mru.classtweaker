@@ -5,3 +5,6 @@ transitive-inject-interface net/minecraft/tags/TagKey cc/cassian/mru/util/Identi
 transitive-inject-interface net/minecraft/core/Holder$Reference cc/cassian/mru/util/Identifiable
 transitive-inject-interface net/minecraft/core/Holder$Direct cc/cassian/mru/util/Identifiable
 transitive-inject-interface net/minecraft/resources/ResourceKey cc/cassian/mru/util/Identifiable
+#? if >=26 {
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+#?}
