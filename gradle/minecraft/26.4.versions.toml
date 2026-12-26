@@ -32,6 +32,7 @@ yacl-fabric = "3.9.12+26.4-fabric"
 yacl-neoforge = "3.9.12+26.4-neoforge"
 sodium-fabric = "mc26.4-0.9.4-fabric"
 sodium-neoforge = "mc26.4-0.9.4-neoforge"
+distant-horizons = "3.5.0-26.4.1"
 serene-seasons-fabric = "ebrw0hDS"
 serene-seasons-neoforge = "whXAI4O3"
 glitchcore-fabric = "kfFeDnrp"
@@ -102,6 +103,7 @@ iris-fabric = { module = "maven.modrinth:iris", version.ref = "iris-fabric" }
 iris-neoforge = { module = "maven.modrinth:iris", version.ref = "iris-neoforge" }
 sodium-fabric = { module = "maven.modrinth:sodium", version.ref = "sodium-fabric" }
 sodium-neoforge = { module = "maven.modrinth:sodium", version.ref = "sodium-neoforge" }
+distant-horizons = { module = "maven.modrinth:distanthorizons", version.ref = "distant-horizons" }
 serene-seasons-fabric = { module = "maven.modrinth:serene-seasons", version.ref = "serene-seasons-fabric" }
 serene-seasons-neoforge = { module = "maven.modrinth:serene-seasons", version.ref = "serene-seasons-neoforge" }
 glitchcore-fabric = { module = "maven.modrinth:glitchcore", version.ref = "glitchcore-fabric" }

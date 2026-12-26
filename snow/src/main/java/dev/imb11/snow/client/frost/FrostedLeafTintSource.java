@@ -19,7 +19,7 @@ public record FrostedLeafTintSource(BlockTintSource delegate) implements BlockTi
     @Override
     public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
         int color = this.delegate.colorInWorld(state, level, pos);
-        float weight = LeafFrost.weight(level, state, pos);
+        float weight = LeafFrost.tintWeight(level, state, pos);
         if (weight <= 0.0F) {
             return color;
         }
@@ -29,7 +29,7 @@ public record FrostedLeafTintSource(BlockTintSource delegate) implements BlockTi
 
     @Override
     public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-        return immediate(this.delegate.colorAsTerrainParticle(state, level, pos), LeafFrost.weight(level, state, pos));
+        return immediate(this.delegate.colorAsTerrainParticle(state, level, pos), LeafFrost.tintWeight(level, state, pos));
     }
 
     @Override

@@ -3,6 +3,7 @@ package dev.imb11.snow.client;
 import dev.imb11.snow.client.frost.BiomeTemperatureResolver;
 import dev.imb11.snow.client.frost.FrostBackend;
 import dev.imb11.snow.client.frost.FrostWeather;
+import dev.imb11.snow.client.frost.compat.DistantHorizonsCompat;
 import dev.imb11.snow.snowlogging.Snowlogging;
 import dev.imb11.snow.snowlogging.SnowloggingAttachment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,6 +18,7 @@ public final class SnowClient {
 
     public static void init() {
         Snowlogging.setListener(SnowloggingClient.INSTANCE);
+        DistantHorizonsCompat.init();
     }
 
     public static @Nullable ClientLevel level() {
@@ -33,6 +35,7 @@ public final class SnowClient {
         SnowloggingClient.INSTANCE.levelChanged();
         FrostWeather.INSTANCE.levelChanged(level);
         FrostBackend.INSTANCE.levelChanged();
+        DistantHorizonsCompat.levelChanged();
     }
 
     public static void chunkUnloaded(ClientLevel level, LevelChunk chunk) {
@@ -52,6 +55,7 @@ public final class SnowClient {
             SnowloggingClient.INSTANCE.tick(level);
             FrostWeather.INSTANCE.tick(level);
             FrostBackend.INSTANCE.tick(level);
+            DistantHorizonsCompat.tick();
         }
     }
 }

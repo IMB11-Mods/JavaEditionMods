@@ -58,6 +58,7 @@ _Snow_ is compatible with:
 
 - [Sodium](https://modrinth.com/mod/sodium)
 - [Iris](https://modrinth.com/mod/iris)
+- [Distant Horizons](https://modrinth.com/mod/distanthorizons)
 - [Serene Seasons](https://modrinth.com/mod/serene-seasons): *snowfall, snowlogging, melting and snowy leaves all follow the seasonal temperature, and seasonal melting respects Gradual Melting.*
 
 ---

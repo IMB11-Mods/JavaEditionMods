@@ -23,17 +23,26 @@ public final class BiomeTemperatureResolver {
     public static final ColorResolver RESOLVER = (biome, x, z) -> encode(biome.hasPrecipitation() ? baseTemperature(biome) : MAX_TEMPERATURE);
 
     public static float temperatureAt(BlockAndTintGetter level, BlockPos pos, int seaLevel) {
-        float temperature = decode(level.getBlockTint(pos, RESOLVER));
-        int snowLine = seaLevel + 17;
-        if (pos.getY() > snowLine) {
-            temperature -= (pos.getY() - snowLine) * 0.05F / 40.0F;
+        return atHeight(decode(level.getBlockTint(pos, RESOLVER)), pos.getY(), seaLevel);
+    }
+
+    public static float temperatureAt(Holder<Biome> biome, int y, int seaLevel) {
+        if (!biome.value().hasPrecipitation()) {
+            return atHeight(MAX_TEMPERATURE, y, seaLevel);
         }
 
-        return temperature;
+        ClientLevel level = SnowClient.level();
+        float temperature = level == null ? biome.value().getBaseTemperature() : SeasonCompat.baseTemperature(level, biome);
+        return atHeight(temperature, y, seaLevel);
     }
 
     public static void levelChanged() {
         HOLDERS.clear();
+    }
+
+    private static float atHeight(float temperature, int y, int seaLevel) {
+        int snowLine = seaLevel + 17;
+        return y > snowLine ? temperature - (y - snowLine) * 0.05F / 40.0F : temperature;
     }
 
     private static float baseTemperature(Biome biome) {

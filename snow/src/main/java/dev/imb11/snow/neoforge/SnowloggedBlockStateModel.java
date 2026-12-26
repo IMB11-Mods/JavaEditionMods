@@ -133,9 +133,9 @@ public class SnowloggedBlockStateModel extends BakedModelWrapper<BakedModel> {
     }
 
     @Override
-    public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
+    public TriState useAmbientOcclusion(BlockState state, ModelData data, @Nullable RenderType renderType) {
         Plant plant = data.get(PLANT);
-        if (plant == null || super.getRenderTypes(state, RandomSource.create(), data).contains(renderType)) {
+        if (plant == null || renderType == null || super.getRenderTypes(state, RandomSource.create(), data).contains(renderType)) {
             return super.useAmbientOcclusion(state, data, renderType);
         }
 
