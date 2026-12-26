@@ -3,7 +3,6 @@
 
 import dev.imb11.snow.Snow;
 import dev.imb11.snow.client.SnowClient;
-import dev.imb11.snow.client.SnowloggedBlockStateModel;
 import dev.imb11.snow.client.frost.BiomeTemperatureResolver;
 import dev.imb11.snow.config.SnowConfig;
 //? if <26 {

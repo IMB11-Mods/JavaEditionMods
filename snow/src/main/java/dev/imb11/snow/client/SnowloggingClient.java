@@ -4,7 +4,13 @@ import dev.imb11.snow.config.SnowConfig;
 import dev.imb11.snow.snowlogging.SnowloggedPlants;
 import dev.imb11.snow.snowlogging.Snowlogging;
 import dev.imb11.snow.snowlogging.SnowloggingListener;
+//? if >=26
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=26 {
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
@@ -24,6 +30,16 @@ public class SnowloggingClient implements SnowloggingListener {
         Prediction prediction = this.predictions.get(pos.asLong());
         return prediction != null ? prediction.plant() : this.plants.get(pos.asLong());
     }
+
+    //? if >=26 {
+    public @Nullable BlockState plantAt(BlockAndTintGetter level, BlockPos pos) {
+        return level == BlockAndTintGetter.EMPTY ? null : this.plantAt(pos);
+    }
+
+    public static BlockStateModel model(BlockState plant) {
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(plant);
+    }
+    //?}
 
     public void levelChanged() {
         this.plants.clear();
