@@ -66,6 +66,7 @@ shatterbyte-lib-fabric = "gzGvSo8t"
 shatterbyte-lib-neoforge = "aIleBDMN"
 sodium-fabric = "mc1.21.1-0.8.15-fabric"
 sodium-neoforge = "mc1.21.1-0.8.15-neoforge"
+distant-horizons = "3.5.0-1.21.1"
 sophisticated-backpacks-fabric = "1.21.1-3.23.4.3.106"
 sophisticated-backpacks-neoforge = "1.21.1-3.26.27.2292"
 sophisticated-core-fabric = "1.21.1-1.2.9.21.168"
@@ -166,6 +167,7 @@ shatterbyte-lib-fabric = { module = "maven.modrinth:shatterbyte-lib", version.re
 shatterbyte-lib-neoforge = { module = "maven.modrinth:shatterbyte-lib", version.ref = "shatterbyte-lib-neoforge" }
 sodium-fabric = { module = "maven.modrinth:sodium", version.ref = "sodium-fabric" }
 sodium-neoforge = { module = "maven.modrinth:sodium", version.ref = "sodium-neoforge" }
+distant-horizons = { module = "maven.modrinth:distanthorizons", version.ref = "distant-horizons" }
 sophisticated-backpacks-fabric = { module = "maven.modrinth:ouNrBQtq", version.ref = "sophisticated-backpacks-fabric" }
 sophisticated-backpacks-neoforge = { module = "maven.modrinth:sophisticated-backpacks", version.ref = "sophisticated-backpacks-neoforge" }
 sophisticated-core-fabric = { module = "maven.modrinth:9jxwkYQL", version.ref = "sophisticated-core-fabric" }

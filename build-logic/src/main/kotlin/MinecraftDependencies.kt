@@ -89,7 +89,8 @@ fun Project.addCompatRuntime(configuration: String) {
     val libraries = mutableListOf<Provider<MinimalExternalModuleDependency>>()
     for (alias in compatAliases) {
         if (alias !in known) {
-            throw GradleException("Unknown compat id '$alias' for ${modMetadata.id}. Known: ${known.joinToString()}")
+            problems += "Unknown compat id '$alias' for ${modMetadata.id}. Known: ${known.joinToString()}"
+            continue
         }
         val (resolved, problem) = resolveCompat(alias)
         if (problem == null) libraries += resolved else problems += problem
