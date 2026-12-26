@@ -5,7 +5,7 @@ import dev.imb11.sounds.SoundsClient;
 import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.dynamic.SoundsReloadListener;
 import dev.imb11.sounds.dynamic.TagPairHelper;
-import dev.imb11.sounds.gui.SoundsConfigScreen;
+import dev.imb11.sounds.gui.SoundsCamp;
 import dev.imb11.sounds.sound.CustomSounds;
 import dev.imb11.sounds.sound.events.PotionEventHelper;
 import dev.imb11.sounds.util.ConfigSetters;
@@ -32,7 +32,7 @@ public class SoundsNeoForge {
     public SoundsNeoForge(IEventBus bus) {
         //? if <26
         //dev.imb11.sounds.dynamic.DynamicSoundHelper.initialize();
-        ModLoadingContext.get().getActiveContainer().registerExtensionPoint(IConfigScreenFactory.class, (client, parent) -> new SoundsConfigScreen(parent));
+        ModLoadingContext.get().getActiveContainer().registerExtensionPoint(IConfigScreenFactory.class, (client, parent) -> SoundsCamp.createScreen(parent));
     }
 
     @EventBusSubscriber

@@ -2,6 +2,7 @@ package dev.imb11.sounds.mixin;
 
 import dev.imb11.sounds.config.ModConfig;
 import dev.imb11.sounds.config.SoundsConfig;
+import dev.imb11.sounds.gui.SoundsCamp;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
@@ -27,7 +28,7 @@ public class SoundsOptionsScreenMixin extends Screen {
         this.addRenderableWidget(
                 Button
                         .builder(Component.translatable("sounds.config.static"), (btn) -> {
-                            this.minecraft.gui.setScreen(new dev.imb11.sounds.gui.SoundsConfigScreen(this));
+                            this.minecraft.gui.setScreen(SoundsCamp.createScreen(this));
                         })
                         .bounds(this.width - textWidth - 20, 5, textWidth + 10, 20)
                         .build()

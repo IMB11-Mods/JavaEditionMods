@@ -41,6 +41,10 @@ stonecutter {
     }
     replacements.string {
         direction = stonecutter.eval(stonecutter.current.version, ">=26")
+        replace("net.minecraft.Util", "net.minecraft.util.Util")
+    }
+    replacements.string {
+        direction = stonecutter.eval(stonecutter.current.version, ">=26")
         replace("GuiGraphics", "GuiGraphicsExtractor")
     }
     replacements.string {

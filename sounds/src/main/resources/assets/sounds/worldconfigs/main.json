@@ -1,0 +1,93 @@
+{
+  "camera": {"focus": [37.4, 3, 34.9], "yaw": 135, "pitch": 37, "view_height": 24.4},
+  "environment": {
+    "background": "#f2b98a",
+    "sky_light": "#ffe6d2",
+    "block_light": "#ffd88c",
+    "ambient": "#0d0b0f",
+    "grass": "#df6827",
+    "foliage": "#ff822a",
+    "water": "#375154",
+    "fade": [25, 34]
+  },
+  "zones": {
+    "world": {
+      "boxes": [
+        [28, 2, 45, 36, 6, 51],
+        [37, 2, 45, 37, 5, 47],
+        [17, 2, 53, 40, 2, 53]
+      ],
+      "label": [30.4, 7.6, 46],
+      "hover": {
+        "minecraft:lever": {"powered": "true"}
+      }
+    },
+    "event": {
+      "boxes": [
+        [27, 1, 20, 34, 2, 28],
+        [35, 1, 16, 47, 2, 29],
+        [35, 1, 30, 44, 2, 32],
+        [29, 3, 23, 31, 8, 25],
+        [34, 2, 18, 34, 4, 18],
+        [38, 1, 15, 39, 8, 16],
+        [48, 1, 18, 50, 6, 27]
+      ],
+      "ignore": ["minecraft:coarse_dirt", "minecraft:cobblestone", "minecraft:crimson_fungus", "minecraft:dirt", "minecraft:fern", "minecraft:grass_block", "minecraft:gravel", "minecraft:moss_block", "minecraft:podzol", "minecraft:short_grass"],
+      "label": [36.5, 6.6, 19.8]
+    },
+    "chat": {
+      "boxes": [
+        [34, 2, 36, 39, 5, 43],
+        [40, 2, 37, 46, 3, 43],
+        [41, 1, 38, 45, 1, 42]
+      ],
+      "ignore": ["minecraft:dirt_path", "minecraft:grass_block", "minecraft:short_grass"],
+      "label": [37.9, 6.4, 37.7]
+    },
+    "ui": {
+      "boxes": [
+        [45, 1, 30, 53, 5, 34]
+      ],
+      "ignore": ["minecraft:fern", "minecraft:grass_block", "minecraft:short_grass"],
+      "label": [48.2, 7.4, 30.3],
+      "hover": {
+        "minecraft:barrel": {"open": "true"}
+      }
+    },
+    "mod": {
+      "boxes": [
+        [25, 2, 31, 31, 3, 37],
+        [26, 4, 32, 30, 10, 36]
+      ],
+      "label": [27.9, 10.6, 33.4],
+      "hover": {
+        "minecraft:orange_candle": {"lit": "true"},
+        "minecraft:yellow_candle": {"lit": "true"},
+        "minecraft:red_candle": {"lit": "true"}
+      }
+    },
+    "discord": {
+      "boxes": [
+        [22, 2, 39, 22, 8, 42],
+        [20, 1, 36, 24, 3, 37],
+        [18, 1, 38, 27, 3, 44]
+      ],
+      "ignore": ["minecraft:crimson_fungus", "minecraft:fern", "minecraft:grass_block"],
+      "label": [22.9, 9.4, 39.7]
+    }
+  },
+  "actors": {
+    "dragon": {"pos": [39.7, 3.2, 24.6], "yaw": 45, "zone": "event"},
+    "crystal": {"pos": [30.5, 6, 24.5], "zone": "event"},
+    "minecart": {"pos": [36.3, 2.0625, 53.5], "zone": "world"},
+    "sword": {"pos": [47.5, 2, 34.5], "zone": "ui"},
+    "compass": {"pos": [49.5, 2, 34.5], "zone": "ui"},
+    "slime_ball": {"pos": [51.5, 2, 34.5], "zone": "ui"},
+    "bundle": {"pos": [46.5, 2.5, 35.03125], "zone": "ui"},
+    "book": {"pos": [52.5, 2.5, 35.03125], "zone": "ui"},
+    "librarian": {"pos": [40.6, 2, 42.3], "zone": "chat"},
+    "alex": {"pos": [42.5, 2, 37.7], "zone": "chat"},
+    "efe": {"pos": [44.5, 2, 37.7], "zone": "chat"},
+    "steve": {"pos": [42.5, 2, 34.5], "zone": "chat"}
+  }
+}
