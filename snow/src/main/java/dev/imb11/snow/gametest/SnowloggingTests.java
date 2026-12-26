@@ -56,6 +56,7 @@ public class SnowloggingTests {
                 new TestDefinition("snowlogging/destroy_restores_plant", MELTING, PLATFORM, 20, SnowloggingTests::destroyRestoresPlant),
                 new TestDefinition("snowlogging/shovel_restores_plant", MELTING, PLATFORM, 20, SnowloggingTests::shovelRestoresPlant),
                 new TestDefinition("snowlogging/replaced_drops_plant", MELTING, PLATFORM, 20, SnowloggingTests::replacedDropsPlant),
+                new TestDefinition("snowlogging/unsupported_drops_plant", MELTING, PLATFORM, 20, SnowloggingTests::unsupportedDropsPlant),
                 new TestDefinition("snowlogging/command_clears_plant", MELTING, PLATFORM, 20, SnowloggingTests::commandClearsPlant),
                 new TestDefinition("snowlogging/saves_plant", MELTING, PLATFORM, 20, SnowloggingTests::savesPlant),
                 new TestDefinition("snowlogging/disabled", SNOWLOGGING_OFF, PLATFORM, 20, SnowloggingTests::disabled)
@@ -132,6 +133,15 @@ public class SnowloggingTests {
         snowlog(helper, Blocks.POPPY, 1);
         helper.setBlock(SURFACE, Blocks.STONE);
         helper.assertBlockPresent(Blocks.STONE, SURFACE);
+        helper.assertItemEntityPresent(Items.POPPY, SURFACE, 2);
+        assertPlant(helper, null);
+        helper.succeed();
+    }
+
+    private static void unsupportedDropsPlant(GameTestHelper helper) {
+        snowlog(helper, Blocks.POPPY, 1);
+        helper.getLevel().destroyBlock(helper.absolutePos(SURFACE.below()), false);
+        helper.assertBlockPresent(Blocks.AIR, SURFACE);
         helper.assertItemEntityPresent(Items.POPPY, SURFACE, 2);
         assertPlant(helper, null);
         helper.succeed();

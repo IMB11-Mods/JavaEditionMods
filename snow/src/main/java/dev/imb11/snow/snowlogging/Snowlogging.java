@@ -103,7 +103,7 @@ public class Snowlogging {
 
     private static BlockState uncover(Level level, LevelChunk chunk, BlockPos pos, BlockState plant, BlockState state, int flags) {
         boolean snowRemoved = chunk.getBlockState(pos).is(Blocks.SNOW) && (flags & Block.UPDATE_NEIGHBORS) != 0;
-        boolean plantRestored = snowRemoved && (state.isAir() || state == plant);
+        boolean plantRestored = snowRemoved && (state == plant || state.isAir() && plant.canSurvive(level, pos));
         if (!level.isClientSide()) {
             untrack(chunk, pos);
             if (snowRemoved && !plantRestored) {
