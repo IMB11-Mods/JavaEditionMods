@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.1] - 2026-12-27
+
+### Added
+
+- Added support for [Distant Horizons](https://modrinth.com/mod/distanthorizons), leaves in LODs will correctly show the snow tint when it's snowing and they're in snowy biomes. (Some may still show up as green but there's nothing I can do about this since it's how far LOD caching works, close LODs will show the correct colours though) ([#653](https://github.com/IMB11-Mods/JavaEditionMods/pull/653))
+
+### Fixed
+
+- Fixed issue with snowlogging crashes on NeoForge 1.21.1 ([#654](https://github.com/IMB11-Mods/JavaEditionMods/pull/654))
+- Fixed an issue where breaking blocks below snowlogged plants would break the snow but leave the plant floating mid air. ([#656](https://github.com/IMB11-Mods/JavaEditionMods/pull/656))
+- Fixed random crashes when [Lambda Better Grass](https://modrinth.com/mod/lambdabettergrass) was installed. ([#655](https://github.com/IMB11-Mods/JavaEditionMods/pull/655))
+
 ## [3.2.0] - 2026-12-24
 
 No changelog provided.
