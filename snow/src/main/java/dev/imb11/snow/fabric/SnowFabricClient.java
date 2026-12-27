@@ -2,7 +2,6 @@
 package dev.imb11.snow.fabric;
 
 import dev.imb11.snow.client.SnowClient;
-import dev.imb11.snow.client.SnowloggedBlockStateModel;
 import dev.imb11.snow.client.SnowloggingClient;
 import dev.imb11.snow.client.frost.BiomeTemperatureResolver;
 import dev.imb11.snow.snowlogging.SnowloggingAttachment;

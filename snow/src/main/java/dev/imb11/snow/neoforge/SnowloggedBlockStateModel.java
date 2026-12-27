@@ -1,144 +1,9 @@
-//? fabric && >=26 {
-package dev.imb11.snow.client;
+//? neoforge {
+/*package dev.imb11.snow.neoforge;
 
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.function.Predicate;
-
-public class SnowloggedBlockStateModel implements BlockStateModel {
-    private final BlockStateModel snow;
-
-    public SnowloggedBlockStateModel(BlockStateModel snow) {
-        this.snow = snow;
-    }
-
-    @Override
-    public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
-        this.snow.collectParts(random, output);
-    }
-
-    @Override
-    public Material.Baked particleMaterial() {
-        return this.snow.particleMaterial();
-    }
-
-    @Override
-    public int materialFlags() {
-        return this.snow.materialFlags();
-    }
-
-    @Override
-    public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cullTest) {
-        this.snow.emitQuads(emitter, level, pos, state, random, cullTest);
-        BlockState plant = plantAt(level, pos);
-        if (plant == null) {
-            return;
-        }
-
-        Vec3 offset = plant.getOffset(pos);
-        emitter.pushTransform(quad -> {
-            for (int i = 0; i < 4; i++) {
-                quad.pos(i, quad.x(i) + (float) offset.x, quad.y(i) + (float) offset.y, quad.z(i) + (float) offset.z);
-            }
-
-            return true;
-        });
-        model(plant).emitQuads(emitter, level, pos, plant, random, cullTest);
-        emitter.popTransform();
-    }
-
-    @Override
-    public @Nullable Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
-        return plantAt(level, pos) == null ? this.snow.createGeometryKey(level, pos, state, random) : null;
-    }
-
-    @Override
-    public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
-        BlockState plant = plantAt(level, pos);
-        int flags = this.snow.materialFlags(level, pos, state, random);
-        return plant == null ? flags : flags | model(plant).materialFlags(level, pos, plant, random);
-    }
-
-    private static @Nullable BlockState plantAt(BlockAndTintGetter level, BlockPos pos) {
-        return level == BlockAndTintGetter.EMPTY ? null : SnowloggingClient.INSTANCE.plantAt(pos);
-    }
-
-    private static BlockStateModel model(BlockState plant) {
-        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(plant);
-    }
-}
-//?} else if fabric {
-/*package dev.imb11.snow.client;
-
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
-import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
-import net.fabricmc.fabric.api.renderer.v1.material.MaterialFinder;
-import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-
-import java.util.function.Supplier;
-
-public class SnowloggedBlockStateModel extends ForwardingBakedModel {
-    public SnowloggedBlockStateModel(BakedModel snow) {
-        super(snow);
-    }
-
-    @Override
-    public boolean isVanillaAdapter() {
-        return false;
-    }
-
-    @Override
-    public void emitBlockQuads(BlockAndTintGetter level, BlockState state, BlockPos pos, Supplier<RandomSource> random, RenderContext context) {
-        super.emitBlockQuads(level, state, pos, random, context);
-        BlockState plant = SnowloggingClient.INSTANCE.plantAt(pos);
-        if (plant == null) {
-            return;
-        }
-
-        Vec3 offset = plant.getOffset(level, pos);
-        MaterialFinder materials = RendererAccess.INSTANCE.getRenderer().materialFinder();
-        BlendMode blendMode = BlendMode.fromRenderLayer(ItemBlockRenderTypes.getChunkRenderType(plant));
-        context.pushTransform(quad -> {
-            for (int i = 0; i < 4; i++) {
-                quad.pos(i, quad.x(i) + (float) offset.x, quad.y(i) + (float) offset.y, quad.z(i) + (float) offset.z);
-            }
-
-            if (quad.material().blendMode() == BlendMode.DEFAULT) {
-                quad.material(materials.copyFrom(quad.material()).blendMode(blendMode).find());
-            }
-
-            return true;
-        });
-        Minecraft.getInstance().getBlockRenderer().getBlockModel(plant).emitBlockQuads(level, plant, pos, random, context);
-        context.popTransform();
-    }
-}
-*///?} else if >=26 {
-/*package dev.imb11.snow.client;
-
+import dev.imb11.snow.client.SnowloggingClient;
+//? if >=26 {
 import com.mojang.math.Transformation;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -166,7 +31,7 @@ public class SnowloggedBlockStateModel extends DelegateBlockStateModel {
     @Override
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
         super.collectParts(level, pos, state, random, parts);
-        BlockState plant = plantAt(level, pos);
+        BlockState plant = SnowloggingClient.INSTANCE.plantAt(level, pos);
         if (plant == null) {
             return;
         }
@@ -174,23 +39,15 @@ public class SnowloggedBlockStateModel extends DelegateBlockStateModel {
         Vec3 offset = plant.getOffset(pos);
         Transformation transformation = new Transformation(new Matrix4f().translation((float) offset.x, (float) offset.y, (float) offset.z));
         List<BlockStateModelPart> plantParts = new ArrayList<>();
-        model(plant).collectParts(level, pos, plant, random, plantParts);
+        SnowloggingClient.model(plant).collectParts(level, pos, plant, random, plantParts);
         plantParts.forEach(part -> parts.add(new OffsetPart(part, transformation)));
     }
 
     @Override
     public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        BlockState plant = plantAt(level, pos);
+        BlockState plant = SnowloggingClient.INSTANCE.plantAt(level, pos);
         int flags = super.materialFlags(level, pos, state);
-        return plant == null ? flags : flags | model(plant).materialFlags(level, pos, plant);
-    }
-
-    private static @Nullable BlockState plantAt(BlockAndTintGetter level, BlockPos pos) {
-        return level == BlockAndTintGetter.EMPTY ? null : SnowloggingClient.INSTANCE.plantAt(pos);
-    }
-
-    private static BlockStateModel model(BlockState plant) {
-        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(plant);
+        return plant == null ? flags : flags | SnowloggingClient.model(plant).materialFlags(level, pos, plant);
     }
 
     private record OffsetPart(BlockStateModelPart part, Transformation transformation) implements BlockStateModelPart {
@@ -220,10 +77,8 @@ public class SnowloggedBlockStateModel extends DelegateBlockStateModel {
         }
     }
 }
-*///?} else {
-/*package dev.imb11.snow.client;
-
-import com.mojang.math.Transformation;
+//?} else {
+/^import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -312,4 +167,5 @@ public class SnowloggedBlockStateModel extends BakedModelWrapper<BakedModel> {
         }
     }
 }
+^///?}
 *///?}
