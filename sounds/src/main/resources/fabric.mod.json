@@ -42,7 +42,7 @@
     "java": ">=${java}",
     "yet_another_config_lib_v3": "${target_yacl}",
     "fabric-api": "*",
-    "mru": "${target_mru}",
+    "mru": ">=1.0.49",
     "minecraft": "${target_minecraft}"
   },
   "recommends": {

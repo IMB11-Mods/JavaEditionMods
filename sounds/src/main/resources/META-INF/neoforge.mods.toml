@@ -37,7 +37,7 @@ side="CLIENT"
 [[dependencies.sounds]]
 modId="mru"
 type="required"
-versionRange="[${target_mru},)"
+versionRange="[1.0.49,)"
 ordering="NONE"
 side="CLIENT"
 
