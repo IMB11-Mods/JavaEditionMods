@@ -35,6 +35,7 @@ tasks.processResources {
                 !legacyPlayerMixin && line.trim() == "\"ui.PlayerEntityMixin\"," -> ""
                 !legacyBlockAccessor && line.trim() == "\"accessors.BlockAccessor\"," -> ""
                 legacyMinecraft && line.trim() == "\"ui.BundleMouseActionsMixin\"," -> ""
+                legacyMinecraft && line.trim() == "\"preview.GuiEntityRendererMixin\"," -> ""
                 legacyPlayerMixin && line.trim() == "\"ui.ItemDropKeySoundEffect\"," -> ""
                 legacyBlockAccessor && line.trim() == "\"BlockStateSoundMixin\"," -> ""
                 legacyBlockAccessor && line.trim() == "\"NeoForgeBlockStateSoundMixin\"," -> ""

@@ -34,7 +34,7 @@ public class InventoryDynamicConfiguredSound extends DynamicConfiguredSound<Item
 
         if(!context.isEmpty()) {
             String itemId = context.getItem().getDescriptionId();
-            float cooldownDuration = SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown * 1000f;
+            long cooldownDuration = MixinStatics.itemSoundCooldown();
             long currentTime = System.currentTimeMillis();
 
             // If the item type is on cooldown, don't play the sound

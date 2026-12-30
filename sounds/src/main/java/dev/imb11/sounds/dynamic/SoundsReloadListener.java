@@ -7,17 +7,16 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.JsonOps;
 import dev.imb11.sounds.api.SoundDefinition;
 import dev.imb11.sounds.api.config.TagPair;
-import dev.imb11.sounds.config.ChatSoundsConfig;
-import dev.imb11.sounds.config.SoundsConfig;
-import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.ArrayList;
-import java.util.Optional;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -35,26 +34,31 @@ public class SoundsReloadListener extends SimplePreparableReloadListener<Void> {
     public void reload(ResourceManager manager) {
         handleDynamicSounds(manager);
 
-        // Load tag pairs
-        TagPairHelper.LOADED_TAG_PAIRS.clear();
+        loadBlockSounds(manager);
+    }
 
-        for (Identifier id : manager.listResources("sounds/blocks", path -> path.getPath().endsWith(".json")).keySet()) {
-            try {
-                var resource = manager.getResource(id).orElseThrow();
-                var inputStream = resource.open();
-                var reader = new JsonReader(new InputStreamReader(inputStream));
+    public static void loadBlockSounds(ResourceManager manager) {
+        Map<Identifier, TagPair> active = new TreeMap<>();
+        Map<Identifier, TagPair> defaults = new TreeMap<>();
+        Set<Identifier> edited = new HashSet<>();
 
-                TagPair.CODEC.decode(JsonOps.INSTANCE, GSON.fromJson(reader, JsonObject.class))
-                        .result()
-                        .ifPresent(tagPair -> TagPairHelper.LOADED_TAG_PAIRS.put(id, tagPair.getFirst()));
-
-                inputStream.close();
-            } catch (Exception e) {
-                LOGGER.error("Error occurred while loading resource json: " + id.toString(), e);
+        manager.listResourceStacks("sounds/blocks", path -> path.getPath().endsWith(".json")).forEach((id, resources) -> {
+            for (Resource resource : resources) {
+                try (Reader reader = resource.openAsReader()) {
+                    TagPair tagPair = TagPair.CODEC.parse(JsonOps.INSTANCE, GSON.fromJson(reader, JsonObject.class)).getOrThrow();
+                    active.put(id, tagPair);
+                    if (resource.sourcePackId().equals(ProfilePack.ID)) {
+                        edited.add(id);
+                    } else {
+                        defaults.put(id, tagPair);
+                    }
+                } catch (Exception e) {
+                    LOGGER.error("Error occurred while loading {} from {}", id, resource.sourcePackId(), e);
+                }
             }
-        }
+        });
 
-//        TagPairHelper.buildCache();
+        TagPairHelper.setBlockSounds(new TagPairHelper.BlockSounds(active, defaults, edited));
     }
 
     private static void handleDynamicSounds(ResourceManager manager) {
@@ -127,6 +131,6 @@ public class SoundsReloadListener extends SimplePreparableReloadListener<Void> {
 
     @Override
     protected void apply(Void prepared, ResourceManager manager, ProfilerFiller profiler) {
-        // NO-OP
+        TagPairHelper.buildCache();
     }
 }

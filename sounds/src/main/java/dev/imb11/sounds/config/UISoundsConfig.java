@@ -1,6 +1,5 @@
 package dev.imb11.sounds.config;
 
-import dev.imb11.mru.yacl.EntryType;
 import dev.imb11.sounds.config.utils.ConfigGroup;
 import dev.imb11.sounds.api.config.ConfiguredSound;
 import dev.imb11.sounds.api.config.DynamicConfiguredSound;
@@ -8,25 +7,14 @@ import dev.imb11.sounds.sound.CustomSounds;
 import dev.imb11.sounds.sound.HotbarDynamicConfiguredSound;
 import dev.imb11.sounds.sound.InventoryDynamicConfiguredSound;
 import dev.imb11.sounds.sound.context.ScreenHandlerSoundContext;
-import dev.isxander.yacl3.api.ConfigCategory;
-import dev.isxander.yacl3.api.ListOption;
-import dev.isxander.yacl3.api.OptionDescription;
-import dev.isxander.yacl3.api.YetAnotherConfigLib;
-import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static dev.imb11.sounds.config.SoundsConfig.HELPER;
-
-public class UISoundsConfig extends ConfigGroup<UISoundsConfig> implements YetAnotherConfigLib.ConfigBackedBuilder<UISoundsConfig> {
+public class UISoundsConfig extends ConfigGroup<UISoundsConfig> {
     @SerialEntry
     public final HotbarDynamicConfiguredSound hotbarScrollSoundEffect = new HotbarDynamicConfiguredSound("hotbarScroll", CustomSounds.INVENTORY_SCROLL, true, 1.8f, 0.2f, true);
     @SerialEntry
@@ -69,64 +57,7 @@ public class UISoundsConfig extends ConfigGroup<UISoundsConfig> implements YetAn
     }
 
     @Override
-    public YetAnotherConfigLib getYACL() {
-        return YetAnotherConfigLib.create(getHandler(), this);
-    }
-
-    @Override
-    public Identifier getIcon() {
-        return Identifier.fromNamespaceAndPath("sounds", "textures/gui/ui_sounds.png");
-    }
-
-    @Override
-    public Component getName() {
-        return Component.translatable("sounds.config.ui");
-    }
-
-    @Override
     public String getID() {
         return "ui";
-    }
-
-    @Override
-    public YetAnotherConfigLib.Builder build(UISoundsConfig defaults, UISoundsConfig config, YetAnotherConfigLib.Builder builder) {
-
-        builder.title(Component.nullToEmpty("UI Sounds"));
-        builder.category(ConfigCategory.createBuilder()
-                .name(Component.translatable("sounds.config.ui.interface"))
-                        .option(HELPER.get("ignoreEmptyHotbarSlots", defaults.ignoreEmptyHotbarSlots, () -> config.ignoreEmptyHotbarSlots, v -> config.ignoreEmptyHotbarSlots = v))
-                .group(config.hotbarScrollSoundEffect.getOptionGroup(defaults.hotbarScrollSoundEffect))
-                .group(config.hotbarPickSoundEffect.getOptionGroup(defaults.hotbarPickSoundEffect))
-                .group(config.inventoryOpenSoundEffect.getOptionGroup(defaults.inventoryOpenSoundEffect))
-                .group(config.inventoryCloseSoundEffect.getOptionGroup(defaults.inventoryCloseSoundEffect))
-                .group(config.inventoryScrollSoundEffect.getOptionGroup(defaults.inventoryScrollSoundEffect))
-                .group(config.typingSoundEffect.getOptionGroup(defaults.typingSoundEffect))
-                .build());
-        builder.category(ConfigCategory.createBuilder()
-                .name(Component.translatable("sounds.config.ui.item_management"))
-                .option(HELPER.get("enableDynamicItemSounds", defaults.enableDynamicItemSounds, () -> config.enableDynamicItemSounds, v -> config.enableDynamicItemSounds = v))
-                .option(ListOption.<String>createBuilder()
-                        .name(HELPER.getText(EntryType.OPTION_NAME, "ignoredItems"))
-                        .description(OptionDescription.of(HELPER.getText(EntryType.OPTION_DESCRIPTION, "ignoredItems")))
-                        .binding(defaults.ignoredItems, () -> config.ignoredItems, (val) -> config.ignoredItems = val)
-                        .controller(opt -> DropdownStringControllerBuilder.create(opt)
-                                .allowEmptyValue(false)
-                                .values(BuiltInRegistries.ITEM.registryKeySet().stream()
-                                        .map(ResourceKey::identifier)
-                                        .map(Identifier::toString).toList()))
-                        .initial("minecraft:arrow")
-                        .build()
-                )
-                .option(HELPER.get("ignoreEmptyInventorySlots", defaults.ignoreEmptyInventorySlots, () -> config.ignoreEmptyInventorySlots, v -> config.ignoreEmptyInventorySlots = v))
-                .option(HELPER.get("enableItemSoundCooldown", defaults.enableItemSoundCooldown, () -> config.enableItemSoundCooldown, v -> config.enableItemSoundCooldown = v))
-                .option(HELPER.getField("itemSoundCooldown", 0.0f, Float.MAX_VALUE, defaults.itemSoundCooldown, () -> config.itemSoundCooldown, v -> config.itemSoundCooldown = v))
-                .group(config.itemDropSoundEffect.getOptionGroup(defaults.itemDropSoundEffect))
-                .group(config.itemCopySoundEffect.getOptionGroup(defaults.itemCopySoundEffect))
-                .group(config.itemDeleteSoundEffect.getOptionGroup(defaults.itemDeleteSoundEffect))
-                .group(config.itemDragSoundEffect.getOptionGroup(defaults.itemDragSoundEffect))
-                .group(config.itemClickSoundEffect.getOptionGroup(defaults.itemClickSoundEffect))
-                .build());
-
-        return builder;
     }
 }

@@ -1,0 +1,13 @@
+{
+  "x": -0.4,
+  "yaw": -90,
+  "pitch": 34,
+  "steps": [
+    { "action": "pause", "ticks": 9 },
+    { "action": "attack", "ticks": "mining" },
+    { "action": "pause", "ticks": 8 },
+    { "action": "look", "yaw": -86, "pitch": 26, "ticks": 6 },
+    { "action": "pause", "ticks": 6 },
+    { "action": "look", "yaw": -90, "pitch": 34, "ticks": 6 }
+  ]
+}

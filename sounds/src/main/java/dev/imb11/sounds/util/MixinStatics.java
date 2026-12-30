@@ -39,14 +39,19 @@ public class MixinStatics {
     }
     //?}
 
+    public static long itemSoundCooldown() {
+        UISoundsConfig config = SoundsConfig.get(UISoundsConfig.class);
+        return config.enableItemSoundCooldown ? (long) (config.itemSoundCooldown * 1000) : 0;
+    }
+
     public static void playItemDropSound(ItemStack stack) {
         if (hasOpenedInventorioScreen) {
-            dropSoundCooldownTime = System.currentTimeMillis() + ((long) SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown);
+            dropSoundCooldownTime = System.currentTimeMillis() + itemSoundCooldown();
             hasOpenedInventorioScreen = false;
             return;
         }
         if (dropSoundCooldownTime > System.currentTimeMillis()) return;
-        dropSoundCooldownTime = System.currentTimeMillis() + ((long) SoundsConfig.get(UISoundsConfig.class).itemSoundCooldown);
+        dropSoundCooldownTime = System.currentTimeMillis() + itemSoundCooldown();
 
         if (previousAction == ContainerInput.QUICK_MOVE) {
             previousAction = null;

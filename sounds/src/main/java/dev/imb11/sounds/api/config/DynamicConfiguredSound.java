@@ -3,15 +3,10 @@ package dev.imb11.sounds.api.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.sounds.api.context.DynamicSoundContext;
-import dev.isxander.yacl3.api.Option;
-import dev.isxander.yacl3.api.OptionDescription;
-import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
 
-import java.util.ArrayList;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
@@ -64,23 +59,5 @@ public class DynamicConfiguredSound<T, F extends DynamicSoundContext<T>> extends
         }
 
         this.playSound(event);
-    }
-
-    @Override
-    public <E extends ConfiguredSound> ArrayList<Option<?>> addExtraOptions(E defaults) {
-        DynamicConfiguredSound<?, ?> dynamicDefaults = (DynamicConfiguredSound<?, ?>) defaults;
-        ArrayList<Option<?>> options = super.addExtraOptions(defaults);
-
-        var shouldDynamic = Option.<Boolean>createBuilder()
-                .name(Component.translatable("sounds.config.dynamic.option"))
-                .description(OptionDescription.createBuilder()
-                                .text(Component.translatable("sounds.config.dynamic.option.description")).build())
-                .binding(dynamicDefaults.enableDynamicSounds, () -> this.enableDynamicSounds, (val) -> this.enableDynamicSounds = val)
-                .controller(opt -> BooleanControllerBuilder.create(opt).coloured(true).onOffFormatter())
-                .build();
-
-        options.add(shouldDynamic);
-
-        return options;
     }
 }

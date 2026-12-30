@@ -1,0 +1,20 @@
+{
+  "x": -4.5,
+  "yaw": -90,
+  "pitch": 6,
+  "loop": true,
+  "steps": [
+    { "action": "pause", "ticks": 12 },
+    { "action": "look", "yaw": -92, "pitch": 4, "ticks": 6 },
+    { "action": "throw_ender_pearl" },
+    { "action": "pause", "ticks": 10 },
+    { "action": "look", "yaw": -20, "pitch": 8, "ticks": 7 },
+    { "action": "look", "yaw": 90, "pitch": 6, "ticks": 8 },
+    { "action": "pause", "ticks": 9 },
+    { "action": "look", "yaw": 91, "pitch": 4, "ticks": 5 },
+    { "action": "throw_ender_pearl" },
+    { "action": "pause", "ticks": 9 },
+    { "action": "look", "yaw": 20, "pitch": 10, "ticks": 7 },
+    { "action": "look", "yaw": -90, "pitch": 6, "ticks": 9 }
+  ]
+}

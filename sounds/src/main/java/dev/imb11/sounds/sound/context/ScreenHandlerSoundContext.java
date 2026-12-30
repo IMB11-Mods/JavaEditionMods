@@ -10,6 +10,7 @@ import dev.imb11.sounds.dynamic.DynamicSoundHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import org.jetbrains.annotations.Nullable;
 
 public class ScreenHandlerSoundContext implements DynamicSoundContext<AbstractContainerMenu> {
 
@@ -27,24 +28,30 @@ public class ScreenHandlerSoundContext implements DynamicSoundContext<AbstractCo
         return new ScreenHandlerSoundContext(isOpening);
     }
 
+    public static @Nullable SoundDefinition<MenuType<?>> getDefinition(MenuType<?> type) {
+        for (SoundDefinition<MenuType<?>> definition : DynamicSoundHelper.<MenuType<?>>getDefinitions("screens")) {
+            if (definition.getKeys().isValid(type)) {
+                return definition;
+            }
+        }
+        return null;
+    }
+
     @Override
     public ConfiguredSimpleSoundInstance handleContext(AbstractContainerMenu context, Identifier fallback, float pitch, float volume) {
         Identifier soundEvent = null;
         try {
             var type = context.getType();
-            for (SoundDefinition<MenuType<?>> definition : DynamicSoundHelper.<MenuType<?>>getDefinitions("screens")) {
-                if (definition.getKeys().isValid(type)) {
-                    soundEvent = definition.getSoundEvent();
+            SoundDefinition<MenuType<?>> definition = getDefinition(type);
+            if (definition != null) {
+                soundEvent = definition.getSoundEvent();
 
-                    if (definition.getPitch().isPresent()) {
-                        pitch = definition.getPitch().get();
-                    }
+                if (definition.getPitch().isPresent()) {
+                    pitch = definition.getPitch().get();
+                }
 
-                    if (definition.getVolume().isPresent()) {
-                        volume = definition.getVolume().get();
-                    }
-
-                    break;
+                if (definition.getVolume().isPresent()) {
+                    volume = definition.getVolume().get();
                 }
             }
         } catch (Exception ignored) {

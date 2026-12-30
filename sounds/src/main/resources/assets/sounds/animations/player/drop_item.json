@@ -1,0 +1,16 @@
+{
+  "x": -1.4,
+  "yaw": -90,
+  "pitch": 6,
+  "steps": [
+    { "action": "pause", "ticks": 9 },
+    { "action": "look", "yaw": -84, "pitch": 16, "ticks": 7 },
+    { "action": "pause", "ticks": 2 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 9 },
+    { "action": "look", "yaw": -88, "pitch": 34, "ticks": 8 },
+    { "action": "pause", "ticks": 20 },
+    { "action": "look", "yaw": -70, "pitch": 14, "ticks": 8 },
+    { "action": "pause", "ticks": 10 }
+  ]
+}

@@ -15,7 +15,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 //?} else {
 /*import dev.imb11.sounds.mixin.accessors.BlockAccessor;
 *///?}
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -54,8 +54,7 @@ public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
 
     @Override
     public ConfiguredSimpleSoundInstance handleContext(ItemStack context, Identifier fallback, float pitch, float volume) {
-        //~ if >=26 'getItemHolder()' -> 'typeHolder()'
-        ResourceKey<Item> key = context.typeHolder().unwrapKey().orElseThrow();
+        ResourceKey<Item> key = BuiltInRegistries.ITEM.getResourceKey(context.getItem()).orElseThrow();
         //~ if >=26 'location()' -> 'identifier()'
         if (SoundsConfig.get(UISoundsConfig.class).enableDynamicItemSounds && !SoundsConfig.get(UISoundsConfig.class).ignoredItems.contains(key.identifier().toString())) {
 			Item item = context.getItem();

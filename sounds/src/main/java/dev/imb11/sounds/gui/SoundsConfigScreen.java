@@ -1,163 +1,250 @@
 package dev.imb11.sounds.gui;
 
+import dev.imb11.sounds.gui.entry.BlockEntries;
+import dev.imb11.sounds.gui.entry.SoundEntries;
+import dev.imb11.sounds.gui.entry.SoundOptions;
+import dev.imb11.sounds.gui.preview.PreviewGalleryScreen;
+import dev.imb11.sounds.gui.profile.ProfileChoiceScreens;
+import dev.imb11.sounds.gui.profile.ProfilesScreen;
 //? if >=26.3 {
 import com.mojang.blaze3d.Blaze3D;
 import java.net.URI;
 //?}
-import dev.imb11.mru.RenderUtils;
-import dev.imb11.sounds.SoundsClient;
-import dev.imb11.sounds.config.*;
+import dev.imb11.mru.LoaderUtils;
+import dev.imb11.mru.gui.PickerScreen;
+import dev.imb11.mru.yacl.entry.Entry;
+import dev.imb11.mru.yacl.entry.EntryCategory;
+import dev.imb11.mru.yacl.entry.EntrySection;
+import dev.imb11.sounds.config.ChatSoundsConfig;
+import dev.imb11.sounds.config.EventSoundsConfig;
+import dev.imb11.sounds.config.ModConfig;
+import dev.imb11.sounds.config.Profiles;
+import dev.imb11.sounds.config.SoundsConfig;
+import dev.imb11.sounds.config.UISoundsConfig;
+import dev.imb11.sounds.config.WorldSoundsConfig;
+import dev.imb11.sounds.dynamic.BlockSoundGroup;
+import dev.imb11.sounds.dynamic.TagPairHelper;
+import dev.isxander.yacl3.api.ButtonOption;
+import dev.isxander.yacl3.api.ConfigCategory;
+import dev.isxander.yacl3.api.ListOption;
+import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.api.OptionDescription;
+import dev.isxander.yacl3.api.YetAnotherConfigLib;
+import dev.isxander.yacl3.api.controller.StringControllerBuilder;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.util.Util;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-
-public class SoundsConfigScreen extends Screen {
-    private final Screen parent;
-
-    public SoundsConfigScreen(@Nullable Screen parent) {
-        super(Component.translatable("sounds.config.title"));
-        this.parent = parent;
-    }
-
-    @Override
-    public void onClose() {
-        assert this.minecraft != null;
-        this.minecraft.gui.setScreen(this.parent);
-    }
-
-    public float timeSinceLastSupporter = -1;
-    public int supporterIndex = -1;
-
-    //? if >=26.4 {
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor context) {
-        super.extractRenderState(context);
-    //?} else {
-    /*@Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
-    *///?}
-
-        assert this.minecraft != null;
-        context.centeredText(this.minecraft.font, Component.translatable("sounds.config.title"), this.width / 2, 10, 0xFFFFFFFF);
-
-        /*
-        if(timeSinceLastSupporter == -1) {
-            timeSinceLastSupporter = Util.getMillis();
-            supporterIndex = 0;
+public class SoundsConfigScreen {
+    public static Screen create(@Nullable Screen parent) {
+        if (Profiles.isLegacy()) {
+            return ProfileChoiceScreens.update(parent);
         }
 
-        if(timeSinceLastSupporter + 2000 < Util.getMillis()) {
-            supporterIndex++;
-            if(supporterIndex >= SoundsClient.SUPPORTERS.length) {
-                supporterIndex = 0;
-            }
-            timeSinceLastSupporter = Util.getMillis();
-        }
-
-        String supporter = SoundsClient.SUPPORTERS[supporterIndex];
-
-
-
-        float timePassed = (Util.getMillis() - timeSinceLastSupporter) / 2000f;
-        float fadeBetween = (Mth.sin(timePassed * (float)Math.PI) + 1) / 2;
-        if(fadeBetween < 0.01) {
-            fadeBetween = 0;
-        }
-        int alpha = (int) (fadeBetween * 255.0f);
-        int color = (alpha << 24) | (0xFFFFFF);
-        Component text = Component.literal(supporter).withStyle(ChatFormatting.GOLD).append(Component.literal(" supports me on Ko-Fi!").withStyle(ChatFormatting.WHITE));
-
-        int textX = (int) 10;
-
-        int spaceBetween = (this.width / 2 - 40);
-        int textTotalHeight = font.wordWrapHeight(text, spaceBetween - 20);
-        int targetY = 10 + font.lineHeight / 2;
-        int textY = targetY - (textTotalHeight / 2);
-//        RenderUtils.drawTextWrapped(context, font, text, textX, textY, spaceBetween - 20, color);
-        */
+        List<BlockSoundGroup> blockGroups = TagPairHelper.getGroups();
+        return YetAnotherConfigLib.createBuilder()
+                .title(Component.translatable("sounds.config.static"))
+                .category(category("blocks", new BlockEntries(blockGroups).sections(), parent))
+                .category(category("inventory", inventory(), parent))
+                .category(category("actions", actions(), parent))
+                .category(category("chat", chat(), parent))
+                .category(general(parent))
+                .save(() -> Profiles.save(blockGroups))
+                .build()
+                .generateScreen(parent);
     }
 
-    @Override
-    protected void init() {
-        super.init();
+    private static EntryCategory category(String id, List<EntrySection> sections, @Nullable Screen parent) {
+        return new EntryCategory(Component.translatable("sounds.config.tab." + id), sections, new EntryCategory.FooterButton(
+                () -> Component.translatable("sounds.config.profile", Profiles.name(Profiles.active())),
+                screen -> openProfiles(parent)
+        ));
+    }
 
-        int fontHeight = font.lineHeight;
-        int gridX = 10;
-        int gridY = 10 + fontHeight + 10;
-        int gridWidth = width - 15;
-        int gridHeight = height - 20 - fontHeight - 10 - 20;
+    private static EntrySection section(String id, List<Entry> entries) {
+        return new EntrySection(Component.translatable("sounds.config.section." + id), entries, false);
+    }
 
-        int numColumns = 4;
-        int numRows = 3;
+    private static List<EntrySection> inventory() {
+        UISoundsConfig config = SoundsConfig.get(UISoundsConfig.class);
+        UISoundsConfig defaults = SoundsConfig.getDefaults(UISoundsConfig.class);
+        return List.of(
+                section("hotbar", List.of(
+                        SoundEntries.sound(config.hotbarScrollSoundEffect, defaults.hotbarScrollSoundEffect),
+                        SoundEntries.sound(config.hotbarPickSoundEffect, defaults.hotbarPickSoundEffect),
+                        SoundEntries.toggle("ignoreEmptyHotbarSlots", defaults.ignoreEmptyHotbarSlots, () -> config.ignoreEmptyHotbarSlots, value -> config.ignoreEmptyHotbarSlots = value)
+                )),
+                section("items", List.of(
+                        SoundEntries.sound(config.itemClickSoundEffect, defaults.itemClickSoundEffect),
+                        SoundEntries.sound(config.itemDragSoundEffect, defaults.itemDragSoundEffect),
+                        SoundEntries.sound(config.itemDropSoundEffect, defaults.itemDropSoundEffect),
+                        SoundEntries.sound(config.itemCopySoundEffect, defaults.itemCopySoundEffect),
+                        SoundEntries.sound(config.itemDeleteSoundEffect, defaults.itemDeleteSoundEffect),
+                        SoundEntries.toggle("ignoreEmptyInventorySlots", defaults.ignoreEmptyInventorySlots, () -> config.ignoreEmptyInventorySlots, value -> config.ignoreEmptyInventorySlots = value),
+                        SoundEntries.toggle("enableDynamicItemSounds", defaults.enableDynamicItemSounds, () -> config.enableDynamicItemSounds, value -> config.enableDynamicItemSounds = value),
+                        ignoredItems(config),
+                        SoundEntries.cooldown("itemSoundCooldown",
+                                cooldownToggle(defaults.enableItemSoundCooldown, () -> config.enableItemSoundCooldown, value -> config.enableItemSoundCooldown = value),
+                                SoundOptions.cooldown("itemSoundCooldown", defaults.itemSoundCooldown, () -> config.itemSoundCooldown, value -> config.itemSoundCooldown = value))
+                )),
+                section("screens", List.of(
+                        SoundEntries.sound(config.inventoryOpenSoundEffect, defaults.inventoryOpenSoundEffect),
+                        SoundEntries.sound(config.inventoryCloseSoundEffect, defaults.inventoryCloseSoundEffect),
+                        SoundEntries.sound(config.inventoryScrollSoundEffect, defaults.inventoryScrollSoundEffect)
+                ))
+        );
+    }
 
-        int cellWidth = gridWidth / numColumns;
-        int cellHeight = gridHeight / numRows;
+    private static List<EntrySection> actions() {
+        WorldSoundsConfig config = SoundsConfig.get(WorldSoundsConfig.class);
+        WorldSoundsConfig defaults = SoundsConfig.getDefaults(WorldSoundsConfig.class);
+        return List.of(
+                section("combat", List.of(
+                        SoundEntries.sound(config.swordSwooshSoundEffect, defaults.swordSwooshSoundEffect),
+                        SoundEntries.sound(config.bowPullSoundEffect, defaults.bowPullSoundEffect),
+                        SoundEntries.toggle("enableEnderpearlVariety", defaults.enableEnderpearlVariety, () -> config.enableEnderpearlVariety, value -> config.enableEnderpearlVariety = value)
+                )),
+                section("mechanics", List.of(
+                        SoundEntries.sound(config.repeaterUseSoundEffect, defaults.repeaterUseSoundEffect),
+                        SoundEntries.sound(config.daylightDetectorUseSoundEffect, defaults.daylightDetectorUseSoundEffect),
+                        SoundEntries.sound(config.jukeboxUseSoundEffect, defaults.jukeboxUseSoundEffect),
+                        SoundEntries.sound(config.furnaceMinecartFuelSoundEffect, defaults.furnaceMinecartFuelSoundEffect)
+                )),
+                section("world", List.of(
+                        SoundEntries.sound(config.plantPotFillSoundEffect, defaults.plantPotFillSoundEffect),
+                        SoundEntries.sound(config.cakeEatSoundEffect, defaults.cakeEatSoundEffect),
+                        SoundEntries.sound(config.frostWalkerSoundEffect, defaults.frostWalkerSoundEffect),
+                        SoundEntries.sound(config.leadSnappingSoundEffect, defaults.leadSnappingSoundEffect)
+                ))
+        );
+    }
 
-        WorldSoundsConfig worldSoundsConfig = SoundsConfig.getRaw(WorldSoundsConfig.class);
-        ImageButtonWidget worldSoundsButton = new ImageButtonWidget(
-                gridX + 0 * cellWidth, gridY + 0 * cellHeight, 2 * cellWidth - 6, 2 * cellHeight - 6, // -6 for padding of 3 on each side
-                worldSoundsConfig.getName(), worldSoundsConfig.getIcon(), btn -> {
-            this.minecraft.gui.setScreen(worldSoundsConfig.getYACL().generateScreen(this));
-        });
-        addRenderableWidget(worldSoundsButton);
+    private static List<EntrySection> chat() {
+        ChatSoundsConfig chat = SoundsConfig.get(ChatSoundsConfig.class);
+        ChatSoundsConfig chatDefaults = SoundsConfig.getDefaults(ChatSoundsConfig.class);
+        UISoundsConfig ui = SoundsConfig.get(UISoundsConfig.class);
+        UISoundsConfig uiDefaults = SoundsConfig.getDefaults(UISoundsConfig.class);
+        EventSoundsConfig events = SoundsConfig.get(EventSoundsConfig.class);
+        EventSoundsConfig eventDefaults = SoundsConfig.getDefaults(EventSoundsConfig.class);
 
-        ChatSoundsConfig chatSoundsConfig = SoundsConfig.getRaw(ChatSoundsConfig.class);
-        ImageButtonWidget chatSoundsButton = new ImageButtonWidget(
-                gridX + 2 * cellWidth, gridY + 0 * cellHeight, 2 * cellWidth - 6, cellHeight - 6,
-                chatSoundsConfig.getName(), chatSoundsConfig.getIcon(), btn -> {
-            this.minecraft.gui.setScreen(chatSoundsConfig.getYACL().generateScreen(this));
-        });
-        addRenderableWidget(chatSoundsButton);
+        ListOption<String> keywords = ListOption.<String>createBuilder()
+                .name(Component.translatable("sounds.config.mentionKeywords.option"))
+                .description(OptionDescription.of(Component.translatable("sounds.config.mentionKeywords.option.description")))
+                .binding(List.copyOf(chatDefaults.mentionKeywords), () -> List.copyOf(chat.mentionKeywords), value -> chat.mentionKeywords = new ArrayList<>(value))
+                .controller(StringControllerBuilder::create)
+                .initial("")
+                .build();
 
-        EventSoundsConfig eventSoundsConfig = SoundsConfig.getRaw(EventSoundsConfig.class);
-        ImageButtonWidget eventSoundsButton = new ImageButtonWidget(
-                gridX + 2 * cellWidth, gridY + 1 * cellHeight, cellWidth - 6, cellHeight - 6,
-                eventSoundsConfig.getName(), eventSoundsConfig.getIcon(), btn -> {
-            this.minecraft.gui.setScreen(eventSoundsConfig.getYACL().generateScreen(this));
-        });
-        addRenderableWidget(eventSoundsButton);
+        Option<Boolean> cooldownEnabled = cooldownToggle(chatDefaults.enableChatSoundCooldown, () -> chat.enableChatSoundCooldown, value -> chat.enableChatSoundCooldown = value);
+        Option<Float> cooldown = SoundOptions.cooldown("chatSoundCooldown", chatDefaults.chatSoundCooldown, () -> chat.chatSoundCooldown, value -> chat.chatSoundCooldown = value);
+        if (LoaderUtils.isModInstalled("chatpatches")) {
+            cooldownEnabled.setAvailable(false);
+            cooldown.setAvailable(false);
+        }
 
-        ModConfig modConfig = SoundsConfig.getRaw(ModConfig.class);
-        ImageButtonWidget modConfigButton = new ImageButtonWidget(
-                gridX + 3 * cellWidth, gridY + 1 * cellHeight, cellWidth - 6, 2 * cellHeight - 6,
-                modConfig.getName(), modConfig.getIcon(), btn -> {
-            this.minecraft.gui.setScreen(modConfig.getYACL().generateScreen(this));
-        });
-        addRenderableWidget(modConfigButton);
+        return List.of(
+                section("messaging", List.of(
+                        SoundEntries.sound(chat.messageSoundEffect, chatDefaults.messageSoundEffect),
+                        SoundEntries.sound(chat.mentionSoundEffect, chatDefaults.mentionSoundEffect, keywords),
+                        SoundEntries.sound(ui.typingSoundEffect, uiDefaults.typingSoundEffect),
+                        SoundEntries.toggle("ignoreSystemChats", chatDefaults.ignoreSystemChats, () -> chat.ignoreSystemChats, value -> chat.ignoreSystemChats = value),
+                        SoundEntries.cooldown("chatSoundCooldown", cooldownEnabled, cooldown)
+                )),
+                section("effects", List.of(
+                        SoundEntries.sound(events.positiveStatusEffectGainSoundEffect, eventDefaults.positiveStatusEffectGainSoundEffect),
+                        SoundEntries.sound(events.positiveStatusEffectLoseSoundEffect, eventDefaults.positiveStatusEffectLoseSoundEffect),
+                        SoundEntries.sound(events.negativeStatusEffectGainSoundEffect, eventDefaults.negativeStatusEffectGainSoundEffect),
+                        SoundEntries.sound(events.negativeStatusEffectLoseSoundEffect, eventDefaults.negativeStatusEffectLoseSoundEffect),
+                        SoundEntries.toggle("ignoreSilencedStatusEffects", eventDefaults.ignoreSilencedStatusEffects, () -> events.ignoreSilencedStatusEffects, value -> events.ignoreSilencedStatusEffects = value)
+                ))
+        );
+    }
 
-        UISoundsConfig uiSoundsConfig = SoundsConfig.getRaw(UISoundsConfig.class);
-        ImageButtonWidget uiSoundsButton = new ImageButtonWidget(
-                gridX + 0 * cellWidth, gridY + 2 * cellHeight, 3 * cellWidth - 6, cellHeight - 6,
-                uiSoundsConfig.getName(), uiSoundsConfig.getIcon(), btn -> {
-            this.minecraft.gui.setScreen(uiSoundsConfig.getYACL().generateScreen(this));
-        });
-        addRenderableWidget(uiSoundsButton);
+    private static ConfigCategory general(@Nullable Screen parent) {
+        ModConfig config = SoundsConfig.get(ModConfig.class);
+        ModConfig defaults = SoundsConfig.getDefaults(ModConfig.class);
+        ConfigCategory.Builder category = ConfigCategory.createBuilder()
+                .name(Component.translatable("sounds.config.tab.general"))
+                .option(SoundOptions.slider(
+                        Component.translatable("sounds.config.option.globalVolume"),
+                        SoundEntries.description("globalVolume"),
+                        SoundOptions::percentage,
+                        defaults.globalVolume, () -> config.globalVolume, value -> config.globalVolume = value))
+                .option(SoundOptions.toggle(
+                        Component.translatable("sounds.config.option.hideSoundsButtonInSoundMenu"),
+                        SoundEntries.description("hideSoundsButtonInSoundMenu"),
+                        defaults.hideSoundsButtonInSoundMenu, () -> config.hideSoundsButtonInSoundMenu, value -> config.hideSoundsButtonInSoundMenu = value))
+                .option(ButtonOption.createBuilder()
+                        .name(Component.translatable("sounds.config.profiles"))
+                        .description(OptionDescription.of(Component.translatable("sounds.config.profiles.description")))
+                        .text(Component.translatable("sounds.config.open"))
+                        .action(screen -> {
+                            if (!screen.pendingChanges()) {
+                                openProfiles(parent);
+                            }
+                        })
+                        .build())
+                .option(link("donate", "https://ko-fi.com/imb11"))
+                .option(link("discord", "https://discord.imb11.dev/"));
+        if (LoaderUtils.isDevelopmentEnvironment()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            category.option(ButtonOption.createBuilder()
+                    .name(Component.literal("Preview gallery"))
+                    .text(Component.translatable("sounds.config.open"))
+                    .action(screen -> minecraft.gui.setScreen(new PreviewGalleryScreen(screen)))
+                    .build());
+            category.option(ButtonOption.createBuilder()
+                    .name(Component.literal("Show onboarding"))
+                    .text(Component.translatable("sounds.config.open"))
+                    .action(screen -> minecraft.gui.setScreen(ProfileChoiceScreens.firstLaunch(() -> minecraft.gui.setScreen(create(parent)))))
+                    .build());
+        }
+        return category.build();
+    }
 
-        int discordAndKoFiButtonsWidth = 80 + 80 + 33; // button widths + left margin of Ko-Fi button + right margin of Discord button
-        int doneButtonWidth = this.width - discordAndKoFiButtonsWidth;
-        Button buttonWidget = new GreyButton(180, this.height - 30, doneButtonWidth, 20, CommonComponents.GUI_DONE, (btn) -> this.minecraft.gui.setScreen(this.parent), Supplier::get);
-        //? if <26.3 {
-        /*Button koFiButton = new GreyButton(10, this.height - 30, 80, 20, Component.literal("Donate").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD), (btn) -> Util.getPlatform().openUri("https://ko-fi.com/imb11"), Supplier::get);
-        *///?} else {
-        Button koFiButton = new GreyButton(10, this.height - 30, 80, 20, Component.literal("Donate").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD), (btn) -> Blaze3D.openUri(URI.create("https://ko-fi.com/imb11")), Supplier::get);
-        //?}
-        //? if <26.3 {
-        /*Button discordButton = new GreyButton(95, this.height - 30, 80, 20, Component.literal("Discord").withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD), (btn) -> Util.getPlatform().openUri("https://discord.imb11.dev/"), Supplier::get);
-        *///?} else {
-        Button discordButton = new GreyButton(95, this.height - 30, 80, 20, Component.literal("Discord").withStyle(ChatFormatting.AQUA).withStyle(ChatFormatting.BOLD), (btn) -> Blaze3D.openUri(URI.create("https://discord.imb11.dev/")), Supplier::get);
-        //?}
-        this.addRenderableWidget(buttonWidget);
-        this.addRenderableWidget(koFiButton);
-        this.addRenderableWidget(discordButton);
+    private static Entry ignoredItems(UISoundsConfig config) {
+        return SoundEntries.list(
+                "ignoredItems", SoundEntries.description("ignoredItems"), "sounds.config.items.count",
+                () -> List.copyOf(config.ignoredItems), value -> config.ignoredItems = new ArrayList<>(value),
+                () -> BuiltInRegistries.ITEM.stream()
+                        .map(item -> new PickerScreen.Choice(BuiltInRegistries.ITEM.getKey(item).toString(), Component.translatable(item.getDescriptionId()), null, null))
+                        .sorted(Comparator.comparing(choice -> choice.name().getString()))
+                        .toList()
+        );
+    }
+
+    private static Option<Boolean> cooldownToggle(boolean defaultValue, Supplier<Boolean> getter, Consumer<Boolean> setter) {
+        return SoundOptions.toggle(
+                Component.translatable("sounds.config.cooldown.enabled"),
+                OptionDescription.of(Component.translatable("sounds.config.cooldown.enabled.description")),
+                defaultValue, getter, setter
+        );
+    }
+
+    private static ButtonOption link(String id, String url) {
+        return ButtonOption.createBuilder()
+                .name(Component.translatable("sounds.config." + id))
+                .description(OptionDescription.of(Component.translatable("sounds.config." + id + ".description")))
+                .text(Component.translatable("sounds.config.open"))
+                //? if >=26.3 {
+                .action(screen -> Blaze3D.openUri(URI.create(url)))
+                //?} else {
+                /*.action(screen -> Util.getPlatform().openUri(url))
+                *///?}
+                .build();
+    }
+
+    private static void openProfiles(@Nullable Screen parent) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gui.setScreen(new ProfilesScreen(parent));
     }
 }

@@ -156,6 +156,11 @@ public class TagPair {
             return this;
         }
 
+        public Builder addKey(Either<ResourceKey<Block>, TagKey<Block>> key) {
+            keys.add(key);
+            return this;
+        }
+
         public Builder enabled(boolean enabled) {
             this.enabled = enabled;
             return this;
