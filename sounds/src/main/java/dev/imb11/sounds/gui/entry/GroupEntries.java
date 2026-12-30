@@ -1,11 +1,11 @@
 package dev.imb11.sounds.gui.entry;
 
+import dev.imb11.mru.gui.CreateScreen;
 import dev.imb11.mru.gui.PickerScreen;
 import dev.imb11.mru.yacl.entry.Entry;
 import dev.imb11.mru.yacl.entry.EntrySection;
 import dev.imb11.sounds.config.Profiles;
 import dev.imb11.sounds.dynamic.SoundGroup;
-import dev.imb11.sounds.gui.CreateScreen;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.gui.YACLScreen;
@@ -115,6 +115,10 @@ public abstract class GroupEntries<G extends SoundGroup> {
 
     protected static String humanize(String name) {
         return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1).replace('_', ' ');
+    }
+
+    protected static boolean isTag(String key) {
+        return key.startsWith("#");
     }
 
     protected Option<List<String>> keys(G group, List<String> defaults) {

@@ -16,7 +16,7 @@ public class DynamicSoundGroup<T> extends SoundGroup {
     public Optional<Float> pitch;
 
     DynamicSoundGroup(DynamicSounds<T> sounds, Identifier id, SoundDefinition<T> definition) {
-        super(sounds.directory(), id, definition.isEnabled(), definition.getKeys());
+        super(sounds.files(), id, definition.isEnabled(), definition.getKeys());
         this.sounds = sounds;
         this.sound = definition.getSoundEvent();
         this.volume = definition.getVolume();

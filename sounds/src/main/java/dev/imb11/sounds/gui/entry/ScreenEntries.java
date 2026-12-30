@@ -32,7 +32,7 @@ public class ScreenEntries extends DynamicEntries<MenuType<?>> {
     @Override
     protected IconRenderer icon(DynamicSoundGroup<MenuType<?>> group, Supplier<List<String>> keys) {
         return new ItemIcon(() -> keys.get().stream()
-                .filter(key -> !key.startsWith("#"))
+                .filter(key -> !isTag(key))
                 .flatMap(key -> item(Identifier.parse(key)).stream())
                 .findFirst()
                 .orElse(Items.CHEST));

@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -63,22 +62,15 @@ public abstract class DynamicEntries<T> extends GroupEntries<DynamicSoundGroup<T
                 preview.restartAtCue();
             }
         };
-        Option<Identifier> sound = SoundOptions.sound(
-                Component.translatable("sounds.config.event.name"),
-                OptionDescription.of(Component.translatable("sounds.config.event.description")),
-                Component.translatable("sounds.config.event.picker", name),
-                defaults.sound, () -> group.sound, value -> group.sound = value,
-                onSelect
-        );
+        Option<Identifier> sound = SoundOptions.event(name, defaults.sound, () -> group.sound, value -> group.sound = value, onSelect);
 
         List<Option<?>> settings = List.of(sound, volume, pitch, keys);
         Option<Boolean> enabled = SoundEntries.enabled(defaults.enabled, () -> group.enabled, value -> group.enabled = value, settings);
-        List<Option<?>> options = new ArrayList<>(List.of(enabled));
-        options.addAll(settings);
         Component resourcePack = group.resourcePack();
         Component lock = resourcePack == null ? null : Component.translatable("sounds.config.group.locked", resourcePack);
         if (lock != null) {
-            options.forEach(option -> option.setAvailable(false));
+            enabled.setAvailable(false);
+            settings.forEach(option -> option.setAvailable(false));
         }
 
         OptionDescription.Builder description = OptionDescription.createBuilder().text(this.text("description"));
@@ -94,7 +86,7 @@ public abstract class DynamicEntries<T> extends GroupEntries<DynamicSoundGroup<T
                 .description(description.build())
                 .toggle(enabled)
                 .lock(lock)
-                .options(options)
+                .options(settings)
                 .icon(this.icon(group, keys::pendingValue))
                 .note(() -> this.count(keys.pendingValue()))
                 .preview(() -> onSelect.accept(sound.pendingValue()));

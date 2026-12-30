@@ -1,16 +1,14 @@
 package dev.imb11.sounds.dynamic;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import dev.imb11.sounds.SoundsClient;
 import dev.imb11.sounds.api.SoundDefinition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -20,7 +18,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.Reader;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -31,15 +28,15 @@ public class DynamicSounds<T> {
     public static final DynamicSounds<Item> ITEMS = new DynamicSounds<>("items", BuiltInRegistries.ITEM);
     public static final DynamicSounds<MenuType<?>> SCREENS = new DynamicSounds<>("screens", BuiltInRegistries.MENU);
 
-    private static final Gson GSON = new Gson();
-
     private final String directory;
+    private final FileToIdConverter files;
     private final Registry<T> registry;
     private final Codec<SoundDefinition<T>> codec;
     private volatile Loaded<T> loaded = new Loaded<>(Map.of(), Map.of(), Map.of());
 
     private DynamicSounds(String directory, Registry<T> registry) {
         this.directory = directory;
+        this.files = FileToIdConverter.json("sounds/" + directory);
         this.registry = registry;
         this.codec = SoundDefinition.getCodec(registry.key());
     }
@@ -49,14 +46,13 @@ public class DynamicSounds<T> {
         Map<Identifier, SoundDefinition<T>> defaults = new TreeMap<>();
         Map<Identifier, Component> resourcePacks = new HashMap<>();
 
-        manager.listResourceStacks("sounds/" + this.directory, path -> path.getPath().endsWith(".json")).forEach((id, resources) -> {
+        this.files.listMatchingResourceStacks(manager).forEach((id, resources) -> {
             for (Resource resource : resources) {
                 boolean fromProfile = resource.sourcePackId().equals(ProfilePack.ID);
                 if (fromProfile && resourcePacks.containsKey(id)) {
                     continue;
                 }
-                try (Reader reader = resource.openAsReader()) {
-                    SoundDefinition<T> definition = this.codec.parse(JsonOps.INSTANCE, GSON.fromJson(reader, JsonObject.class)).getOrThrow();
+                SoundsReloadListener.read(id, resource, this.codec).ifPresent(definition -> {
                     active.put(id, definition);
                     if (!fromProfile) {
                         defaults.put(id, definition);
@@ -65,9 +61,7 @@ public class DynamicSounds<T> {
                             resourcePacks.put(id, resourcePack);
                         }
                     }
-                } catch (Exception e) {
-                    SoundsClient.LOGGER.error("Error occurred while loading {} from {}", id, resource.sourcePackId(), e);
-                }
+                });
             }
         });
 
@@ -111,11 +105,11 @@ public class DynamicSounds<T> {
     }
 
     public DynamicSoundGroup<T> create(String name, Identifier sound) {
-        return new DynamicSoundGroup<>(this, SoundGroup.idOf(this.directory, name), new SoundDefinition.Builder<>(sound, this.registry).build());
+        return new DynamicSoundGroup<>(this, SoundGroup.idOf(this.files, name), new SoundDefinition.Builder<>(sound, this.registry).build());
     }
 
     public boolean isAvailable(String name) {
-        return SoundGroup.isValidName(name) && this.getGroup(SoundGroup.idOf(this.directory, name)) == null;
+        return SoundGroup.isValidName(name) && this.getGroup(SoundGroup.idOf(this.files, name)) == null;
     }
 
     JsonElement encode(SoundDefinition<T> definition) {
@@ -124,6 +118,10 @@ public class DynamicSounds<T> {
 
     public String directory() {
         return this.directory;
+    }
+
+    FileToIdConverter files() {
+        return this.files;
     }
 
     public Registry<T> registry() {

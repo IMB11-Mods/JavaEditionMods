@@ -32,13 +32,7 @@ public class SoundEntries {
             PreviewSounds.play(event, volume.pendingValue(), pitch.pendingValue());
             preview.restartAtCue();
         };
-        Option<Identifier> event = SoundOptions.sound(
-                Component.translatable("sounds.config.event.name"),
-                OptionDescription.of(Component.translatable("sounds.config.event.description")),
-                Component.translatable("sounds.config.event.picker", name),
-                defaults.soundEvent, () -> sound.soundEvent, value -> sound.soundEvent = value,
-                onSelect
-        );
+        Option<Identifier> event = SoundOptions.event(name, defaults.soundEvent, () -> sound.soundEvent, value -> sound.soundEvent = value, onSelect);
 
         List<Option<?>> settings = new ArrayList<>(List.of(volume, pitch, event));
         Option<Boolean> dynamicSounds = !(sound instanceof DynamicConfiguredSound<?, ?> dynamic) ? null : SoundOptions.toggle(
@@ -56,13 +50,11 @@ public class SoundEntries {
                 PreviewSounds.play(sound, event.pendingValue(), volume.pendingValue(), pitch.pendingValue(), dynamicSounds != null && dynamicSounds.pendingValue(), subject);
             }
         });
-        List<Option<?>> options = new ArrayList<>(List.of(enabled));
-        options.addAll(settings);
 
         Entry.Builder entry = Entry.builder(name)
                 .description(OptionDescription.createBuilder().text(description).customImage(preview).build())
                 .toggle(enabled)
-                .options(options)
+                .options(settings)
                 .note(() -> SoundOptions.percentage(volume.pendingValue()))
                 .preview(() -> onSelect.accept(event.pendingValue()));
         for (OptionGroup group : groups) {
@@ -75,7 +67,7 @@ public class SoundEntries {
         Component name = Component.translatable("sounds.config.option." + id);
         OptionDescription description = description(id);
         Option<Boolean> toggle = SoundOptions.toggle(name, description, defaultValue, getter, setter);
-        return Entry.builder(name).description(description).toggle(toggle).options(List.of(toggle)).build();
+        return Entry.builder(name).description(description).toggle(toggle).build();
     }
 
     public static Entry list(String id, OptionDescription description, Function<List<String>, Component> count, Supplier<List<String>> getter, Consumer<List<String>> setter, Supplier<List<PickerScreen.Choice>> choices) {
@@ -92,7 +84,7 @@ public class SoundEntries {
         return Entry.builder(Component.translatable("sounds.config.option." + id))
                 .description(description(id))
                 .toggle(enabled)
-                .options(List.of(enabled, cooldown))
+                .options(List.of(cooldown))
                 .build();
     }
 

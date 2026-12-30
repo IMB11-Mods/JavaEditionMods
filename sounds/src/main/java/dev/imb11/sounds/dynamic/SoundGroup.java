@@ -8,6 +8,7 @@ import dev.imb11.sounds.SoundsClient;
 import dev.imb11.sounds.api.TagList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.PackType;
@@ -25,13 +26,13 @@ public abstract class SoundGroup {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Pattern VALID_NAME = Pattern.compile("[A-Za-z0-9_-]([A-Za-z0-9 _-]*[A-Za-z0-9_-])?");
 
-    private final String directory;
+    private final FileToIdConverter files;
     private final Identifier id;
     public boolean enabled;
     public List<String> keys;
 
-    protected SoundGroup(String directory, Identifier id, boolean enabled, TagList<?> keys) {
-        this.directory = directory;
+    protected SoundGroup(FileToIdConverter files, Identifier id, boolean enabled, TagList<?> keys) {
+        this.files = files;
         this.id = id;
         this.enabled = enabled;
         this.keys = keys.getInternalList().stream()
@@ -44,12 +45,8 @@ public abstract class SoundGroup {
         return VALID_NAME.matcher(name).matches();
     }
 
-    protected static Identifier idOf(String directory, String name) {
-        return Identifier.withDefaultNamespace(path(directory) + name.toLowerCase(Locale.ROOT).replace(' ', '_') + ".json");
-    }
-
-    private static String path(String directory) {
-        return "sounds/" + directory + "/";
+    protected static Identifier idOf(FileToIdConverter files, String name) {
+        return files.idToFile(Identifier.withDefaultNamespace(name.toLowerCase(Locale.ROOT).replace(' ', '_')));
     }
 
     protected static <T> Either<ResourceKey<T>, TagKey<T>> parseKey(ResourceKey<? extends Registry<T>> registry, String key) {
@@ -73,7 +70,7 @@ public abstract class SoundGroup {
     }
 
     public String name() {
-        return this.id.getPath().substring(path(this.directory).length(), this.id.getPath().length() - ".json".length());
+        return this.files.fileToId(this.id).getPath();
     }
 
     public boolean isCustom() {

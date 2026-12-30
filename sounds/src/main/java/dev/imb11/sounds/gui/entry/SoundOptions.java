@@ -68,6 +68,15 @@ public class SoundOptions {
                 .build();
     }
 
+    public static Option<Identifier> event(Component owner, Identifier defaultValue, Supplier<Identifier> getter, Consumer<Identifier> setter, Consumer<Identifier> preview) {
+        return sound(
+                Component.translatable("sounds.config.event.name"),
+                OptionDescription.of(Component.translatable("sounds.config.event.description")),
+                Component.translatable("sounds.config.event.picker", owner),
+                defaultValue, getter, setter, preview
+        );
+    }
+
     public static Option<Identifier> sound(Component name, OptionDescription description, Component pickerTitle, Identifier defaultValue, Supplier<Identifier> getter, Consumer<Identifier> setter, Consumer<Identifier> preview) {
         return Option.<Identifier>createBuilder()
                 .name(name)

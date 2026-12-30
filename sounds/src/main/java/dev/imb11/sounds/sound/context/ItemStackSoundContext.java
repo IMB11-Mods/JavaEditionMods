@@ -5,7 +5,6 @@ import dev.imb11.sounds.api.config.ConfiguredSimpleSoundInstance;
 import dev.imb11.sounds.api.context.DynamicSoundContext;
 import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.UISoundsConfig;
-import dev.imb11.sounds.config.WorldSoundsConfig;
 import dev.imb11.sounds.dynamic.DynamicSoundHelper;
 import dev.imb11.sounds.dynamic.TagPairHelper;
 //? if >=26.4 {
@@ -25,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 *///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,12 +49,11 @@ public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
 
     @Override
     public ConfiguredSimpleSoundInstance handleContext(ItemStack context, Identifier fallback, float pitch, float volume) {
-        ResourceKey<Item> key = BuiltInRegistries.ITEM.getResourceKey(context.getItem()).orElseThrow();
-        //~ if >=26 'location()' -> 'identifier()'
-        if (SoundsConfig.get(UISoundsConfig.class).enableDynamicItemSounds && !SoundsConfig.get(UISoundsConfig.class).ignoredItems.contains(key.identifier().toString())) {
-			Item item = context.getItem();
+        UISoundsConfig config = SoundsConfig.get(UISoundsConfig.class);
+        Item item = context.getItem();
+        if (config.enableDynamicItemSounds && !config.ignoredItems.contains(BuiltInRegistries.ITEM.getKey(item).toString())) {
             if (item instanceof BlockItem blockItem) {
-				Block block = blockItem.getBlock();
+                Block block = blockItem.getBlock();
                 //? if >=26.4 {
                 fallback = this.blockSoundType.getTransformer().apply(getBlockSounds(block.defaultBlockState()));
                 //?} else {

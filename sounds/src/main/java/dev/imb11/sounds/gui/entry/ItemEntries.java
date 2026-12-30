@@ -53,7 +53,7 @@ public class ItemEntries extends DynamicEntries<Item> {
 
     @Override
     protected Component count(List<String> keys) {
-        return this.count(this.items(keys).toList().size());
+        return this.count((int) this.items(keys).count());
     }
 
     @Override
@@ -120,10 +120,6 @@ public class ItemEntries extends DynamicEntries<Item> {
 
     private static String id(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
-    }
-
-    private static boolean isTag(String key) {
-        return key.startsWith("#");
     }
 
     private static boolean isBlock(Item item) {

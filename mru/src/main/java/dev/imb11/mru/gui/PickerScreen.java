@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 //? if >=26 {
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -61,10 +60,10 @@ public class PickerScreen extends Screen {
         int columnWidth = Math.min(this.width - 20, 320);
         int left = (this.width - columnWidth) / 2;
 
-        this.addCentered(this.title, 8);
+        this.addRenderableWidget(new CenteredText(this.font, this.title, this.width, 8));
         int top = 22;
         if (this.hint != null) {
-            this.addCentered(this.hint.copy().withStyle(ChatFormatting.GRAY), top);
+            this.addRenderableWidget(new CenteredText(this.font, this.hint.copy().withStyle(ChatFormatting.GRAY), this.width, top));
             top += 14;
         }
 
@@ -88,11 +87,6 @@ public class PickerScreen extends Screen {
 
         this.fillList();
         this.setInitialFocus(searchBox);
-    }
-
-    private void addCentered(Component text, int y) {
-        int textWidth = this.font.width(text);
-        this.addRenderableWidget(new StringWidget((this.width - textWidth) / 2, y, textWidth, this.font.lineHeight, text, this.font));
     }
 
     private void fillList() {

@@ -183,7 +183,6 @@
 	"sounds.profiles.active": "Active",
 	"sounds.profiles.use": "Use profile",
 	"sounds.profiles.create": "Create new profile",
-	"sounds.create.confirm": "Create",
 	"sounds.profiles.create.copies": "Copies settings from %s.",
 	"sounds.profiles.name": "Profile name",
 	"sounds.profiles.delete.title": "Are you sure you want to delete this profile?",

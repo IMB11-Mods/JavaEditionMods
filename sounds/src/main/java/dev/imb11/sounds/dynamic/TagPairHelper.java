@@ -8,11 +8,13 @@ import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.WorldSoundsConfig;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 //? fabric
 import net.fabricmc.fabric.api.tag.client.v1.ClientTags;
@@ -20,6 +22,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -33,8 +37,25 @@ public class TagPairHelper {
     private static final HashMap<ResourceKey<Item>, SoundDefinition<Item>> ITEM_CACHE = new HashMap<>();
     private static final HashMap<TagKey<Item>, SoundDefinition<Item>> ITEM_TAG_CACHE = new HashMap<>();
 
-    static void setBlockSounds(BlockSounds blockSounds) {
-        BLOCK_SOUNDS = blockSounds;
+    static void load(ResourceManager manager) {
+        Map<Identifier, TagPair> active = new TreeMap<>();
+        Map<Identifier, TagPair> defaults = new TreeMap<>();
+        Set<Identifier> edited = new HashSet<>();
+
+        BlockSoundGroup.FILES.listMatchingResourceStacks(manager).forEach((id, resources) -> {
+            for (Resource resource : resources) {
+                SoundsReloadListener.read(id, resource, TagPair.CODEC).ifPresent(tagPair -> {
+                    active.put(id, tagPair);
+                    if (resource.sourcePackId().equals(ProfilePack.ID)) {
+                        edited.add(id);
+                    } else {
+                        defaults.put(id, tagPair);
+                    }
+                });
+            }
+        });
+
+        BLOCK_SOUNDS = new BlockSounds(active, defaults, edited);
     }
 
     public static Collection<TagPair> getAllTagPairs() {
@@ -108,14 +129,9 @@ public class TagPairHelper {
         }
         BLOCK_CACHE = blocks;
         for (SoundDefinition<Item> definition : DynamicSounds.ITEMS.getDefinitions()) {
-            definition.getKeys().getInternalList().forEach(value -> {
-                if (value.left().isPresent()) {
-                    ITEM_CACHE.putIfAbsent(value.left().get(), definition);
-                }
-                else if (value.right().isPresent()) {
-                    ITEM_TAG_CACHE.putIfAbsent(value.right().get(), definition);
-                }
-            });
+            definition.getKeys().getInternalList().forEach(either -> either
+                    .ifLeft(key -> ITEM_CACHE.putIfAbsent(key, definition))
+                    .ifRight(tag -> ITEM_TAG_CACHE.putIfAbsent(tag, definition)));
         }
     }
 
@@ -136,6 +152,6 @@ public class TagPairHelper {
         return item instanceof BlockItem blockItem && get(BuiltInRegistries.BLOCK.getKey(blockItem.getBlock())) != null;
     }
 
-    record BlockSounds(Map<Identifier, TagPair> active, Map<Identifier, TagPair> defaults, Set<Identifier> edited) {
+    private record BlockSounds(Map<Identifier, TagPair> active, Map<Identifier, TagPair> defaults, Set<Identifier> edited) {
     }
 }

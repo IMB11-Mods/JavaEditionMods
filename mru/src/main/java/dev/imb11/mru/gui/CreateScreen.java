@@ -1,9 +1,8 @@
-package dev.imb11.sounds.gui;
+package dev.imb11.mru.gui;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -32,9 +31,9 @@ public class CreateScreen extends Screen {
     @Override
     protected void init() {
         int top = this.height / 2 - 40;
-        this.addCentered(this.title, top - 24);
+        this.addRenderableWidget(new CenteredText(this.font, this.title, this.width, top - 24));
 
-        Button createButton = Button.builder(Component.translatable("sounds.create.confirm"), button -> this.onCreate.accept(this.name))
+        Button createButton = Button.builder(Component.translatable("mru.config.create"), button -> this.onCreate.accept(this.name))
                 .bounds(this.width / 2 - 154, top + 50, 150, 20)
                 .build();
         createButton.active = this.available.test(this.name);
@@ -48,19 +47,15 @@ public class CreateScreen extends Screen {
             createButton.active = this.available.test(this.name);
         });
         this.addRenderableWidget(nameBox);
-        this.addCentered(this.note.copy().withStyle(ChatFormatting.GRAY), top + 28);
+        this.addRenderableWidget(new CenteredText(this.font, this.note.copy().withStyle(ChatFormatting.GRAY), this.width, top + 28));
         this.addRenderableWidget(createButton);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 4, top + 50, 150, 20).build());
         this.setInitialFocus(nameBox);
     }
 
-    private void addCentered(Component text, int y) {
-        int textWidth = this.font.width(text);
-        this.addRenderableWidget(new StringWidget((this.width - textWidth) / 2, y, textWidth, this.font.lineHeight, text, this.font));
-    }
-
     @Override
     public void onClose() {
+        //~ if >=26 'minecraft.setScreen' -> 'minecraft.gui.setScreen'
         this.minecraft.gui.setScreen(this.parent);
     }
 }

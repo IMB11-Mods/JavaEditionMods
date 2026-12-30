@@ -1,13 +1,13 @@
 package dev.imb11.sounds.gui.profile;
 
+import dev.imb11.mru.gui.CenteredText;
+import dev.imb11.mru.gui.CreateScreen;
 import dev.imb11.mru.gui.RowList;
 import dev.imb11.sounds.config.Profiles;
-import dev.imb11.sounds.gui.CreateScreen;
 import dev.imb11.sounds.gui.SoundsConfigScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,8 +30,7 @@ public class ProfilesScreen extends Screen {
 
     @Override
     protected void init() {
-        int titleWidth = this.font.width(this.title);
-        this.addRenderableWidget(new StringWidget((this.width - titleWidth) / 2, 10, titleWidth, this.font.lineHeight, this.title, this.font));
+        this.addRenderableWidget(new CenteredText(this.font, this.title, this.width, 10));
 
         int listWidth = Math.min(this.width - 20, 308);
         RowList list = this.addRenderableWidget(new RowList(this.minecraft, (this.width - listWidth) / 2, 28, listWidth, this.height - 28 - 56, row -> this.select(((ProfileRow) row).profile)));

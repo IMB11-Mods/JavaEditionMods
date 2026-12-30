@@ -1,11 +1,11 @@
 package dev.imb11.mru.yacl;
 
+import dev.imb11.mru.gui.CenteredText;
 import dev.isxander.yacl3.gui.image.ImageRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 //? if >=26 {
@@ -42,8 +42,8 @@ public class ChoiceScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addCentered(this.title, 12);
-        this.addCentered(this.message.copy().withStyle(ChatFormatting.GRAY), 26);
+        this.addRenderableWidget(new CenteredText(this.font, this.title, this.width, 12));
+        this.addRenderableWidget(new CenteredText(this.font, this.message.copy().withStyle(ChatFormatting.GRAY), this.width, 26));
 
         int cardWidth = Math.min((this.width - 20 - GAP * (this.choices.size() - 1)) / this.choices.size(), 200);
         int cardHeight = 0;
@@ -57,7 +57,7 @@ public class ChoiceScreen extends Screen {
             this.addRenderableWidget(new Card(left + i * (cardWidth + GAP), top, cardWidth, cardHeight, this.choices.get(i), i));
         }
 
-        this.addCentered(this.footer.copy().withStyle(ChatFormatting.GRAY), this.height - 44);
+        this.addRenderableWidget(new CenteredText(this.font, this.footer.copy().withStyle(ChatFormatting.GRAY), this.width, this.height - 44));
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone.accept(this.selected))
                 .bounds(this.width / 2 - 100, this.height - 28, 200, 20)
                 .build());
@@ -65,11 +65,6 @@ public class ChoiceScreen extends Screen {
 
     private static int imageHeight(int cardWidth) {
         return Math.clamp((cardWidth - Card.PADDING * 2) * 3 / 8, 48, 110);
-    }
-
-    private void addCentered(Component text, int y) {
-        int textWidth = this.font.width(text);
-        this.addRenderableWidget(new StringWidget((this.width - textWidth) / 2, y, textWidth, this.font.lineHeight, text, this.font));
     }
 
     @Override

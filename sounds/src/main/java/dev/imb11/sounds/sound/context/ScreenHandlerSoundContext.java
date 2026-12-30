@@ -39,33 +39,17 @@ public class ScreenHandlerSoundContext implements DynamicSoundContext<AbstractCo
 
     @Override
     public ConfiguredSimpleSoundInstance handleContext(AbstractContainerMenu context, Identifier fallback, float pitch, float volume) {
-        Identifier soundEvent = null;
+        UISoundsConfig config = SoundsConfig.get(UISoundsConfig.class);
+        Identifier soundEvent = (isOpening ? config.inventoryOpenSoundEffect : config.inventoryCloseSoundEffect).getSoundEvent();
         try {
-            var type = context.getType();
-            SoundDefinition<MenuType<?>> definition = getDefinition(type);
+            SoundDefinition<MenuType<?>> definition = getDefinition(context.getType());
             if (definition != null) {
                 soundEvent = definition.getSoundEvent();
-
-                if (definition.getPitch().isPresent()) {
-                    pitch = definition.getPitch().get();
-                }
-
-                if (definition.getVolume().isPresent()) {
-                    volume = definition.getVolume().get();
-                }
+                pitch = definition.getPitch().orElse(pitch);
+                volume = definition.getVolume().orElse(volume);
             }
         } catch (Exception ignored) {
             SoundsClient.LOGGER.debug("Screen of type {} has no declared ScreenHandlerType - ignoring.", context.getClass().getName());
-        }
-
-        if (isOpening) {
-            fallback = SoundsConfig.get(UISoundsConfig.class).inventoryOpenSoundEffect.getSoundEvent();
-        } else {
-            fallback = SoundsConfig.get(UISoundsConfig.class).inventoryCloseSoundEffect.getSoundEvent();
-        }
-
-        if (soundEvent == null) {
-            soundEvent = fallback;
         }
 
         return createSoundInstance(soundEvent, pitch, volume, false);

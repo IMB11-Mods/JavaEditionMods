@@ -41,6 +41,7 @@ public record Entry(
 
     public static class Builder {
         private final Component name;
+        private final List<Option<?>> options = new ArrayList<>();
         private final List<OptionGroup> groups = new ArrayList<>();
         private OptionDescription description = OptionDescription.EMPTY;
         private @Nullable Option<Boolean> toggle;
@@ -62,6 +63,7 @@ public record Entry(
 
         public Builder toggle(Option<Boolean> toggle) {
             this.toggle = toggle;
+            this.options.add(0, toggle);
             return this;
         }
 
@@ -71,7 +73,8 @@ public record Entry(
         }
 
         public Builder options(List<? extends Option<?>> options) {
-            return this.group(new Options(ImmutableList.copyOf(options)));
+            this.options.addAll(options);
+            return this;
         }
 
         public Builder group(OptionGroup group) {
@@ -105,7 +108,11 @@ public record Entry(
         }
 
         public Entry build() {
-            return new Entry(this.name, this.description, List.copyOf(this.groups), this.toggle, this.lock, this.icon, this.note, this.preview, this.action, this.onDelete);
+            List<OptionGroup> groups = new ArrayList<>(this.groups);
+            if (!this.options.isEmpty()) {
+                groups.add(0, new Options(ImmutableList.copyOf(this.options)));
+            }
+            return new Entry(this.name, this.description, List.copyOf(groups), this.toggle, this.lock, this.icon, this.note, this.preview, this.action, this.onDelete);
         }
     }
 

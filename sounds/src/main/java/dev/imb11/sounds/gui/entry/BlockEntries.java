@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -33,7 +33,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public class BlockEntries extends GroupEntries<BlockSoundGroup> {
-    private static final List<BlockSoundType> SOUND_ORDER = List.of(BlockSoundType.BREAK, BlockSoundType.STEP, BlockSoundType.PLACE, BlockSoundType.HIT, BlockSoundType.FALL);
     private static final List<Section> SECTIONS = List.of(
             Section.fallback("stone"),
             Section.of("wood", "log|planks|object"),
@@ -73,11 +72,11 @@ public class BlockEntries extends GroupEntries<BlockSoundGroup> {
         Option<List<String>> blocks = this.keys(group, defaults.keys);
 
         List<BlockPreview> previews = new ArrayList<>();
-        Map<BlockSoundType, Option<Identifier>> sounds = new EnumMap<>(BlockSoundType.class);
+        Map<BlockSoundType, Option<Identifier>> sounds = new LinkedHashMap<>();
         BlockPreview entryPreview = Previews.block(icon(group, blocks.pendingValue()), BlockSoundType.STEP);
         previews.add(entryPreview);
 
-        for (BlockSoundType type : SOUND_ORDER) {
+        for (BlockSoundType type : List.of(BlockSoundType.BREAK, BlockSoundType.STEP, BlockSoundType.PLACE, BlockSoundType.HIT, BlockSoundType.FALL)) {
             BlockPreview preview = Previews.block(icon(group, blocks.pendingValue()), type);
             previews.add(preview);
             Consumer<Identifier> onSelect = sound -> {
@@ -95,27 +94,24 @@ public class BlockEntries extends GroupEntries<BlockSoundGroup> {
         }
         blocks.addListener((option, value) -> previews.forEach(preview -> preview.setBlock(icon(group, option.pendingValue()))));
 
-        List<Option<?>> settings = new ArrayList<>();
-        SOUND_ORDER.forEach(type -> settings.add(sounds.get(type)));
+        List<Option<?>> settings = new ArrayList<>(sounds.values());
         settings.addAll(List.of(volume, pitch, blocks));
         Option<Boolean> enabled = SoundEntries.enabled(defaults.enabled, () -> group.enabled, value -> group.enabled = value, settings);
+        Consumer<BlockSoundType> play = type -> PreviewSounds.playBlock(type, sounds.get(type).pendingValue(), volume.pendingValue(), pitch.pendingValue());
         previews.forEach(preview -> preview.channel(SoundsConfigScreen.class).speaker(subject -> {
             if (enabled.pendingValue()) {
-                BlockSoundType type = (BlockSoundType) subject;
-                PreviewSounds.playBlock(type, sounds.get(type).pendingValue(), volume.pendingValue(), pitch.pendingValue());
+                play.accept((BlockSoundType) subject);
             }
         }));
-        List<Option<?>> options = new ArrayList<>(List.of(enabled));
-        options.addAll(settings);
 
         return Entry.builder(name)
                 .description(OptionDescription.createBuilder().text(Component.translatable("sounds.config.blocks.description")).customImage(entryPreview).build())
                 .toggle(enabled)
-                .options(options)
+                .options(settings)
                 .icon(new BlockIcon(() -> icon(group, blocks.pendingValue())))
                 .note(() -> this.count(blocks.pendingValue()))
                 .preview(() -> {
-                    PreviewSounds.playBlock(BlockSoundType.PLACE, sounds.get(BlockSoundType.PLACE).pendingValue(), volume.pendingValue(), pitch.pendingValue());
+                    play.accept(BlockSoundType.PLACE);
                     entryPreview.show(BlockSoundType.PLACE);
                 });
     }
@@ -142,7 +138,7 @@ public class BlockEntries extends GroupEntries<BlockSoundGroup> {
         }
         choices.sort(Comparator.comparing(choice -> choice.name().getString()));
         selected.stream()
-                .filter(block -> block.startsWith("#"))
+                .filter(GroupEntries::isTag)
                 .forEach(tag -> choices.add(new PickerScreen.Choice(tag, Component.literal(tag), null, null)));
         return choices;
     }
@@ -151,7 +147,7 @@ public class BlockEntries extends GroupEntries<BlockSoundGroup> {
         return BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(group.name()))
                 .map(Block::defaultBlockState)
                 .orElseGet(() -> blocks.stream()
-                        .filter(block -> !block.startsWith("#"))
+                        .filter(block -> !isTag(block))
                         .flatMap(block -> BuiltInRegistries.BLOCK.getOptional(Identifier.parse(block)).stream())
                         .map(Block::defaultBlockState)
                         .min(Comparator.comparing(state -> !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)))
