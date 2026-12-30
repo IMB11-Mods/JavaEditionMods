@@ -41,7 +41,8 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.data.AtlasIds;
 //?} else {
-/*import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
+/*import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.datafixers.util.Either;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -287,7 +288,13 @@ public class FakeLevelRenderer {
         //? if >=26 {
         output.submitShapeOutline(pose, shape, RenderTypes.lines(), 0xFF000000, minecraft.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, false);
         //?} else {
-        /*LevelRenderer.renderVoxelShape(pose, output.getBuffer(RenderType.lines()), shape, 0, 0, 0, 0, 0, 0, 1, true);
+        /*pose.last().pose().translateLocal(0, 0, 0.1f);
+        RenderSystem.getModelViewStack().pushMatrix().scaleLocal(256 / 255f);
+        RenderSystem.applyModelViewMatrix();
+        LevelRenderer.renderVoxelShape(pose, output.getBuffer(RenderType.lines()), shape, 0, 0, 0, 0, 0, 0, 1, true);
+        output.endBatch(RenderType.lines());
+        RenderSystem.getModelViewStack().popMatrix();
+        RenderSystem.applyModelViewMatrix();
         *///?}
         pose.popPose();
     }

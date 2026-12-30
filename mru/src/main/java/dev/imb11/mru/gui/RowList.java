@@ -49,12 +49,12 @@ public class RowList extends ObjectSelectionList<RowList.Row> {
         return this.width - 16;
     }
 
+    //? if >=26 {
     @Override
     public int getRowLeft() {
         return this.getX() + 4;
     }
 
-    //? if >=26 {
     @Override
     protected int scrollBarX() {
         return this.getRight() - 7;
