@@ -94,7 +94,7 @@ public abstract class CreativeInventorySoundEffects extends net.minecraft.client
         //?}
         double timeElapsed = currentTime - sounds$prevDeleteAllTime;
         if (this.originalSlots != null && originalSlots.stream().anyMatch(Slot::hasItem) && timeElapsed >= 0.1)
-            SoundsConfig.get(UISoundsConfig.class).itemDeleteSoundEffect.playSound(true);
+            SoundsConfig.get(UISoundsConfig.class).itemDeleteSoundEffect.playSound();
         sounds$prevDeleteAllTime = currentTime;
     }
 

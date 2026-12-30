@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:crafting"
   ],
-  "soundEvent": "sounds:block.wood.hit"
+  "soundEvent": "minecraft:block.wood.hit"
 }

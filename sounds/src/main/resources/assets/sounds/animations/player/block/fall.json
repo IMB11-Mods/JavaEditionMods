@@ -1,0 +1,12 @@
+{
+  "yaw": -60,
+  "pitch": 38,
+  "steps": [
+    { "action": "fall", "height": 12, "visible_below": 7 },
+    { "action": "pause", "ticks": 9 },
+    { "action": "look", "yaw": -30, "pitch": 10, "ticks": 8 },
+    { "action": "pause", "ticks": 9 },
+    { "action": "look", "yaw": -95, "pitch": 6, "ticks": 9 },
+    { "action": "pause", "ticks": 16 }
+  ]
+}

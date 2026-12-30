@@ -3,5 +3,5 @@
     "minecraft:disc_fragment_5",
     "#minecraft:decorated_pot_sherds"
   ],
-  "soundEvent": "sounds:item.shards.dynamic"
+  "soundEvent": "minecraft:block.decorated_pot.hit"
 }

@@ -8,5 +8,5 @@
     "minecraft:gunpowder",
     "minecraft:redstone"
   ],
-  "soundEvent": "sounds:item.dirty_metals.dynamic"
+  "soundEvent": "minecraft:block.gravel.hit"
 }

@@ -3,15 +3,11 @@ package dev.imb11.sounds.api.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.sounds.api.context.DynamicSoundContext;
-import dev.isxander.yacl3.api.Option;
-import dev.isxander.yacl3.api.OptionDescription;
-import dev.isxander.yacl3.api.controller.BooleanControllerBuilder;
+import dev.imb11.sounds.sound.RemovedSounds;
 
-import java.util.ArrayList;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
@@ -19,7 +15,7 @@ public class DynamicConfiguredSound<T, F extends DynamicSoundContext<T>> extends
     public static final Codec<DynamicConfiguredSound> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.STRING.fieldOf("id").forGetter(ConfiguredSound::getId),
-                    Identifier.CODEC.fieldOf("soundEvent").forGetter(sound -> sound.soundEvent),
+                    RemovedSounds.CODEC.fieldOf("soundEvent").forGetter(sound -> sound.soundEvent),
                     Codec.BOOL.fieldOf("shouldPlay").forGetter(ConfiguredSound::shouldPlay),
                     Codec.FLOAT.fieldOf("pitch").forGetter(ConfiguredSound::getPitch),
                     Codec.FLOAT.fieldOf("volume").forGetter(ConfiguredSound::getVolume),
@@ -59,28 +55,10 @@ public class DynamicConfiguredSound<T, F extends DynamicSoundContext<T>> extends
         ConfiguredSimpleSoundInstance event = contextHandler.handleContext(context, getSoundEvent(), this.pitch, this.volume);
 
         if (event == null || !enableDynamicSounds) {
-            this.playSound(true);
+            this.playSound(event != null && !event.shouldPreventSubtitle());
             return;
         }
 
         this.playSound(event);
-    }
-
-    @Override
-    public <E extends ConfiguredSound> ArrayList<Option<?>> addExtraOptions(E defaults) {
-        DynamicConfiguredSound<?, ?> dynamicDefaults = (DynamicConfiguredSound<?, ?>) defaults;
-        ArrayList<Option<?>> options = super.addExtraOptions(defaults);
-
-        var shouldDynamic = Option.<Boolean>createBuilder()
-                .name(Component.translatable("sounds.config.dynamic.option"))
-                .description(OptionDescription.createBuilder()
-                                .text(Component.translatable("sounds.config.dynamic.option.description")).build())
-                .binding(dynamicDefaults.enableDynamicSounds, () -> this.enableDynamicSounds, (val) -> this.enableDynamicSounds = val)
-                .controller(opt -> BooleanControllerBuilder.create(opt).coloured(true).onOffFormatter())
-                .build();
-
-        options.add(shouldDynamic);
-
-        return options;
     }
 }

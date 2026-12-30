@@ -1,46 +1,35 @@
 package dev.imb11.sounds.config;
 
-import dev.imb11.mru.yacl.ConfigHelper;
 import dev.imb11.sounds.config.utils.ConfigGroup;
-import java.util.HashMap;
+
+import java.util.List;
 
 public class SoundsConfig {
-    public static final ConfigHelper HELPER = new ConfigHelper("sounds", "config");
-    private static final HashMap<Class<?>, ConfigGroup> CONFIG_GROUPS = new HashMap<>();
+    private static final ModConfig MOD = new ModConfig();
+    private static final List<ConfigGroup<?>> PROFILE_GROUPS = List.of(new WorldSoundsConfig(), new ChatSoundsConfig(), new EventSoundsConfig(), new UISoundsConfig());
 
-    static {
-        addGroup(new WorldSoundsConfig());
-        addGroup(new ChatSoundsConfig());
-        addGroup(new EventSoundsConfig());
-        addGroup(new UISoundsConfig());
-        addGroup(new ModConfig());
+    public static List<ConfigGroup<?>> getProfileGroups() {
+        return PROFILE_GROUPS;
     }
 
-    private static void addGroup(ConfigGroup group) {
-        CONFIG_GROUPS.put(group.getClass(), group);
-    }
-
-    public static void loadAll() {
-        CONFIG_GROUPS.values().forEach(ConfigGroup::load);
-    }
-
-    public static ConfigGroup[] getAll() {
-        return CONFIG_GROUPS.values().toArray(new ConfigGroup[0]);
-    }
-
-    public static <T extends ConfigGroup> T getRaw(Class<T> clazz) {
-        if (CONFIG_GROUPS.containsKey(clazz)) {
-            return (T) CONFIG_GROUPS.get(clazz);
+    @SuppressWarnings("unchecked")
+    public static <T extends ConfigGroup<T>> T getRaw(Class<T> clazz) {
+        if (clazz == ModConfig.class) {
+            return (T) MOD;
         }
-
+        for (ConfigGroup<?> group : PROFILE_GROUPS) {
+            if (group.getClass() == clazz) {
+                return (T) group;
+            }
+        }
         throw new IllegalArgumentException("No config group found for class " + clazz.getName());
     }
 
-    public static <T extends ConfigGroup> T get(Class<T> clazz) {
-        if (CONFIG_GROUPS.containsKey(clazz)) {
-            return (T) CONFIG_GROUPS.get(clazz).getHandler().instance();
-        }
+    public static <T extends ConfigGroup<T>> T get(Class<T> clazz) {
+        return getRaw(clazz).get();
+    }
 
-        throw new IllegalArgumentException("No config group found for class " + clazz.getName());
+    public static <T extends ConfigGroup<T>> T getDefaults(Class<T> clazz) {
+        return getRaw(clazz).getDefaults();
     }
 }

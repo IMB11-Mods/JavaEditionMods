@@ -2,5 +2,5 @@
   "keys": [
     "#c:dyes"
   ],
-  "soundEvent": "sounds:item.dye.dynamic"
+  "soundEvent": "minecraft:item.dye.use"
 }

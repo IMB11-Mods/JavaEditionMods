@@ -11,5 +11,5 @@
     "minecraft:diamond_shovel",
     "minecraft:diamond_sword"
   ],
-  "soundEvent": "sounds:item.armor.equip_diamond"
+  "soundEvent": "minecraft:item.armor.equip_diamond"
 }

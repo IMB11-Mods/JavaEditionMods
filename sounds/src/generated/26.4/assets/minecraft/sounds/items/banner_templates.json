@@ -7,5 +7,5 @@
     "minecraft:piglin_banner_pattern",
     "minecraft:skull_banner_pattern"
   ],
-  "soundEvent": "sounds:block.wool.hit"
+  "soundEvent": "minecraft:block.wool.hit"
 }

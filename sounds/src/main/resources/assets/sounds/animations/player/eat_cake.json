@@ -1,0 +1,26 @@
+{
+  "x": -0.3,
+  "yaw": -90,
+  "pitch": 20,
+  "steps": [
+    { "action": "pause", "ticks": 6 },
+    { "action": "look", "yaw": -90, "pitch": 42, "ticks": 7 },
+    { "action": "pause", "ticks": 2 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 11 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 9 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 13 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 8 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 10 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 12 },
+    { "action": "click" },
+    { "action": "pause", "ticks": 8 },
+    { "action": "look", "yaw": -80, "pitch": 16, "ticks": 8 },
+    { "action": "pause", "ticks": 14 }
+  ]
+}

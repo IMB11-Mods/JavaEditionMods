@@ -4,5 +4,5 @@
     "minecraft:chipped_anvil",
     "minecraft:damaged_anvil"
   ],
-  "soundEvent": "sounds:block.anvil.fall"
+  "soundEvent": "minecraft:block.stone.hit"
 }

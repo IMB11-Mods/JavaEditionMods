@@ -5,8 +5,8 @@ import dev.imb11.sounds.api.config.ConfiguredSimpleSoundInstance;
 import dev.imb11.sounds.api.context.DynamicSoundContext;
 import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.UISoundsConfig;
-import dev.imb11.sounds.config.WorldSoundsConfig;
 import dev.imb11.sounds.dynamic.DynamicSoundHelper;
+import dev.imb11.sounds.dynamic.TagPairHelper;
 //? if >=26.4 {
 import dev.imb11.sounds.util.MixinStatics;
 import java.util.Optional;
@@ -15,7 +15,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -23,16 +22,12 @@ import net.minecraft.world.level.block.state.BlockState;
 //?} else {
 /*import dev.imb11.sounds.mixin.accessors.BlockAccessor;
 *///?}
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-
-import static dev.imb11.sounds.dynamic.TagPairHelper.ITEM_CACHE;
-import static dev.imb11.sounds.dynamic.TagPairHelper.ITEM_TAG_CACHE;
 
 public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
     //? if >=26.4 {
@@ -54,13 +49,11 @@ public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
 
     @Override
     public ConfiguredSimpleSoundInstance handleContext(ItemStack context, Identifier fallback, float pitch, float volume) {
-        //~ if >=26 'getItemHolder()' -> 'typeHolder()'
-        ResourceKey<Item> key = context.typeHolder().unwrapKey().orElseThrow();
-        //~ if >=26 'location()' -> 'identifier()'
-        if (SoundsConfig.get(UISoundsConfig.class).enableDynamicItemSounds && !SoundsConfig.get(UISoundsConfig.class).ignoredItems.contains(key.identifier().toString())) {
-			Item item = context.getItem();
+        UISoundsConfig config = SoundsConfig.get(UISoundsConfig.class);
+        Item item = context.getItem();
+        if (config.enableDynamicItemSounds && !config.ignoredItems.contains(BuiltInRegistries.ITEM.getKey(item).toString())) {
             if (item instanceof BlockItem blockItem) {
-				Block block = blockItem.getBlock();
+                Block block = blockItem.getBlock();
                 //? if >=26.4 {
                 fallback = this.blockSoundType.getTransformer().apply(getBlockSounds(block.defaultBlockState()));
                 //?} else {
@@ -68,35 +61,12 @@ public class ItemStackSoundContext implements DynamicSoundContext<ItemStack> {
                 *///?}
             }
 
-            if (ITEM_CACHE.containsKey(key)) {
-                SoundDefinition<Item> definition = ITEM_CACHE.get(key);
+            SoundDefinition<Item> definition = TagPairHelper.getItemSound(context);
+            if (definition != null) {
                 fallback = definition.getSoundEvent();
-
-                if (definition.getPitch().isPresent()) {
-                    pitch = definition.getPitch().get();
-                }
-
-                if (definition.getVolume().isPresent()) {
-                    volume = definition.getVolume().get();
-                }
+                pitch = definition.getPitch().orElse(pitch);
+                volume = definition.getVolume().orElse(volume);
             }
-            else {
-				//~ if >=26 'getTags()' -> 'tags()'
-				for (TagKey<Item> itemTagKey : context.tags().toList()) {
-                    if (ITEM_TAG_CACHE.containsKey(itemTagKey)) {
-                        var definition =  ITEM_TAG_CACHE.get(itemTagKey);
-                        ITEM_CACHE.put(key, definition);
-                        if (definition.getPitch().isPresent()) {
-                            pitch = definition.getPitch().get();
-                        }
-
-                        if (definition.getVolume().isPresent()) {
-                            volume = definition.getVolume().get();
-                        }
-                        break;
-                    }
-                }
-			}
         }
         return createSoundInstance(fallback, pitch, volume, false);
     }

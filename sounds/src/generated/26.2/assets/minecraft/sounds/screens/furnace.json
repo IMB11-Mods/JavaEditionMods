@@ -3,5 +3,5 @@
     "minecraft:blast_furnace",
     "minecraft:furnace"
   ],
-  "soundEvent": "sounds:block.furnace.use"
+  "soundEvent": "minecraft:block.fire.ambient"
 }

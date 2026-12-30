@@ -30,9 +30,7 @@ public class SoundsNeoForge {
     private static final PotionEventHelper potionEventHelper = new PotionEventHelper();
 
     public SoundsNeoForge(IEventBus bus) {
-        //? if <26
-        //dev.imb11.sounds.dynamic.DynamicSoundHelper.initialize();
-        ModLoadingContext.get().getActiveContainer().registerExtensionPoint(IConfigScreenFactory.class, (client, parent) -> new SoundsConfigScreen(parent));
+        ModLoadingContext.get().getActiveContainer().registerExtensionPoint(IConfigScreenFactory.class, (client, parent) -> SoundsConfigScreen.create(parent));
     }
 
     @EventBusSubscriber

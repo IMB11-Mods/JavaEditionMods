@@ -1,32 +1,18 @@
 package dev.imb11.sounds.config;
 
-//? if >=26.3 {
-import com.mojang.blaze3d.Blaze3D;
-import java.net.URI;
-//?}
-import dev.imb11.mru.yacl.EntryType;
 import dev.imb11.sounds.api.config.ConfiguredSound;
 import dev.imb11.sounds.api.config.DynamicConfiguredSound;
 import dev.imb11.sounds.config.utils.ConfigGroup;
 import dev.imb11.sounds.sound.CustomSounds;
 import dev.imb11.sounds.sound.context.ItemStackSoundContext;
 import dev.imb11.sounds.sound.context.RepeaterSoundContext;
-import dev.isxander.yacl3.api.*;
-import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.util.Util;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
-import static dev.imb11.sounds.config.SoundsConfig.HELPER;
-
-public class WorldSoundsConfig extends ConfigGroup<WorldSoundsConfig> implements YetAnotherConfigLib.ConfigBackedBuilder<WorldSoundsConfig> {
+public class WorldSoundsConfig extends ConfigGroup<WorldSoundsConfig> {
     /// == MECHANICS == ///
     @SerialEntry
     public DynamicConfiguredSound<Integer, RepeaterSoundContext> repeaterUseSoundEffect = new DynamicConfiguredSound<>("repeaterUse", CustomSounds.REPEATER_CLICK, true, 0.95F, 0.3F, true);
@@ -63,73 +49,7 @@ public class WorldSoundsConfig extends ConfigGroup<WorldSoundsConfig> implements
     }
 
     @Override
-    public YetAnotherConfigLib getYACL() {
-        return YetAnotherConfigLib.create(getHandler(), this);
-    }
-
-    @Override
-    public Identifier getIcon() {
-        return Identifier.fromNamespaceAndPath("sounds", "textures/gui/world_sounds.png");
-    }
-
-    @Override
-    public Component getName() {
-        return Component.translatable("sounds.config.world");
-    }
-
-    @Override
     public String getID() {
         return "world";
-    }
-
-    @Override
-    public YetAnotherConfigLib.Builder build(WorldSoundsConfig defaults, WorldSoundsConfig config, YetAnotherConfigLib.Builder builder) {
-        builder.title(Component.literal("World Sounds"));
-        builder.category(ConfigCategory.createBuilder()
-                .name(Component.translatable("sounds.config.world.mechanics"))
-                .group(config.repeaterUseSoundEffect.getOptionGroup(defaults.repeaterUseSoundEffect))
-                .group(config.jukeboxUseSoundEffect.getOptionGroup(defaults.jukeboxUseSoundEffect))
-                .group(config.daylightDetectorUseSoundEffect.getOptionGroup(defaults.daylightDetectorUseSoundEffect))
-                .group(config.furnaceMinecartFuelSoundEffect.getOptionGroup(defaults.furnaceMinecartFuelSoundEffect))
-                .build());
-        builder.category(ConfigCategory.createBuilder()
-                .name(Component.translatable("sounds.config.world.blocks"))
-                .option(HELPER.get("disableBlocksEntirely", defaults.disableBlocksEntirely, () -> config.disableBlocksEntirely, v1 -> config.disableBlocksEntirely = v1))
-                .option(LabelOption.create(Component.translatable("sounds.config.world.blocks.description")))
-                .option(ButtonOption.createBuilder()
-                        .name(Component.literal("Open Wiki"))
-                        .description(OptionDescription.EMPTY)
-                        //? if <26.3 {
-                        /*.action((screen, option) -> Util.getPlatform().openUri("https://github.com/IMB11-Mods/JavaEditionMods/wiki"))
-                        *///?} else {
-                        .action((screen, option) -> Blaze3D.openUri(URI.create("https://github.com/IMB11-Mods/JavaEditionMods/wiki")))
-                        //?}
-                        .build())
-                .option(LabelOption.create(Component.empty()))
-                .option(ListOption.<String>createBuilder()
-                        .name(HELPER.getText(EntryType.OPTION_NAME, "ignoredBlocks"))
-                        .description(OptionDescription.of(HELPER.getText(EntryType.OPTION_DESCRIPTION, "ignoredBlocks")))
-                        .binding(defaults.ignoredBlocks, () -> config.ignoredBlocks, (val) -> config.ignoredBlocks = val)
-                        .controller(opt -> DropdownStringControllerBuilder.create(opt)
-                                .allowEmptyValue(false)
-                                .values(BuiltInRegistries.BLOCK.registryKeySet().stream()
-                                        .map(ResourceKey::identifier)
-                                        .map(Identifier::toString).toList()))
-                        .initial("minecraft:grass_block")
-                        .build()
-                )
-                .build());
-        builder.category(ConfigCategory.createBuilder()
-                .name(Component.translatable("sounds.config.world.actions"))
-                .option(HELPER.get("enableEnderpearlVariety", defaults.enableEnderpearlVariety, () -> config.enableEnderpearlVariety, v -> config.enableEnderpearlVariety = v))
-                .group(config.swordSwooshSoundEffect.getOptionGroup(defaults.swordSwooshSoundEffect))
-                .group(config.frostWalkerSoundEffect.getOptionGroup(defaults.frostWalkerSoundEffect))
-                .group(config.leadSnappingSoundEffect.getOptionGroup(defaults.leadSnappingSoundEffect))
-                .group(config.bowPullSoundEffect.getOptionGroup(defaults.bowPullSoundEffect))
-                .group(config.plantPotFillSoundEffect.getOptionGroup(defaults.plantPotFillSoundEffect))
-                .group(config.cakeEatSoundEffect.getOptionGroup(defaults.cakeEatSoundEffect))
-                .build());
-
-        return builder;
     }
 }

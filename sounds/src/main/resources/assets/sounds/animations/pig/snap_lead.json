@@ -1,0 +1,17 @@
+{
+  "entity": "minecraft:pig",
+  "x": -1.2,
+  "yaw": -90,
+  "speed": 0.0625,
+  "steps": [
+    { "action": "pause", "ticks": 5 },
+    { "action": "look", "yaw": -35, "pitch": -10, "ticks": 24 },
+    { "action": "walk_to", "x": -0.4 },
+    { "action": "look", "yaw": -128, "pitch": 0, "ticks": 20 },
+    { "action": "pause", "ticks": 5 },
+    { "action": "look", "yaw": -62, "pitch": -6, "ticks": 16 },
+    { "action": "walk_to", "x": 3.6 },
+    { "action": "pause", "ticks": 5 },
+    { "action": "look", "yaw": -30, "pitch": -10, "ticks": 28 }
+  ]
+}

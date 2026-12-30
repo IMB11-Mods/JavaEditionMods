@@ -1,0 +1,17 @@
+{
+  "x": -2.2,
+  "yaw": -90,
+  "pitch": 6,
+  "steps": [
+    { "action": "pause", "ticks": 6 },
+    { "action": "look", "yaw": -91, "pitch": 9, "ticks": 7 },
+    { "action": "use", "ticks": 23 },
+    { "action": "pause", "ticks": 12 },
+    { "action": "look", "yaw": -88, "pitch": 11, "ticks": 6 },
+    { "action": "use", "ticks": 12 },
+    { "action": "pause", "ticks": 12 },
+    { "action": "look", "yaw": -90, "pitch": 8, "ticks": 8 },
+    { "action": "use", "ticks": 17 },
+    { "action": "pause", "ticks": 16 }
+  ]
+}

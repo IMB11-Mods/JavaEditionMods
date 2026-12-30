@@ -11,5 +11,5 @@
     "minecraft:raw_gold",
     "minecraft:raw_iron"
   ],
-  "soundEvent": "sounds:item.ingots.dynamic"
+  "soundEvent": "minecraft:block.stone.place"
 }

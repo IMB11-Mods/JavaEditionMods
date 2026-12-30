@@ -21,5 +21,5 @@
     "minecraft:wayfinder_armor_trim_smithing_template",
     "minecraft:wild_armor_trim_smithing_template"
   ],
-  "soundEvent": "sounds:block.smithing_table.open"
+  "soundEvent": "minecraft:entity.iron_golem.step"
 }

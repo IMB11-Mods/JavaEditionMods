@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:stonecutter"
   ],
-  "soundEvent": "sounds:block.stonecutter.use"
+  "soundEvent": "minecraft:ui.stonecutter.take_result"
 }

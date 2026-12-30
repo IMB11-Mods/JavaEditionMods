@@ -3,6 +3,6 @@
     "minecraft:bowl"
   ],
   "pitch": 1.85,
-  "soundEvent": "sounds:item.bowl.dynamic",
+  "soundEvent": "minecraft:block.bamboo_sapling.hit",
   "volume": 0.25
 }

@@ -1,0 +1,6 @@
+{
+  "yaw": -25,
+  "steps": [
+    { "action": "pause", "ticks": 92 }
+  ]
+}

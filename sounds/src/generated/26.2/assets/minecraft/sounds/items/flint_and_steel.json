@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:flint_and_steel"
   ],
-  "soundEvent": "sounds:item.flintandsteel.use"
+  "soundEvent": "minecraft:item.flintandsteel.use"
 }
