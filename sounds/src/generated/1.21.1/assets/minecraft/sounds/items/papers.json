@@ -4,5 +4,5 @@
     "minecraft:map",
     "minecraft:paper"
   ],
-  "soundEvent": "sounds:item.paper.dynamic"
+  "soundEvent": "minecraft:item.book.page_turn"
 }

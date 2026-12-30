@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:firework_rocket"
   ],
-  "soundEvent": "sounds:item.fireworks.dynamic"
+  "soundEvent": "minecraft:block.bamboo_sapling.hit"
 }

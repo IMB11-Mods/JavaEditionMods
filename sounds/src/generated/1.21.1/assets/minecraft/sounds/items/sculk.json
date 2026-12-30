@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:echo_shard"
   ],
-  "soundEvent": "sounds:item.sculk.dynamic"
+  "soundEvent": "minecraft:block.sculk.hit"
 }

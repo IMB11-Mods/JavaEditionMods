@@ -23,7 +23,13 @@ class EntryRow extends RowList.Row {
         int left = this.x + 2;
         int right = this.x + this.width;
 
-        if (toggle != null) {
+        Component lock = this.entry.lock();
+        if (lock != null) {
+            this.drawLock(guiGraphics, left);
+            if (this.inside(mouseX, mouseY, left, CHECKBOX_SIZE)) {
+                this.drawTooltip(guiGraphics, lock, mouseX, mouseY);
+            }
+        } else if (toggle != null) {
             this.drawCheckbox(guiGraphics, left, toggle.pendingValue(), toggle.available() && this.inside(mouseX, mouseY, left, CHECKBOX_SIZE));
         } else if (this.entry.action() != null) {
             this.drawText(guiGraphics, Component.literal("+"), left + (CHECKBOX_SIZE - this.font.width("+")) / 2, CHECKBOX_SIZE, -1);
@@ -79,7 +85,7 @@ class EntryRow extends RowList.Row {
         if (this.entry.action() != null) {
             RowList.playClickSound();
             this.entry.action().accept(this.screen);
-        } else if (toggle != null && toggle.available()) {
+        } else if (this.entry.canToggle()) {
             RowList.playClickSound();
             toggle.requestSet(!toggle.pendingValue());
         }

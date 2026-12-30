@@ -11,5 +11,5 @@
     "minecraft:netherite_shovel",
     "minecraft:netherite_sword"
   ],
-  "soundEvent": "sounds:item.armor.equip_netherite"
+  "soundEvent": "minecraft:item.armor.equip_netherite"
 }

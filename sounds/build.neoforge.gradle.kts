@@ -43,11 +43,6 @@ tasks.processResources {
             }
         }
     }
-    if (legacyMinecraft) {
-        filesMatching("assets/sounds/sounds.json") {
-            filter { line -> line.replace("mob/pufferfish/", "entity/pufferfish/").replace("item/armor/equip_copper", "item/armor/equip_iron") }
-        }
-    }
 }
 
 stonecutter {
@@ -85,7 +80,7 @@ stonecutter {
     }
     replacements.regex {
         direction = stonecutter.eval(stonecutter.current.version, ">=26.4")
-        val blockSoundSets = "BONE_BLOCK|CALCITE|DEEPSLATE|DEEPSLATE_BRICKS|DEEPSLATE_TILES|GLASS|GRASS|GRAVEL|MUD|NETHERITE_BLOCK|NETHER_BRICKS|POWDER_SNOW|STONE|TUFF|WOOD"
+        val blockSoundSets = "AMETHYST_BLOCK|BAMBOO_SAPLING|BAMBOO_WOOD|BONE_BLOCK|CALCITE|DECORATED_POT|DEEPSLATE|DEEPSLATE_BRICKS|DEEPSLATE_TILES|GLASS|GRASS|GRAVEL|MUD|NETHERITE_BLOCK|NETHER_BRICKS|POWDER_SNOW|SLIME_BLOCK|STONE|TUFF|WOOD|WOOL"
         for (sound in listOf("break", "step", "place", "hit", "fall")) {
             replace(
                 """SoundEvents\.($blockSoundSets)_${sound.uppercase()}\b""", "SoundEvents.$1.${sound}Sound().orElseThrow().value()",

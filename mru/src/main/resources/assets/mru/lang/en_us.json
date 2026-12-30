@@ -1,4 +1,6 @@
 {
   "mru.config.enable_all": "Enable all",
-  "mru.config.disable_all": "Disable all"
+  "mru.config.disable_all": "Disable all",
+  "mru.config.clear": "Clear",
+  "mru.config.unset": "Not set"
 }

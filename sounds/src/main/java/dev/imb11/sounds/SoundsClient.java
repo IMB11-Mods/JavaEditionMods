@@ -3,7 +3,6 @@ package dev.imb11.sounds;
 import cc.cassian.mru.client.events.ClientRegisterEvent;
 import cc.cassian.mru.events.CommonRegisterEvent;
 import dev.imb11.sounds.config.Profiles;
-import dev.imb11.sounds.dynamic.DynamicSoundHelper;
 import dev.imb11.sounds.sound.CustomSounds;
 import dev.imb11.sounds.util.ConfigSetters;
 import net.minecraft.util.RandomSource;
@@ -32,8 +31,6 @@ public class SoundsClient implements ClientRegisterEvent, CommonRegisterEvent {
 
     @Override
     public void onInitializeClient() {
-        //? if fabric || >=26
-        DynamicSoundHelper.initialize();
         Profiles.load();
         ConfigSetters.init();
     }

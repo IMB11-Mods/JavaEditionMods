@@ -3,6 +3,6 @@
     "#c:foods/soup"
   ],
   "pitch": 1.58,
-  "soundEvent": "sounds:item.dynamic.soup",
+  "soundEvent": "minecraft:entity.mooshroom.milk",
   "volume": 0.5
 }

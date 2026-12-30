@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.mru.LoaderUtils;
 import dev.imb11.sounds.SoundsClient;
+import dev.imb11.sounds.sound.RemovedSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,7 @@ public class ConfiguredSound {
     public static final Codec<ConfiguredSound> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.STRING.fieldOf("id").forGetter(ConfiguredSound::getId),
-                    Identifier.CODEC.fieldOf("soundEvent").forGetter(sound -> sound.soundEvent),
+                    RemovedSounds.CODEC.fieldOf("soundEvent").forGetter(sound -> sound.soundEvent),
                     Codec.BOOL.fieldOf("shouldPlay").forGetter(ConfiguredSound::shouldPlay),
                     Codec.FLOAT.fieldOf("pitch").forGetter(ConfiguredSound::getPitch),
                     Codec.FLOAT.fieldOf("volume").forGetter(ConfiguredSound::getVolume)

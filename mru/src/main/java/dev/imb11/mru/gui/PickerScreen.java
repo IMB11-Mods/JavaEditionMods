@@ -6,8 +6,17 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=26 {
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+//?}
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+//? if <26 {
+/*import net.minecraft.world.inventory.tooltip.BundleTooltip;
+import net.minecraft.world.item.component.BundleContents;
+*///?}
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -15,8 +24,11 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+//? if <26
+//import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class PickerScreen extends Screen {
     private final Screen parent;
@@ -30,6 +42,7 @@ public class PickerScreen extends Screen {
     private String search = "";
     private RowList list;
     private Button doneButton;
+    private @Nullable Choice hovered;
 
     public PickerScreen(Screen parent, Component title, @Nullable Component hint, Collection<Choice> choices, Collection<String> selected, boolean multiple, @Nullable Consumer<String> preview, Consumer<List<String>> onDone) {
         super(title);
@@ -116,12 +129,46 @@ public class PickerScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        this.hovered = null;
+        super.extractRenderState(guiGraphics);
+    //?} else if >=26 {
+    /*public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        this.hovered = null;
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+    *///?} else {
+    /*public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        this.hovered = null;
+        super.render(guiGraphics, mouseX, mouseY, delta);
+    *///?}
+        if (this.hovered != null && this.hovered.contents() != null && this.list.isMouseOver(mouseX, mouseY)) {
+            this.drawContents(guiGraphics, this.hovered.name(), this.hovered.contents().get(), mouseX, mouseY);
+        }
+    }
+
+    private void drawContents(GuiGraphicsExtractor guiGraphics, Component name, List<ItemStack> contents, int mouseX, int mouseY) {
+        //? if >=26 {
+        List<ClientTooltipComponent> lines = List.of(ClientTooltipComponent.create(name.getVisualOrderText()), new ItemsTooltip(contents));
+        guiGraphics.nextStratum();
+        guiGraphics.tooltip(this.font, lines, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null/*? if >=26.4 {*/, 1/*?}*/);
+        //?} else {
+        /*guiGraphics.renderTooltip(this.font, List.of(name), Optional.of(new BundleTooltip(new BundleContents(contents))), mouseX, mouseY);
+        *///?}
+    }
+
+    @Override
     public void onClose() {
         //~ if >=26 'minecraft.setScreen' -> 'minecraft.gui.setScreen'
         this.minecraft.gui.setScreen(this.parent);
     }
 
-    public record Choice(String value, Component name, @Nullable Component note, @Nullable IconRenderer icon) {
+    public record Choice(String value, Component name, @Nullable Component note, @Nullable IconRenderer icon, @Nullable Supplier<List<ItemStack>> contents) {
+        public Choice(String value, Component name, @Nullable Component note, @Nullable IconRenderer icon) {
+            this(value, name, note, icon, null);
+        }
     }
 
     private class ChoiceRow extends RowList.Row {
@@ -135,6 +182,9 @@ public class PickerScreen extends Screen {
         protected void draw(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
             int left = this.x + 2;
             int right = this.x + this.width;
+            if (this.inside(mouseX, mouseY, this.x, this.width)) {
+                PickerScreen.this.hovered = this.choice;
+            }
             if (PickerScreen.this.multiple) {
                 this.drawCheckbox(guiGraphics, left, PickerScreen.this.selected.contains(this.choice.value()), this.inside(mouseX, mouseY, this.x, this.width));
                 left += CHECKBOX_SIZE + 4;

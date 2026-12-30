@@ -14,6 +14,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -23,6 +24,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 public class InventoryPreviews {
@@ -41,11 +43,24 @@ public class InventoryPreviews {
 
     public static Preview itemTypes() {
         ItemStack[] items = PreviewUtils.stacks(Items.IRON_CHESTPLATE, Items.POTION, Items.OAK_PLANKS, Items.LEATHER_BOOTS, Items.DIAMOND);
+        return liftItems(() -> items);
+    }
+
+    public static Preview items(Supplier<List<Item>> items) {
+        return liftItems(() -> {
+            List<Item> shown = items.get();
+            return IntStream.range(0, COLUMNS)
+                    .mapToObj(slot -> shown.isEmpty() ? ItemStack.EMPTY : PreviewUtils.stack(shown.get(slot % shown.size())))
+                    .toArray(ItemStack[]::new);
+        });
+    }
+
+    private static Preview liftItems(Supplier<ItemStack[]> items) {
         Animation cursor = liftEveryItem();
         return LoopingPreview.fading(cursor.length(), (graphics, time) -> graphics.fit(WIDTH, 32, () -> {
             window(graphics, COLUMNS, 1);
-            moveItems(graphics, items, cursor, time);
-        })).cues(() -> pickups(items, cursor));
+            moveItems(graphics, items.get(), cursor, time);
+        })).cues(() -> pickups(items.get(), cursor));
     }
 
     public static Preview ignoredItems() {

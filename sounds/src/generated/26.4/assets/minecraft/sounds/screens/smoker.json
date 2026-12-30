@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:smoker"
   ],
-  "soundEvent": "sounds:block.smoker.use"
+  "soundEvent": "minecraft:block.campfire.crackle"
 }

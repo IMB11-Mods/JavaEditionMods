@@ -159,16 +159,12 @@ class EntryTab implements TabExt {
     }
 
     private static boolean allEnabled(List<Entry> entries) {
-        return entries.stream().map(Entry::toggle).allMatch(toggle -> toggle == null || toggle.pendingValue());
+        return entries.stream().filter(Entry::canToggle).allMatch(entry -> entry.toggle().pendingValue());
     }
 
     private static void toggleAll(List<Entry> entries) {
         boolean enable = !allEnabled(entries);
-        for (Entry entry : entries) {
-            if (entry.toggle() != null && entry.toggle().available()) {
-                entry.toggle().requestSet(enable);
-            }
-        }
+        entries.stream().filter(Entry::canToggle).forEach(entry -> entry.toggle().requestSet(enable));
     }
 
     private void select(Entry entry) {

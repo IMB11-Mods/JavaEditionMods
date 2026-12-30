@@ -20,6 +20,7 @@ public record Entry(
         OptionDescription description,
         List<OptionGroup> groups,
         @Nullable Option<Boolean> toggle,
+        @Nullable Component lock,
         @Nullable IconRenderer icon,
         Supplier<Component> note,
         @Nullable Runnable preview,
@@ -34,11 +35,16 @@ public record Entry(
         return this.groups.stream().flatMap(group -> group.options().stream()).anyMatch(Option::changed);
     }
 
+    boolean canToggle() {
+        return this.toggle != null && this.toggle.available() && this.lock == null;
+    }
+
     public static class Builder {
         private final Component name;
         private final List<OptionGroup> groups = new ArrayList<>();
         private OptionDescription description = OptionDescription.EMPTY;
         private @Nullable Option<Boolean> toggle;
+        private @Nullable Component lock;
         private @Nullable IconRenderer icon;
         private Supplier<Component> note = () -> CommonComponents.EMPTY;
         private @Nullable Runnable preview;
@@ -56,6 +62,11 @@ public record Entry(
 
         public Builder toggle(Option<Boolean> toggle) {
             this.toggle = toggle;
+            return this;
+        }
+
+        public Builder lock(@Nullable Component lock) {
+            this.lock = lock;
             return this;
         }
 
@@ -94,7 +105,7 @@ public record Entry(
         }
 
         public Entry build() {
-            return new Entry(this.name, this.description, List.copyOf(this.groups), this.toggle, this.icon, this.note, this.preview, this.action, this.onDelete);
+            return new Entry(this.name, this.description, List.copyOf(this.groups), this.toggle, this.lock, this.icon, this.note, this.preview, this.action, this.onDelete);
         }
     }
 

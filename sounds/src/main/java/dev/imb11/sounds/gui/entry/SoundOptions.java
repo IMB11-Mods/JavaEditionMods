@@ -1,6 +1,7 @@
 package dev.imb11.sounds.gui.entry;
 
 import dev.imb11.mru.gui.PickerScreen;
+import dev.imb11.mru.yacl.ClearableSliderController;
 import dev.imb11.mru.yacl.PickerController;
 import dev.imb11.sounds.util.MixinStatics;
 import dev.isxander.yacl3.api.Option;
@@ -12,8 +13,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class SoundOptions {
@@ -32,6 +35,19 @@ public class SoundOptions {
 
     public static Option<Float> pitch(float defaultValue, Supplier<Float> getter, Consumer<Float> setter) {
         return slider(Component.translatable("sounds.config.pitch.name"), OptionDescription.of(Component.translatable("sounds.config.pitch.description")), SoundOptions::percentage, defaultValue, getter, setter);
+    }
+
+    public static Option<Float> optional(String id, Optional<Float> defaultValue, Supplier<Optional<Float>> getter, Consumer<Optional<Float>> setter) {
+        return Option.<Float>createBuilder()
+                .name(Component.translatable("sounds.config." + id + ".name"))
+                .description(OptionDescription.of(Component.translatable("sounds.config." + id + ".unset.description")))
+                .binding(
+                        defaultValue.orElse(ClearableSliderController.UNSET),
+                        () -> getter.get().orElse(ClearableSliderController.UNSET),
+                        value -> setter.accept(value.isNaN() ? Optional.empty() : Optional.of(value))
+                )
+                .customController(option -> new ClearableSliderController(option, 0.05, 2, 0.05, SoundOptions::percentage))
+                .build();
     }
 
     public static Option<Float> cooldown(String id, float defaultValue, Supplier<Float> getter, Consumer<Float> setter) {
@@ -79,14 +95,14 @@ public class SoundOptions {
                 .build();
     }
 
-    public static Option<List<String>> list(Component name, OptionDescription description, String countKey, List<String> defaultValue, Supplier<List<String>> getter, Consumer<List<String>> setter, Component pickerTitle, Component hint, Supplier<List<PickerScreen.Choice>> choices, BiConsumer<Option<List<String>>, List<String>> onDone) {
+    public static Option<List<String>> list(Component name, OptionDescription description, Function<List<String>, Component> count, List<String> defaultValue, Supplier<List<String>> getter, Consumer<List<String>> setter, Component pickerTitle, Component hint, Supplier<List<PickerScreen.Choice>> choices, BiConsumer<Option<List<String>>, List<String>> onDone) {
         return Option.<List<String>>createBuilder()
                 .name(name)
                 .description(description)
                 .binding(List.copyOf(defaultValue), getter, setter)
                 .customController(option -> new PickerController<>(
                         option,
-                        values -> Component.translatable(countKey, values.size()),
+                        count::apply,
                         null,
                         screen -> new PickerScreen(screen, pickerTitle, hint, choices.get(), option.pendingValue(), true, null, values -> onDone.accept(option, values))
                 ))

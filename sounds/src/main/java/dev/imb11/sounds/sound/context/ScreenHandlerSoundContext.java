@@ -6,7 +6,7 @@ import dev.imb11.sounds.api.config.ConfiguredSimpleSoundInstance;
 import dev.imb11.sounds.api.context.DynamicSoundContext;
 import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.UISoundsConfig;
-import dev.imb11.sounds.dynamic.DynamicSoundHelper;
+import dev.imb11.sounds.dynamic.DynamicSounds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -29,7 +29,7 @@ public class ScreenHandlerSoundContext implements DynamicSoundContext<AbstractCo
     }
 
     public static @Nullable SoundDefinition<MenuType<?>> getDefinition(MenuType<?> type) {
-        for (SoundDefinition<MenuType<?>> definition : DynamicSoundHelper.<MenuType<?>>getDefinitions("screens")) {
+        for (SoundDefinition<MenuType<?>> definition : DynamicSounds.SCREENS.getDefinitions()) {
             if (definition.getKeys().isValid(type)) {
                 return definition;
             }

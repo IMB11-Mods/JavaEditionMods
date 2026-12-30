@@ -10,6 +10,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -126,12 +127,25 @@ public class RowList extends ObjectSelectionList<RowList.Row> {
 
         protected void drawCheckbox(GuiGraphicsExtractor guiGraphics, int left, boolean selected, boolean highlighted) {
             String sprite = selected ? "widget/checkbox_selected" : "widget/checkbox";
-            drawSprite(guiGraphics, sprite, highlighted, left, this.y + (this.height - CHECKBOX_SIZE) / 2, CHECKBOX_SIZE);
+            drawSprite(guiGraphics, sprite, highlighted, left, this.y + (this.height - CHECKBOX_SIZE) / 2, CHECKBOX_SIZE, CHECKBOX_SIZE);
+        }
+
+        protected void drawLock(GuiGraphicsExtractor guiGraphics, int left) {
+            drawSprite(guiGraphics, "container/cartography_table/locked", false, left + (CHECKBOX_SIZE - 10) / 2, this.y + (this.height - 14) / 2, 10, 14);
+        }
+
+        protected void drawTooltip(GuiGraphicsExtractor guiGraphics, Component text, int mouseX, int mouseY) {
+            Minecraft minecraft = Minecraft.getInstance();
+            //? if >=26 {
+            guiGraphics.setTooltipForNextFrame(this.font, Tooltip.splitTooltip(minecraft, text), mouseX, mouseY);
+            //?} else {
+            /*minecraft.screen.setTooltipForNextRenderPass(Tooltip.splitTooltip(minecraft, text));
+            *///?}
         }
 
         protected void drawButton(GuiGraphicsExtractor guiGraphics, String label, int left, boolean highlighted) {
             int top = this.y + (this.height - BUTTON_SIZE) / 2;
-            drawSprite(guiGraphics, "widget/button", highlighted, left, top, BUTTON_SIZE);
+            drawSprite(guiGraphics, "widget/button", highlighted, left, top, BUTTON_SIZE, BUTTON_SIZE);
             guiGraphics.text(this.font, label, left + (BUTTON_SIZE - this.font.width(label)) / 2 + 1, top + 3, -1);
         }
 
@@ -197,10 +211,10 @@ public class RowList extends ObjectSelectionList<RowList.Row> {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
-    private static void drawSprite(GuiGraphicsExtractor guiGraphics, String sprite, boolean highlighted, int x, int y, int size) {
+    private static void drawSprite(GuiGraphicsExtractor guiGraphics, String sprite, boolean highlighted, int x, int y, int width, int height) {
         guiGraphics.blitSprite(
                 //? if >=26
                 GuiPipeline.TEXTURED,
-                Identifier.withDefaultNamespace(highlighted ? sprite + "_highlighted" : sprite), x, y, size, size);
+                Identifier.withDefaultNamespace(highlighted ? sprite + "_highlighted" : sprite), x, y, width, height);
     }
 }

@@ -62,7 +62,7 @@ abstract class EntityMotion {
 
     void walkTo(double target) {
         double side = Math.signum(target - this.x);
-        for (int i = 0; i < 200 && (target - this.x) * side > Math.abs(this.dx) / (1 - FRICTION); i++) {
+        for (int i = 0; i < 200 && (target - this.x) * side > Math.abs(this.dx) / (1 - FRICTION) + 1.0E-3; i++) {
             this.walkTowards(target);
             this.tick();
         }

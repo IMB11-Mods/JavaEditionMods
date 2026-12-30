@@ -13,5 +13,5 @@
     "minecraft:shears",
     "minecraft:shield"
   ],
-  "soundEvent": "sounds:item.armor.equip_iron"
+  "soundEvent": "minecraft:item.armor.equip_iron"
 }

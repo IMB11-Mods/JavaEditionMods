@@ -2,5 +2,6 @@
   "keys": [
     "minecraft:anvil"
   ],
-  "soundEvent": "sounds:block.anvil.use"
+  "soundEvent": "minecraft:block.anvil.land",
+  "volume": 0.25
 }

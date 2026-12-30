@@ -4,6 +4,6 @@
     "minecraft:pale_oak_chest_boat"
   ],
   "pitch": 1.75,
-  "soundEvent": "sounds:block.wood.hit",
+  "soundEvent": "minecraft:block.wood.hit",
   "volume": 0.75
 }

@@ -2,25 +2,19 @@ package dev.imb11.sounds.gui.entry;
 
 import dev.imb11.mru.gui.PickerScreen;
 import dev.imb11.mru.yacl.entry.Entry;
-import dev.imb11.mru.yacl.entry.EntrySection;
 import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.WorldSoundsConfig;
 import dev.imb11.sounds.dynamic.BlockSoundGroup;
 import dev.imb11.sounds.dynamic.DynamicSoundHelper.BlockSoundType;
-import dev.imb11.sounds.dynamic.TagPairHelper;
-import dev.imb11.sounds.gui.CreateScreen;
+import dev.imb11.sounds.dynamic.SoundGroup;
 import dev.imb11.sounds.gui.SoundsConfigScreen;
 import dev.imb11.sounds.gui.preview.PreviewSounds;
 import dev.imb11.sounds.gui.preview.Previews;
 import dev.imb11.sounds.gui.preview.impl.BlockPreview;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
-import dev.isxander.yacl3.gui.YACLScreen;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -32,74 +26,51 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
 
-public class BlockEntries {
+public class BlockEntries extends GroupEntries<BlockSoundGroup> {
     private static final List<BlockSoundType> SOUND_ORDER = List.of(BlockSoundType.BREAK, BlockSoundType.STEP, BlockSoundType.PLACE, BlockSoundType.HIT, BlockSoundType.FALL);
+    private static final List<Section> SECTIONS = List.of(
+            Section.fallback("stone"),
+            Section.of("wood", "log|planks|object"),
+            Section.of("leaves", "leaves"),
+            Section.of("metal", "ore$|gold|^iron|metal|emerald|lapis"),
+            Section.of("glass", "ice|glass"),
+            Section.of("furniture", "barrel|hive|shelf|chest|loom"),
+            Section.of("ground", "^clay$|gravel|hay|magma")
+    );
 
-    private final Map<BlockSoundGroup, Option<List<String>>> blockOptions = new LinkedHashMap<>();
-    private final Map<Identifier, Entry> entries = new HashMap<>();
-    private final Map<Section, List<Entry>> sections = new EnumMap<>(Section.class);
-    private final List<Entry> customEntries = new ArrayList<>();
-    private final Consumer<BlockSoundGroup> onCreate;
-    private final Consumer<BlockSoundGroup> onDelete;
-
-    public BlockEntries(List<BlockSoundGroup> groups, Consumer<BlockSoundGroup> onCreate, Consumer<BlockSoundGroup> onDelete) {
-        this.onCreate = onCreate;
-        this.onDelete = onDelete;
-        for (BlockSoundGroup group : groups) {
-            Entry entry = this.entry(group);
-            this.entries.put(group.id(), entry);
-            if (isCustom(group)) {
-                this.customEntries.add(entry);
-            } else {
-                this.sections.computeIfAbsent(Section.of(group.name()), section -> new ArrayList<>()).add(entry);
-            }
-        }
+    public BlockEntries(List<BlockSoundGroup> groups, Consumer<@Nullable SoundGroup> reopen) {
+        super("blocks", groups, SECTIONS, reopen);
     }
 
-    public List<EntrySection> sections() {
-        List<EntrySection> sections = new ArrayList<>();
-        this.sections.forEach((section, entries) -> {
-            entries.sort(Comparator.comparing(entry -> entry.name().getString()));
-            sections.add(new EntrySection(Component.translatable("sounds.config.blocks." + section.name().toLowerCase(Locale.ROOT)), entries, true));
-        });
-        this.customEntries.sort(Comparator.comparing(entry -> entry.name().getString()));
-        List<Entry> other = new ArrayList<>(this.customEntries);
-        other.add(this.ignoredBlocks());
-        other.add(this.createGroup());
-        sections.add(new EntrySection(Component.translatable("sounds.config.blocks.other"), other, false));
-        return sections;
+    @Override
+    protected boolean isAvailable(String name) {
+        return BlockSoundGroup.isAvailable(name);
     }
 
-    public @Nullable Entry entry(Identifier group) {
-        return this.entries.get(group);
+    @Override
+    protected BlockSoundGroup create(String name) {
+        return BlockSoundGroup.create(name);
     }
 
-    private Entry entry(BlockSoundGroup group) {
-        BlockSoundGroup defaultGroup = TagPairHelper.getDefaultGroup(group.id());
-        BlockSoundGroup defaults = defaultGroup == null ? TagPairHelper.getGroup(group.id()) : defaultGroup;
-        Component name = groupName(group);
+    @Override
+    protected String displayName(BlockSoundGroup group) {
+        return group.isCustom() ? group.name() : group.name().replace("_object", "_doors_&_fences");
+    }
+
+    @Override
+    protected Entry.Builder entry(BlockSoundGroup group) {
+        BlockSoundGroup defaults = Objects.requireNonNullElseGet(group.defaults(), group::saved);
+        Component name = this.groupName(group);
 
         Option<Float> volume = SoundOptions.volume(defaults.volume, () -> group.volume, value -> group.volume = value);
         Option<Float> pitch = SoundOptions.pitch(defaults.pitch, () -> group.pitch, value -> group.pitch = value);
-        Option<List<String>> blocks = SoundOptions.list(
-                Component.translatable("sounds.config.blocks.edit"),
-                OptionDescription.of(Component.translatable("sounds.config.blocks.edit.description")),
-                "sounds.config.blocks.count",
-                defaults.blocks, () -> group.blocks, value -> group.blocks = value,
-                Component.translatable("sounds.config.blocks.picker", name),
-                Component.translatable("sounds.config.blocks.picker.hint"),
-                () -> this.choices(this.blockOptions.get(group).pendingValue(), group),
-                this::setBlocks
-        );
-        this.blockOptions.put(group, blocks);
+        Option<List<String>> blocks = this.keys(group, defaults.keys);
 
         List<BlockPreview> previews = new ArrayList<>();
         Map<BlockSoundType, Option<Identifier>> sounds = new EnumMap<>(BlockSoundType.class);
@@ -137,93 +108,30 @@ public class BlockEntries {
         List<Option<?>> options = new ArrayList<>(List.of(enabled));
         options.addAll(settings);
 
-        Entry.Builder entry = Entry.builder(name)
+        return Entry.builder(name)
                 .description(OptionDescription.createBuilder().text(Component.translatable("sounds.config.blocks.description")).customImage(entryPreview).build())
                 .toggle(enabled)
                 .options(options)
                 .icon(new BlockIcon(() -> icon(group, blocks.pendingValue())))
-                .note(() -> Component.translatable("sounds.config.blocks.count", blocks.pendingValue().size()))
+                .note(() -> this.count(blocks.pendingValue()))
                 .preview(() -> {
                     PreviewSounds.playBlock(BlockSoundType.PLACE, sounds.get(BlockSoundType.PLACE).pendingValue(), volume.pendingValue(), pitch.pendingValue());
                     entryPreview.show(BlockSoundType.PLACE);
                 });
-        if (isCustom(group)) {
-            entry.onDelete(screen -> this.confirmDelete(screen, group));
-        }
-        return entry.build();
     }
 
-    private Entry ignoredBlocks() {
+    @Override
+    protected List<Entry> extraEntries() {
         WorldSoundsConfig config = SoundsConfig.get(WorldSoundsConfig.class);
-        return SoundEntries.list(
-                "ignoredBlocks", OptionDescription.of(Component.translatable("sounds.config.option.description.ignoredBlocks")), "sounds.config.blocks.count",
+        return List.of(SoundEntries.list(
+                "ignoredBlocks", OptionDescription.of(Component.translatable("sounds.config.option.description.ignoredBlocks")), this::count,
                 () -> List.copyOf(config.ignoredBlocks), value -> config.ignoredBlocks = new ArrayList<>(value),
-                () -> this.choices(List.of(), null)
-        );
-    }
-
-    private Entry createGroup() {
-        Minecraft minecraft = Minecraft.getInstance();
-        Component name = Component.translatable("sounds.config.blocks.create");
-        return Entry.builder(name)
-                .description(OptionDescription.of(Component.translatable("sounds.config.blocks.create.description")))
-                .action(screen -> minecraft.gui.setScreen(new CreateScreen(
-                        screen,
-                        name,
-                        Component.translatable("sounds.config.blocks.create.name"),
-                        Component.translatable("sounds.config.blocks.create.hint"),
-                        "",
-                        BlockSoundGroup::isAvailable,
-                        group -> {
-                            savePending(screen);
-                            this.onCreate.accept(BlockSoundGroup.create(group));
-                        }
-                )))
-                .build();
-    }
-
-    private void confirmDelete(YACLScreen screen, BlockSoundGroup group) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.gui.setScreen(new ConfirmScreen(
-                confirmed -> {
-                    if (confirmed) {
-                        savePending(screen);
-                        this.onDelete.accept(group);
-                    } else {
-                        minecraft.gui.setScreen(screen);
-                    }
-                },
-                Component.translatable("sounds.config.blocks.delete.title"),
-                Component.translatable("selectWorld.deleteWarning", groupName(group)),
-                Component.translatable("selectWorld.deleteButton"),
-                CommonComponents.GUI_CANCEL
+                () -> this.choices(List.of(), this.notes(null))
         ));
     }
 
-    private static void savePending(YACLScreen screen) {
-        if (screen.pendingChanges()) {
-            screen.finishOrSave();
-        }
-    }
-
-    private void setBlocks(Option<List<String>> option, List<String> blocks) {
-        List<String> added = blocks.stream().filter(block -> !option.pendingValue().contains(block)).toList();
-        option.requestSet(blocks);
-        for (Option<List<String>> other : this.blockOptions.values()) {
-            if (other != option && other.pendingValue().stream().anyMatch(added::contains)) {
-                other.requestSet(other.pendingValue().stream().filter(block -> !added.contains(block)).toList());
-            }
-        }
-    }
-
-    private List<PickerScreen.Choice> choices(List<String> selected, @Nullable BlockSoundGroup group) {
-        Map<String, Component> notes = new LinkedHashMap<>();
-        this.blockOptions.forEach((other, option) -> {
-            if (other != group) {
-                option.pendingValue().forEach(block -> notes.put(block, groupName(other)));
-            }
-        });
-
+    @Override
+    protected List<PickerScreen.Choice> choices(List<String> selected, Map<String, Component> notes) {
         List<PickerScreen.Choice> choices = new ArrayList<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             BlockState state = block.defaultBlockState();
@@ -248,39 +156,5 @@ public class BlockEntries {
                         .map(Block::defaultBlockState)
                         .min(Comparator.comparing(state -> !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)))
                         .orElse(Blocks.STONE.defaultBlockState()));
-    }
-
-    private static boolean isCustom(BlockSoundGroup group) {
-        return TagPairHelper.getDefaultGroup(group.id()) == null;
-    }
-
-    private static Component groupName(BlockSoundGroup group) {
-        String name = (isCustom(group) ? group.name() : group.name().replace("_object", "_doors_&_fences")).replace('_', ' ');
-        return Component.translatableWithFallback("sounds.blocks." + group.name(), name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1));
-    }
-
-    private enum Section {
-        STONE(""),
-        WOOD("log|planks|object"),
-        LEAVES("leaves"),
-        METAL("ore$|gold|^iron|metal|emerald|lapis"),
-        GLASS("ice|glass"),
-        FURNITURE("barrel|hive|shelf|chest|loom"),
-        GROUND("^clay$|gravel|hay|magma");
-
-        private final Pattern pattern;
-
-        Section(String pattern) {
-            this.pattern = Pattern.compile(pattern);
-        }
-
-        private static Section of(String name) {
-            for (Section section : values()) {
-                if (section != STONE && section.pattern.matcher(name).find()) {
-                    return section;
-                }
-            }
-            return STONE;
-        }
     }
 }

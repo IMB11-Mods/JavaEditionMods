@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class SoundEntries {
@@ -77,13 +78,13 @@ public class SoundEntries {
         return Entry.builder(name).description(description).toggle(toggle).options(List.of(toggle)).build();
     }
 
-    public static Entry list(String id, OptionDescription description, String countKey, Supplier<List<String>> getter, Consumer<List<String>> setter, Supplier<List<PickerScreen.Choice>> choices) {
+    public static Entry list(String id, OptionDescription description, Function<List<String>, Component> count, Supplier<List<String>> getter, Consumer<List<String>> setter, Supplier<List<PickerScreen.Choice>> choices) {
         Component name = Component.translatable("sounds.config.option." + id);
-        Option<List<String>> option = SoundOptions.list(name, description, countKey, List.of(), getter, setter, name, null, choices, Option::requestSet);
+        Option<List<String>> option = SoundOptions.list(name, description, count, List.of(), getter, setter, name, null, choices, Option::requestSet);
         return Entry.builder(name)
                 .description(description)
                 .options(List.of(option))
-                .note(() -> Component.translatable(countKey, option.pendingValue().size()))
+                .note(() -> count.apply(option.pendingValue()))
                 .build();
     }
 

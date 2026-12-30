@@ -3,6 +3,6 @@
     "minecraft:wind_charge"
   ],
   "pitch": 2.0,
-  "soundEvent": "sounds:item.wind_charge.dynamic",
+  "soundEvent": "minecraft:entity.wind_charge.wind_burst",
   "volume": 0.1
 }

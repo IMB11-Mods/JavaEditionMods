@@ -1,6 +1,9 @@
 package dev.imb11.sounds.gui;
 
 import dev.imb11.sounds.gui.entry.BlockEntries;
+import dev.imb11.sounds.gui.entry.GroupEntries;
+import dev.imb11.sounds.gui.entry.ItemEntries;
+import dev.imb11.sounds.gui.entry.ScreenEntries;
 import dev.imb11.sounds.gui.entry.SoundEntries;
 import dev.imb11.sounds.gui.entry.SoundOptions;
 import dev.imb11.sounds.gui.preview.PreviewGalleryScreen;
@@ -11,7 +14,6 @@ import com.mojang.blaze3d.Blaze3D;
 import java.net.URI;
 //?}
 import dev.imb11.mru.LoaderUtils;
-import dev.imb11.mru.gui.PickerScreen;
 import dev.imb11.mru.yacl.entry.Entry;
 import dev.imb11.mru.yacl.entry.EntryCategory;
 import dev.imb11.mru.yacl.entry.EntrySection;
@@ -23,6 +25,9 @@ import dev.imb11.sounds.config.SoundsConfig;
 import dev.imb11.sounds.config.UISoundsConfig;
 import dev.imb11.sounds.config.WorldSoundsConfig;
 import dev.imb11.sounds.dynamic.BlockSoundGroup;
+import dev.imb11.sounds.dynamic.DynamicSoundGroup;
+import dev.imb11.sounds.dynamic.DynamicSounds;
+import dev.imb11.sounds.dynamic.SoundGroup;
 import dev.imb11.sounds.dynamic.TagPairHelper;
 import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.ConfigCategory;
@@ -31,53 +36,62 @@ import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
+import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public class SoundsConfigScreen {
     public static Screen create(@Nullable Screen parent) {
         return create(parent, null);
     }
 
-    private static Screen create(@Nullable Screen parent, @Nullable BlockSoundGroup selected) {
+    private static Screen create(@Nullable Screen parent, @Nullable SoundGroup selected) {
         if (Profiles.isLegacy()) {
             return ProfileChoiceScreens.update(parent);
         }
 
-        List<BlockSoundGroup> blockGroups = TagPairHelper.getGroups();
-        Minecraft minecraft = Minecraft.getInstance();
-        BlockEntries blockEntries = new BlockEntries(blockGroups, group -> {
-            Profiles.save(List.of(group));
-            minecraft.gui.setScreen(create(parent, group));
-        }, group -> {
-            Profiles.deleteGroup(group);
-            minecraft.gui.setScreen(create(parent));
-        });
-        EntryCategory blocks = category("blocks", blockEntries.sections(), parent);
-        Entry selectedEntry = selected == null ? null : blockEntries.entry(selected.id());
-        if (selectedEntry != null) {
-            blocks.select(selectedEntry);
-        }
+        List<BlockSoundGroup> blocks = TagPairHelper.getGroups();
+        List<DynamicSoundGroup<Item>> items = DynamicSounds.ITEMS.getGroups();
+        List<DynamicSoundGroup<MenuType<?>>> screens = DynamicSounds.SCREENS.getGroups();
         return YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("sounds.config.static"))
-                .category(blocks)
+                .category(groups("blocks", new BlockEntries(blocks, group -> reopen(parent, 0, group)), selected, parent))
+                .category(groups("items", new ItemEntries(items, group -> reopen(parent, 1, group)), selected, parent))
+                .category(groups("screens", new ScreenEntries(screens, group -> reopen(parent, 2, group)), selected, parent))
                 .category(category("inventory", inventory(), parent))
                 .category(category("actions", actions(), parent))
                 .category(category("chat", chat(), parent))
                 .category(general(parent))
-                .save(() -> Profiles.save(blockGroups))
+                .save(() -> Profiles.save(Stream.of(blocks, items, screens).<SoundGroup>flatMap(List::stream).toList()))
                 .build()
                 .generateScreen(parent);
+    }
+
+    private static void reopen(@Nullable Screen parent, int tab, @Nullable SoundGroup selected) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Screen screen = create(parent, selected);
+        minecraft.gui.setScreen(screen);
+        ((YACLScreen) screen).tabNavigationBar.selectTab(tab, false);
+    }
+
+    private static EntryCategory groups(String id, GroupEntries<?> entries, @Nullable SoundGroup selected, @Nullable Screen parent) {
+        EntryCategory category = category(id, entries.sections(), parent);
+        Entry entry = selected == null ? null : entries.entry(selected.id());
+        if (entry != null) {
+            category.select(entry);
+        }
+        return category;
     }
 
     private static EntryCategory category(String id, List<EntrySection> sections, @Nullable Screen parent) {
@@ -108,7 +122,6 @@ public class SoundsConfigScreen {
                         SoundEntries.sound(config.itemDeleteSoundEffect, defaults.itemDeleteSoundEffect),
                         SoundEntries.toggle("ignoreEmptyInventorySlots", defaults.ignoreEmptyInventorySlots, () -> config.ignoreEmptyInventorySlots, value -> config.ignoreEmptyInventorySlots = value),
                         SoundEntries.toggle("enableDynamicItemSounds", defaults.enableDynamicItemSounds, () -> config.enableDynamicItemSounds, value -> config.enableDynamicItemSounds = value),
-                        ignoredItems(config),
                         SoundEntries.cooldown("itemSoundCooldown",
                                 cooldownToggle(defaults.enableItemSoundCooldown, () -> config.enableItemSoundCooldown, value -> config.enableItemSoundCooldown = value),
                                 SoundOptions.cooldown("itemSoundCooldown", defaults.itemSoundCooldown, () -> config.itemSoundCooldown, value -> config.itemSoundCooldown = value))
@@ -225,17 +238,6 @@ public class SoundsConfigScreen {
                     .build());
         }
         return category.build();
-    }
-
-    private static Entry ignoredItems(UISoundsConfig config) {
-        return SoundEntries.list(
-                "ignoredItems", SoundEntries.description("ignoredItems"), "sounds.config.items.count",
-                () -> List.copyOf(config.ignoredItems), value -> config.ignoredItems = new ArrayList<>(value),
-                () -> BuiltInRegistries.ITEM.stream()
-                        .map(item -> new PickerScreen.Choice(BuiltInRegistries.ITEM.getKey(item).toString(), Component.translatable(item.getDescriptionId()), null, null))
-                        .sorted(Comparator.comparing(choice -> choice.name().getString()))
-                        .toList()
-        );
     }
 
     private static Option<Boolean> cooldownToggle(boolean defaultValue, Supplier<Boolean> getter, Consumer<Boolean> setter) {

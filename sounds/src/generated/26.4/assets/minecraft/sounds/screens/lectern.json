@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:lectern"
   ],
-  "soundEvent": "sounds:block.lectern.use"
+  "soundEvent": "minecraft:item.book.page_turn"
 }

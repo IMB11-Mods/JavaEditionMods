@@ -14,5 +14,5 @@
     "minecraft:golden_spear",
     "minecraft:golden_sword"
   ],
-  "soundEvent": "sounds:item.armor.equip_gold"
+  "soundEvent": "minecraft:item.armor.equip_gold"
 }

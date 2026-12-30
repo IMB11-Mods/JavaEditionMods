@@ -34,7 +34,7 @@ public abstract class SoundEngineMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void sounds$fadeMusic(boolean paused, CallbackInfo ci) {
-        float target = Preview.isAnyAudible() ? 0.2f : 1;
+        float target = Preview.isAnyAudible() ? 0.0f : 1;
         if (sounds$musicGain != target) {
             sounds$musicGain = Mth.approach(sounds$musicGain, target, 0.04f);
             instanceToChannel.forEach((sound, handle) -> {

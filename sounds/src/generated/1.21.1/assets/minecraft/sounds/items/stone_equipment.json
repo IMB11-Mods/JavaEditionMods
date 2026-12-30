@@ -6,5 +6,5 @@
     "minecraft:stone_shovel",
     "minecraft:stone_sword"
   ],
-  "soundEvent": "sounds:item.armor.equip_generic"
+  "soundEvent": "minecraft:item.armor.equip_generic"
 }

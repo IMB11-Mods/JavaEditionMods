@@ -3,6 +3,7 @@ package dev.imb11.sounds.api.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.imb11.sounds.api.context.DynamicSoundContext;
+import dev.imb11.sounds.sound.RemovedSounds;
 
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -14,7 +15,7 @@ public class DynamicConfiguredSound<T, F extends DynamicSoundContext<T>> extends
     public static final Codec<DynamicConfiguredSound> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.STRING.fieldOf("id").forGetter(ConfiguredSound::getId),
-                    Identifier.CODEC.fieldOf("soundEvent").forGetter(sound -> sound.soundEvent),
+                    RemovedSounds.CODEC.fieldOf("soundEvent").forGetter(sound -> sound.soundEvent),
                     Codec.BOOL.fieldOf("shouldPlay").forGetter(ConfiguredSound::shouldPlay),
                     Codec.FLOAT.fieldOf("pitch").forGetter(ConfiguredSound::getPitch),
                     Codec.FLOAT.fieldOf("volume").forGetter(ConfiguredSound::getVolume),
@@ -54,7 +55,7 @@ public class DynamicConfiguredSound<T, F extends DynamicSoundContext<T>> extends
         ConfiguredSimpleSoundInstance event = contextHandler.handleContext(context, getSoundEvent(), this.pitch, this.volume);
 
         if (event == null || !enableDynamicSounds) {
-            this.playSound(true);
+            this.playSound(event != null && !event.shouldPreventSubtitle());
             return;
         }
 

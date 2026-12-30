@@ -3,7 +3,7 @@ package dev.imb11.sounds.config;
 import dev.imb11.mru.LoaderUtils;
 import dev.imb11.sounds.SoundsClient;
 import dev.imb11.sounds.config.utils.ConfigGroup;
-import dev.imb11.sounds.dynamic.BlockSoundGroup;
+import dev.imb11.sounds.dynamic.SoundGroup;
 import dev.imb11.sounds.dynamic.SoundsReloadListener;
 import dev.imb11.sounds.dynamic.TagPairHelper;
 import net.minecraft.client.Minecraft;
@@ -132,18 +132,18 @@ public class Profiles {
         modConfig.get().profile = profile;
         modConfig.save(ROOT);
         loadGroups();
-        reloadBlocks();
+        reloadSounds();
     }
 
     public static void create(String name) {
         Path directory = DIRECTORY.resolve(name);
-        Path blocks = packDirectory();
+        Path pack = packDirectory();
         SoundsConfig.getProfileGroups().forEach(group -> group.save(directory));
-        if (blocks != null && Files.isDirectory(blocks.resolve("assets"))) {
+        if (pack != null && Files.isDirectory(pack.resolve("assets"))) {
             try {
-                FileUtils.copyDirectory(blocks.resolve("assets").toFile(), directory.resolve("assets").toFile());
+                FileUtils.copyDirectory(pack.resolve("assets").toFile(), directory.resolve("assets").toFile());
             } catch (IOException e) {
-                SoundsClient.LOGGER.error("Failed to copy block sounds to profile '{}'", name, e);
+                SoundsClient.LOGGER.error("Failed to copy sounds to profile '{}'", name, e);
             }
         }
     }
@@ -171,26 +171,26 @@ public class Profiles {
         }
     }
 
-    public static void save(Collection<BlockSoundGroup> blockGroups) {
+    public static void save(Collection<? extends SoundGroup> groups) {
         ModConfig modConfig = SoundsConfig.getRaw(ModConfig.class);
-        List<BlockSoundGroup> changedBlocks = blockGroups.stream().filter(group -> !group.equals(TagPairHelper.getGroup(group.id()))).toList();
-        if (!changedBlocks.isEmpty() || SoundsConfig.getProfileGroups().stream().anyMatch(ConfigGroup::isChanged)) {
+        List<? extends SoundGroup> changedGroups = groups.stream().filter(SoundGroup::isChanged).toList();
+        if (!changedGroups.isEmpty() || SoundsConfig.getProfileGroups().stream().anyMatch(ConfigGroup::isChanged)) {
             if (isPreset(active())) {
                 modConfig.get().profile = nextName();
             }
             Path directory = directory();
             SoundsConfig.getProfileGroups().forEach(group -> group.save(directory));
-            changedBlocks.forEach(group -> group.save(directory));
-            reloadBlocks();
+            changedGroups.forEach(group -> group.save(directory));
+            reloadSounds();
         }
         modConfig.save(ROOT);
     }
 
-    public static void deleteGroup(BlockSoundGroup group) {
+    public static void deleteGroup(SoundGroup group) {
         Path directory = packDirectory();
         if (directory != null) {
             group.delete(directory);
-            reloadBlocks();
+            reloadSounds();
         }
     }
 
@@ -209,8 +209,8 @@ public class Profiles {
         }
     }
 
-    private static void reloadBlocks() {
-        SoundsReloadListener.loadBlockSounds(Minecraft.getInstance().getResourceManager());
+    private static void reloadSounds() {
+        SoundsReloadListener.reload(Minecraft.getInstance().getResourceManager());
         TagPairHelper.buildCache();
     }
 }

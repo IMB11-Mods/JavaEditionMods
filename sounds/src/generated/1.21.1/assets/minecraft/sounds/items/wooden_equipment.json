@@ -10,5 +10,5 @@
     "minecraft:wooden_shovel",
     "minecraft:wooden_sword"
   ],
-  "soundEvent": "sounds:item.axe.strip"
+  "soundEvent": "minecraft:item.axe.strip"
 }

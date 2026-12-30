@@ -2,5 +2,5 @@
   "keys": [
     "minecraft:grindstone"
   ],
-  "soundEvent": "sounds:block.stone.place"
+  "soundEvent": "minecraft:block.stone.place"
 }

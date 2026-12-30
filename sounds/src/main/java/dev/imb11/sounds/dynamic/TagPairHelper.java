@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 
 //? fabric
@@ -20,15 +21,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 public class TagPairHelper {
     private static volatile BlockSounds BLOCK_SOUNDS = new BlockSounds(Map.of(), Map.of(), Set.of());
     private static volatile Map<Identifier, TagPair> BLOCK_CACHE = Map.of();
-    public static HashMap<ResourceKey<Item>, SoundDefinition<Item>> ITEM_CACHE = new HashMap<>();
-    public static HashMap<TagKey<Item>, SoundDefinition<Item>> ITEM_TAG_CACHE = new HashMap<>();
+    private static final HashMap<ResourceKey<Item>, SoundDefinition<Item>> ITEM_CACHE = new HashMap<>();
+    private static final HashMap<TagKey<Item>, SoundDefinition<Item>> ITEM_TAG_CACHE = new HashMap<>();
 
     static void setBlockSounds(BlockSounds blockSounds) {
         BLOCK_SOUNDS = blockSounds;
@@ -55,7 +58,7 @@ public class TagPairHelper {
     public static @Nullable BlockSoundGroup getDefaultGroupOf(Identifier block) {
         return BLOCK_SOUNDS.defaults().keySet().stream()
                 .map(TagPairHelper::getDefaultGroup)
-                .filter(group -> group.blocks.contains(block.toString()))
+                .filter(group -> group.keys.contains(block.toString()))
                 .findFirst()
                 .orElse(null);
     }
@@ -104,13 +107,13 @@ public class TagPairHelper {
             blocks.remove(Identifier.tryParse(ignored));
         }
         BLOCK_CACHE = blocks;
-        for (SoundDefinition<Item> definition : DynamicSoundHelper.<Item>getDefinitions("items")) {
+        for (SoundDefinition<Item> definition : DynamicSounds.ITEMS.getDefinitions()) {
             definition.getKeys().getInternalList().forEach(value -> {
                 if (value.left().isPresent()) {
-                    ITEM_CACHE.put(value.left().get(), definition);
+                    ITEM_CACHE.putIfAbsent(value.left().get(), definition);
                 }
                 else if (value.right().isPresent()) {
-                    ITEM_TAG_CACHE.put(value.right().get(), definition);
+                    ITEM_TAG_CACHE.putIfAbsent(value.right().get(), definition);
                 }
             });
         }
@@ -118,6 +121,19 @@ public class TagPairHelper {
 
     public static @Nullable TagPair get(Identifier id) {
         return BLOCK_CACHE.get(id);
+    }
+
+    public static @Nullable SoundDefinition<Item> getItemSound(ItemStack stack) {
+        if (isControlledByBlocks(stack.getItem())) {
+            return null;
+        }
+        SoundDefinition<Item> definition = ITEM_CACHE.get(BuiltInRegistries.ITEM.getResourceKey(stack.getItem()).orElseThrow());
+        //~ if >=26 'getTags()' -> 'tags()'
+        return definition != null ? definition : stack.tags().map(ITEM_TAG_CACHE::get).filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    public static boolean isControlledByBlocks(Item item) {
+        return item instanceof BlockItem blockItem && get(BuiltInRegistries.BLOCK.getKey(blockItem.getBlock())) != null;
     }
 
     record BlockSounds(Map<Identifier, TagPair> active, Map<Identifier, TagPair> defaults, Set<Identifier> edited) {
