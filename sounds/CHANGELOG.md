@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.0.0] - 2026-12-30
+
+### Added
+
+- Added profiles. Choose between Recommended (includes the custom block sounds) and Minimal (keeps vanilla block sounds) on your first launch with the mod or create your own and switch between them in the config. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Added in-game editing of block, item and screen sound groups. You can change the sounds, volume and pitch and which blocks, items or screens they apply to without making a resource pack. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Added the ability to create and delete your own block, item and screen sound groups within the config screen. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Added animated previews to the config showing when each sound plays. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Added searchable pickers for sounds, blocks, items and screens. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+
+### Changed
+
+- Redesigned the config screen. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Existing settings are kept as a custom profile when you first open the new config screen. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Item and screen groups provided by a resource pack are locked in the config ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Global volume can now be set up to 200%. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- The item sound cooldown slider now has a maximum of 2 seconds. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Many UI, item and status effect sounds now use the matching vanilla sound events instead of `sounds:` copies. Existing configs and resource packs that reference the old IDs in group or config files are converted automatically but please change them if you reference them elsewhere. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+
+### Removed
+
+- Removed the "Disable All Modified Block Sounds" option. Use the included Minimal profile instead. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Removed the Spanish (Argentina and Mexico), Russian, and Simplified and Traditional Chinese translations as they were heavily outdated. I will be setting up a Crowdin project soon! ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Removed the duplicate `sounds:` sound events that only copied vanilla sounds. **Resource packs that replace these in `sounds.json` will need to target the vanilla events!** ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+
+### Fixed
+
+- Fixed block sound changes from resource packs not applying to blocks whose sounds had already been loaded until the game was restarted. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+- Fixed items matched by a tag using the wrong sound the first time they were interacted with. ([#659](https://github.com/IMB11-Mods/JavaEditionMods/pull/659))
+
 ## [2.8.0] - 2026-12-24
 
 No changelog provided.
