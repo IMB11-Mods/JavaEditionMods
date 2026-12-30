@@ -186,6 +186,14 @@ public class Profiles {
         modConfig.save(ROOT);
     }
 
+    public static void deleteGroup(BlockSoundGroup group) {
+        Path directory = packDirectory();
+        if (directory != null) {
+            group.delete(directory);
+            reloadBlocks();
+        }
+    }
+
     public static void saveCurrent() {
         Path directory = directory();
         for (ConfigGroup<?> group : SoundsConfig.getProfileGroups()) {

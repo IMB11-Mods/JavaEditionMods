@@ -2,6 +2,7 @@ package dev.imb11.sounds.gui.profile;
 
 import dev.imb11.mru.gui.RowList;
 import dev.imb11.sounds.config.Profiles;
+import dev.imb11.sounds.gui.CreateScreen;
 import dev.imb11.sounds.gui.SoundsConfigScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -39,7 +40,7 @@ public class ProfilesScreen extends Screen {
         int right = this.width / 2 + 4;
         int top = this.height - 50;
         this.useButton = this.addRenderableWidget(Button.builder(Component.translatable("sounds.profiles.use"), button -> this.use(this.selected)).bounds(left, top, 150, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("sounds.profiles.create"), button -> this.minecraft.gui.setScreen(new CreateProfileScreen(this))).bounds(right, top, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("sounds.profiles.create"), button -> this.openCreateScreen()).bounds(right, top, 150, 20).build());
         this.deleteButton = this.addRenderableWidget(Button.builder(Component.translatable("selectWorld.delete"), button -> this.confirmDelete()).bounds(left, top + 24, 150, 20).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(right, top + 24, 150, 20).build());
 
@@ -63,6 +64,22 @@ public class ProfilesScreen extends Screen {
         Profiles.use(profile);
         this.selected = profile;
         this.rebuildWidgets();
+    }
+
+    private void openCreateScreen() {
+        this.minecraft.gui.setScreen(new CreateScreen(
+                this,
+                Component.translatable("sounds.profiles.create"),
+                Component.translatable("sounds.profiles.name"),
+                Component.translatable("sounds.profiles.create.copies", Profiles.name(Profiles.active())),
+                Profiles.nextName(),
+                Profiles::isAvailable,
+                name -> {
+                    Profiles.create(name);
+                    this.minecraft.gui.setScreen(this);
+                    this.use(name);
+                }
+        ));
     }
 
     private void confirmDelete() {

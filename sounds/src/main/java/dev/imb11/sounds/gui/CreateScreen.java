@@ -1,6 +1,5 @@
-package dev.imb11.sounds.gui.profile;
+package dev.imb11.sounds.gui;
 
-import dev.imb11.sounds.config.Profiles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -9,13 +8,25 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-public class CreateProfileScreen extends Screen {
-    private final ProfilesScreen parent;
-    private String name = Profiles.nextName();
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
-    public CreateProfileScreen(ProfilesScreen parent) {
-        super(Component.translatable("sounds.profiles.create"));
+public class CreateScreen extends Screen {
+    private final Screen parent;
+    private final Component nameHint;
+    private final Component note;
+    private final Predicate<String> available;
+    private final Consumer<String> onCreate;
+    private String name;
+
+    public CreateScreen(Screen parent, Component title, Component nameHint, Component note, String name, Predicate<String> available, Consumer<String> onCreate) {
+        super(title);
         this.parent = parent;
+        this.nameHint = nameHint;
+        this.note = note;
+        this.name = name;
+        this.available = available;
+        this.onCreate = onCreate;
     }
 
     @Override
@@ -23,22 +34,21 @@ public class CreateProfileScreen extends Screen {
         int top = this.height / 2 - 40;
         this.addCentered(this.title, top - 24);
 
-        Button createButton = Button.builder(Component.translatable("sounds.profiles.create.confirm"), button -> {
-            Profiles.create(this.name);
-            this.minecraft.gui.setScreen(this.parent);
-            this.parent.use(this.name);
-        }).bounds(this.width / 2 - 154, top + 50, 150, 20).build();
+        Button createButton = Button.builder(Component.translatable("sounds.create.confirm"), button -> this.onCreate.accept(this.name))
+                .bounds(this.width / 2 - 154, top + 50, 150, 20)
+                .build();
+        createButton.active = this.available.test(this.name);
 
-        EditBox nameBox = new EditBox(this.font, this.width / 2 - 100, top, 200, 20, Component.translatable("sounds.profiles.name"));
-        nameBox.setHint(Component.translatable("sounds.profiles.name"));
+        EditBox nameBox = new EditBox(this.font, this.width / 2 - 100, top, 200, 20, this.nameHint);
+        nameBox.setHint(this.nameHint);
         nameBox.setMaxLength(32);
         nameBox.setValue(this.name);
         nameBox.setResponder(value -> {
             this.name = value.trim();
-            createButton.active = Profiles.isAvailable(this.name);
+            createButton.active = this.available.test(this.name);
         });
         this.addRenderableWidget(nameBox);
-        this.addCentered(Component.translatable("sounds.profiles.create.copies", Profiles.name(Profiles.active())).withStyle(ChatFormatting.GRAY), top + 28);
+        this.addCentered(this.note.copy().withStyle(ChatFormatting.GRAY), top + 28);
         this.addRenderableWidget(createButton);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 4, top + 50, 150, 20).build());
         this.setInitialFocus(nameBox);

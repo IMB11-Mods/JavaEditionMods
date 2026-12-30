@@ -2,15 +2,18 @@ package dev.imb11.mru.yacl.entry;
 
 import dev.imb11.mru.gui.RowList;
 import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 class EntryRow extends RowList.Row {
     final Entry entry;
+    private final YACLScreen screen;
 
-    EntryRow(Entry entry) {
+    EntryRow(Entry entry, YACLScreen screen) {
         this.entry = entry;
+        this.screen = screen;
     }
 
     @Override
@@ -22,6 +25,8 @@ class EntryRow extends RowList.Row {
 
         if (toggle != null) {
             this.drawCheckbox(guiGraphics, left, toggle.pendingValue(), toggle.available() && this.inside(mouseX, mouseY, left, CHECKBOX_SIZE));
+        } else if (this.entry.action() != null) {
+            this.drawText(guiGraphics, Component.literal("+"), left + (CHECKBOX_SIZE - this.font.width("+")) / 2, CHECKBOX_SIZE, -1);
         }
         left += CHECKBOX_SIZE + 4;
 
@@ -30,9 +35,15 @@ class EntryRow extends RowList.Row {
             left += 20;
         }
 
+        if (this.entry.onDelete() != null) {
+            right -= BUTTON_SIZE;
+            this.drawButton(guiGraphics, RowList.DELETE, right, this.inside(mouseX, mouseY, right, BUTTON_SIZE));
+            right -= 4;
+        }
+
         if (this.entry.preview() != null) {
             right -= BUTTON_SIZE;
-            this.drawPlayButton(guiGraphics, right, this.inside(mouseX, mouseY, right, BUTTON_SIZE));
+            this.drawButton(guiGraphics, RowList.PLAY, right, this.inside(mouseX, mouseY, right, BUTTON_SIZE));
             right -= 4;
         }
 
@@ -50,9 +61,14 @@ class EntryRow extends RowList.Row {
 
     @Override
     protected void click(double mouseX, double mouseY) {
-        if (this.entry.toggle() != null && this.inside(mouseX, mouseY, this.x + 2, CHECKBOX_SIZE)) {
+        int deleteLeft = this.x + this.width - BUTTON_SIZE;
+        int previewLeft = this.entry.onDelete() == null ? deleteLeft : deleteLeft - BUTTON_SIZE - 4;
+        if (this.entry.action() != null || this.entry.toggle() != null && this.inside(mouseX, mouseY, this.x + 2, CHECKBOX_SIZE)) {
             this.activate();
-        } else if (this.entry.preview() != null && this.inside(mouseX, mouseY, this.x + this.width - BUTTON_SIZE, BUTTON_SIZE)) {
+        } else if (this.entry.onDelete() != null && this.inside(mouseX, mouseY, deleteLeft, BUTTON_SIZE)) {
+            RowList.playClickSound();
+            this.entry.onDelete().accept(this.screen);
+        } else if (this.entry.preview() != null && this.inside(mouseX, mouseY, previewLeft, BUTTON_SIZE)) {
             this.entry.preview().run();
         }
     }
@@ -60,7 +76,10 @@ class EntryRow extends RowList.Row {
     @Override
     protected void activate() {
         Option<Boolean> toggle = this.entry.toggle();
-        if (toggle != null && toggle.available()) {
+        if (this.entry.action() != null) {
+            RowList.playClickSound();
+            this.entry.action().accept(this.screen);
+        } else if (toggle != null && toggle.available()) {
             RowList.playClickSound();
             toggle.requestSet(!toggle.pendingValue());
         }

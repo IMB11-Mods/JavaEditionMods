@@ -34,6 +34,10 @@ public class EntryCategory implements ConfigCategory, CustomTabProvider {
         this.selected = sections.get(0).entries().get(0);
     }
 
+    public void select(Entry entry) {
+        this.selected = entry;
+    }
+
     @Override
     public Component name() {
         return this.name;

@@ -46,14 +46,31 @@ import java.util.function.Supplier;
 
 public class SoundsConfigScreen {
     public static Screen create(@Nullable Screen parent) {
+        return create(parent, null);
+    }
+
+    private static Screen create(@Nullable Screen parent, @Nullable BlockSoundGroup selected) {
         if (Profiles.isLegacy()) {
             return ProfileChoiceScreens.update(parent);
         }
 
         List<BlockSoundGroup> blockGroups = TagPairHelper.getGroups();
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockEntries blockEntries = new BlockEntries(blockGroups, group -> {
+            Profiles.save(List.of(group));
+            minecraft.gui.setScreen(create(parent, group));
+        }, group -> {
+            Profiles.deleteGroup(group);
+            minecraft.gui.setScreen(create(parent));
+        });
+        EntryCategory blocks = category("blocks", blockEntries.sections(), parent);
+        Entry selectedEntry = selected == null ? null : blockEntries.entry(selected.id());
+        if (selectedEntry != null) {
+            blocks.select(selectedEntry);
+        }
         return YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("sounds.config.static"))
-                .category(category("blocks", new BlockEntries(blockGroups).sections(), parent))
+                .category(blocks)
                 .category(category("inventory", inventory(), parent))
                 .category(category("actions", actions(), parent))
                 .category(category("chat", chat(), parent))
@@ -193,7 +210,6 @@ public class SoundsConfigScreen {
                             }
                         })
                         .build())
-                .option(link("donate", "https://ko-fi.com/imb11"))
                 .option(link("discord", "https://discord.imb11.dev/"));
         if (LoaderUtils.isDevelopmentEnvironment()) {
             Minecraft minecraft = Minecraft.getInstance();

@@ -19,11 +19,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public class BlockSoundGroup {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Pattern VALID_NAME = Pattern.compile("[A-Za-z0-9_-]([A-Za-z0-9 _-]*[A-Za-z0-9_-])?");
 
     private final Identifier id;
     public boolean enabled;
@@ -46,6 +49,18 @@ public class BlockSoundGroup {
                 //~ if >=26 'key.location()' -> 'key.identifier()'
                 .map(either -> either.map(key -> key.identifier().toString(), tag -> "#" + tag.location()))
                 .toList();
+    }
+
+    public static BlockSoundGroup create(String name) {
+        return new BlockSoundGroup(idOf(name), TagPair.Builder.create().build(), true);
+    }
+
+    public static boolean isAvailable(String name) {
+        return VALID_NAME.matcher(name).matches() && TagPairHelper.getGroup(idOf(name)) == null;
+    }
+
+    private static Identifier idOf(String name) {
+        return Identifier.withDefaultNamespace("sounds/blocks/" + name.toLowerCase(Locale.ROOT).replace(' ', '_') + ".json");
     }
 
     public Identifier id() {
@@ -79,7 +94,7 @@ public class BlockSoundGroup {
     }
 
     public void save(Path packDirectory) {
-        Path file = packDirectory.resolve(PackType.CLIENT_RESOURCES.getDirectory()).resolve(this.id.getNamespace()).resolve(this.id.getPath());
+        Path file = this.file(packDirectory);
         try {
             if (this.equals(TagPairHelper.getDefaultGroup(this.id))) {
                 Files.deleteIfExists(file);
@@ -90,6 +105,19 @@ public class BlockSoundGroup {
         } catch (IOException e) {
             SoundsClient.LOGGER.error("Failed to save block sounds to {}", file, e);
         }
+    }
+
+    public void delete(Path packDirectory) {
+        Path file = this.file(packDirectory);
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            SoundsClient.LOGGER.error("Failed to delete block sounds at {}", file, e);
+        }
+    }
+
+    private Path file(Path packDirectory) {
+        return packDirectory.resolve(PackType.CLIENT_RESOURCES.getDirectory()).resolve(this.id.getNamespace()).resolve(this.id.getPath());
     }
 
     @Override

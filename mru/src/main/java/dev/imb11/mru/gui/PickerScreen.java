@@ -145,7 +145,7 @@ public class PickerScreen extends Screen {
             }
             if (PickerScreen.this.preview != null) {
                 right -= BUTTON_SIZE;
-                this.drawPlayButton(guiGraphics, right, this.inside(mouseX, mouseY, right, BUTTON_SIZE));
+                this.drawButton(guiGraphics, RowList.PLAY, right, this.inside(mouseX, mouseY, right, BUTTON_SIZE));
                 right -= 4;
             }
             if (this.choice.note() != null) {

@@ -144,7 +144,7 @@ class EntryTab implements TabExt {
                     ? new HeaderRow(section.name(), () -> Component.translatable(allEnabled(entries) ? "mru.config.disable_all" : "mru.config.enable_all"), () -> toggleAll(entries))
                     : new HeaderRow(section.name(), null, () -> {}));
             for (Entry entry : entries) {
-                EntryRow row = new EntryRow(entry);
+                EntryRow row = new EntryRow(entry, this.screen);
                 rows.add(row);
                 if (entry == this.category.selected) {
                     selected = row;

@@ -23,6 +23,7 @@ import java.util.function.Predicate;
 
 public class RowList extends ObjectSelectionList<RowList.Row> {
     public static final String PLAY = "▶";
+    public static final String DELETE = "×";
 
     private final Consumer<Row> onSelect;
 
@@ -128,10 +129,10 @@ public class RowList extends ObjectSelectionList<RowList.Row> {
             drawSprite(guiGraphics, sprite, highlighted, left, this.y + (this.height - CHECKBOX_SIZE) / 2, CHECKBOX_SIZE);
         }
 
-        protected void drawPlayButton(GuiGraphicsExtractor guiGraphics, int left, boolean highlighted) {
+        protected void drawButton(GuiGraphicsExtractor guiGraphics, String label, int left, boolean highlighted) {
             int top = this.y + (this.height - BUTTON_SIZE) / 2;
             drawSprite(guiGraphics, "widget/button", highlighted, left, top, BUTTON_SIZE);
-            guiGraphics.text(this.font, PLAY, left + (BUTTON_SIZE - this.font.width(PLAY)) / 2 + 1, top + 3, -1);
+            guiGraphics.text(this.font, label, left + (BUTTON_SIZE - this.font.width(label)) / 2 + 1, top + 3, -1);
         }
 
         @Override

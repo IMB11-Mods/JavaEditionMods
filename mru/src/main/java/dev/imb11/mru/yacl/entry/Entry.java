@@ -5,12 +5,14 @@ import dev.imb11.mru.gui.IconRenderer;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
+import dev.isxander.yacl3.gui.YACLScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public record Entry(
@@ -20,7 +22,9 @@ public record Entry(
         @Nullable Option<Boolean> toggle,
         @Nullable IconRenderer icon,
         Supplier<Component> note,
-        @Nullable Runnable preview
+        @Nullable Runnable preview,
+        @Nullable Consumer<YACLScreen> action,
+        @Nullable Consumer<YACLScreen> onDelete
 ) {
     public static Builder builder(Component name) {
         return new Builder(name);
@@ -38,6 +42,8 @@ public record Entry(
         private @Nullable IconRenderer icon;
         private Supplier<Component> note = () -> CommonComponents.EMPTY;
         private @Nullable Runnable preview;
+        private @Nullable Consumer<YACLScreen> action;
+        private @Nullable Consumer<YACLScreen> onDelete;
 
         private Builder(Component name) {
             this.name = name;
@@ -77,8 +83,18 @@ public record Entry(
             return this;
         }
 
+        public Builder action(Consumer<YACLScreen> action) {
+            this.action = action;
+            return this;
+        }
+
+        public Builder onDelete(Consumer<YACLScreen> onDelete) {
+            this.onDelete = onDelete;
+            return this;
+        }
+
         public Entry build() {
-            return new Entry(this.name, this.description, List.copyOf(this.groups), this.toggle, this.icon, this.note, this.preview);
+            return new Entry(this.name, this.description, List.copyOf(this.groups), this.toggle, this.icon, this.note, this.preview, this.action, this.onDelete);
         }
     }
 
