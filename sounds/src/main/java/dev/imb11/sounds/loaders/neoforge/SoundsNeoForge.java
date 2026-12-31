@@ -2,7 +2,7 @@
 /*package dev.imb11.sounds.loaders.neoforge;
 
 import dev.imb11.sounds.SoundsClient;
-import dev.imb11.sounds.config.SoundsConfig;
+import dev.imb11.sounds.config.Profiles;
 import dev.imb11.sounds.dynamic.SoundsReloadListener;
 import dev.imb11.sounds.dynamic.TagPairHelper;
 import dev.imb11.sounds.gui.SoundsConfigScreen;
@@ -11,6 +11,7 @@ import dev.imb11.sounds.sound.events.PotionEventHelper;
 import dev.imb11.sounds.util.ConfigSetters;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.PackType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,6 +22,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.ModLifecycleEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerLifecycleEvent;
@@ -38,6 +40,13 @@ public class SoundsNeoForge {
         @SubscribeEvent
         private static void clientTickEvent(ClientTickEvent.Pre event) {
             potionEventHelper.listenForEffectChanges(Minecraft.getInstance().level);
+        }
+
+        @SubscribeEvent
+        private static void loadProfiles(AddPackFindersEvent event) {
+            if (event.getPackType() == PackType.CLIENT_RESOURCES) {
+                Profiles.load();
+            }
         }
 
         @SubscribeEvent

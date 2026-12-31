@@ -31,6 +31,7 @@ public class SoundsClient implements ClientRegisterEvent, CommonRegisterEvent {
 
     @Override
     public void onInitializeClient() {
+        //? if fabric
         Profiles.load();
         ConfigSetters.init();
     }
