@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.1] - 2026-12-31
+
+### Fixed
+
+- Fixed crash on launch with NeoForge 1.21.1 ([#662](https://github.com/IMB11-Mods/JavaEditionMods/pull/662))
+
 ## [3.0.0] - 2026-12-30
 
 ### Added
